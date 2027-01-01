@@ -292,7 +292,7 @@ impl Client {
         }
         let mut prompt = format!("{system}\n\nJangan memakai alat apa pun. Jawab langsung dengan JSON.\n");
         for m in msgs {
-            prompt += &format!("\n=== {} ===\n{}\n", if m.user { "PENGGUNA/CANCUT" } else { "JAWABANMU SEBELUMNYA" }, m.text);
+            prompt += &format!("\n=== {} ===\n{}\n", if m.user { "NGƯỜI DÙNG/CANCUT" } else { "PHẢN HỒI TRƯỚC CỦA BẠN" }, m.text);
         }
         let mut r = spawn(c, true, true)?;
         let mut i = r.input.take().unwrap();

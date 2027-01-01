@@ -299,9 +299,6 @@ impl App {
             ui.label(RichText::new(self.entries.len().to_string()).color(c.dim));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if !small {
-                    if ui.button(format!("{} Đám mây", ic::CLOUD)).on_hover_text("Dự án trên đám mây").clicked() {
-                        self.go(Shelf::Cloud);
-                    }
                     if ui.button(format!("{} Thùng rác", ic::TRASH)).clicked() {
                         self.go(Shelf::Trash);
                     }

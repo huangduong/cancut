@@ -669,10 +669,16 @@ impl App {
         });
         ui.label(RichText::new("Enter: tách phụ đề • Shift+Enter: xuống dòng • Backspace đầu dòng: gộp với dòng trước.").color(c.dim).small());
         self.caption_files(ui);
+        let sel_id = (self.selection.len() == 1).then(|| self.selection[0]).filter(|sid| subs.iter().any(|x| x.0 == *sid));
+        let sel_mem = egui::Id::unique("sub-last-sel");
+        let last_sel: Option<u64> = ui.ctx().data(|d| d.get_temp(sel_mem)).flatten();
+        let need_scroll = sel_id.is_some() && sel_id != last_sel;
+        ui.ctx().data_mut(|d| d.insert_temp(sel_mem, sel_id));
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             super::theme::reveal(ui);
             for (idx, &(id, tid, t, end, ref s)) in subs.iter().enumerate() {
                 let eid = egui::Id::unique(("sub-edit", id));
+                let is_sel = sel_id == Some(id);
                 let focused = ui.ctx().memory(|m| m.focused() == Some(eid));
                 if focused && let Some(cr) = egui::TextEdit::load_state(ui.ctx(), eid).and_then(|st| st.cursor.char_range()) {
                     let cut = cr.primary.index.0.min(cr.secondary.index.0);
@@ -732,12 +738,15 @@ impl App {
                     }
                 }
                 ui.horizontal(|ui| {
-                    if ui.add(egui::Button::new(RichText::new(clock(t)).small().color(c.dim)).frame(false)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new(clock(t)).small().color(if is_sel { c.accent } else { c.dim })).frame(false)).clicked() {
                         self.selection = vec![id];
                         self.seek(t);
                     }
                     let mut v = s.clone();
                     let r = ui.add(egui::TextEdit::multiline(&mut v).id(eid).desired_rows(1).desired_width(ui.available_width() - 6.0));
+                    if is_sel && need_scroll {
+                        r.scroll_to_me(Some(egui::Align::Center));
+                    }
                     if r.changed() {
                         self.run_merged(Command::SetText { clip: id, set: TextPatch { text: Some(v), ..Default::default() } }, Some(format!("{id}-isi")));
                     }

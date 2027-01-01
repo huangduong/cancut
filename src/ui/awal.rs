@@ -40,11 +40,11 @@ const fn t(name: &'static str, about: &'static str, icon: &'static str, place: P
     Tool { name, about, icon, place, media, tint }
 }
 const TOOLS: &[Tool] = &[
-    t("Phụ đề tự động", "Chuyển giọng nói thành văn bản", ic::CLOSED_CAPTIONING, Place::Tab(Tab::Subtitle, 0), true, [0x2F7BE0, 0x43C6E8]),
+    t("Phụ đề tự động", "Lời nói thành chữ", ic::CLOSED_CAPTIONING, Place::Tab(Tab::Subtitle, 0), true, [0x2F7BE0, 0x43C6E8]),
     t("Xóa nền", "Không cần phông xanh", ic::USER_FOCUS, Place::Side(Side::Picture, 1), true, [0x5B5FE0, 0xA9A6F5]),
     t("Video dọc", "Khung hình theo dõi người", ic::DEVICE_MOBILE, Place::Vertical, true, [0x0C9BE0, 0x39D0E8]),
     t("Cắt theo cảnh", "Tự động chia clip", ic::SCISSORS, Place::Scenes, true, [0x1D8F9E, 0x7FE0D0]),
-    t("Văn bản thành giọng", "Nhập chữ, AI sẽ đọc", ic::SPEAKER_HIGH, Place::Tab(Tab::Audio, 4), false, [0x1C66C9, 0x4FB0F0]),
+    t("Đọc văn bản", "Nhập chữ, AI sẽ đọc", ic::SPEAKER_HIGH, Place::Tab(Tab::Audio, 4), false, [0x1C66C9, 0x4FB0F0]),
     t("Sửa bằng văn bản", "Gạch câu, clip tự cắt", ic::TEXT_STRIKETHROUGH, Place::Tab(Tab::Subtitle, 5), true, [0x3C4FD0, 0x6FA5F5]),
     t("Kiểu phụ đề", "52 kiểu có sẵn", ic::TEXT_AA, Place::Tab(Tab::Subtitle, 2), true, [0xE06A3C, 0xF5B95A]),
     t("Hiệu ứng", "120 hiệu ứng video", ic::STAR_FOUR, Place::Tab(Tab::Effect, 0), true, [0x8A3FD0, 0xE07AD8]),
@@ -432,21 +432,7 @@ impl App {
             ui.add(egui::Image::new((self.logo.id(), vec2(26.0, 26.0))));
             ui.label(bold("CanCut").size(16.0));
         });
-        ui.add_space(4.0);
-        egui::Frame::new().fill(c.panel).corner_radius(10).inner_margin(6).show(ui, |ui| {
-            self.account_card(ui);
-            let who = self.awan.signed_in();
-            let tex = self.art(ui.ctx(), "masuk");
-            let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::hover());
-            let name = if who { "Mở đám mây" } else { "Đăng nhập bằng Google" };
-            let resp = press(ui, r, name);
-            fill_cover(ui.painter(), r, 6.0, &tex);
-            ui.painter().text(r.center(), Align2::CENTER_CENTER, name, heavy(12.5), Color32::from_rgb(8, 18, 26));
-            ring(ui, &resp, r, 6.0);
-            if resp.clicked() {
-                if who { self.go(Shelf::Cloud) } else { self.awan.show() }
-            }
-        });
+        ui.add_space(6.0);
         ui.add_space(10.0);
         ui.spacing_mut().item_spacing.y = 4.0;
         let rule = |ui: &mut egui::Ui, l: &str| {
@@ -473,13 +459,13 @@ impl App {
         if item(ui, at == Shelf::Lab, ic::SPARKLE, "AI Lab", "Mục AI Lab".into()) {
             self.go(Shelf::Lab);
         }
-        for i in ["Phụ đề tự động", "Văn bản thành giọng", "Sửa bằng văn bản"].map(tool) {
+        for i in ["Phụ đề tự động", "Đọc văn bản", "Sửa bằng văn bản"].map(tool) {
             if item(ui, false, TOOLS[i].icon, TOOLS[i].name, format!("Bắt đầu {}", TOOLS[i].name)) {
                 self.start(Start::Tool(i));
             }
         }
         rule(ui, "Quản lý");
-        for (s, icon, l) in [(Shelf::Cloud, ic::CLOUD, "Đám mây"), (Shelf::Trash, ic::TRASH, "Thùng rác")] {
+        for (s, icon, l) in [(Shelf::Trash, ic::TRASH, "Thùng rác")] {
             if item(ui, at == s, icon, l, format!("Mục {l}")) {
                 self.go(s);
             }
@@ -497,7 +483,7 @@ impl App {
             self.agent_box(ui, vec2(if small { w } else { w.min(560.0) }, 130.0));
             ui.label(RichText::new("Phụ đề, xóa nền và tự động căn khung hoạt động ngay trên thiết bị này. AI Agent và dịch thuật dùng dịch vụ AI bạn đã kết nối, sau khi bạn cho phép.").color(c.dim).small());
             ui.add_space(4.0);
-            let v = ["Phụ đề tự động", "Xóa nền", "Video dọc", "Cắt theo cảnh", "Sửa bằng văn bản", "Dịch thuật", "Theo dõi đối tượng", "Văn bản thành giọng"].map(tool);
+            let v = ["Phụ đề tự động", "Xóa nền", "Video dọc", "Cắt theo cảnh", "Sửa bằng văn bản", "Dịch thuật", "Theo dõi đối tượng", "Đọc văn bản"].map(tool);
             let n = if small { 2 } else { ((w + 14.0) / 214.0).floor().max(1.0) as usize };
             let gap = if small { 10.0 } else { 14.0 };
             ui.spacing_mut().item_spacing = vec2(gap, gap);
@@ -560,7 +546,7 @@ impl App {
                 self.phone_recent(ui, w);
                 ui.add_space(12.0);
 
-                let grid = ["Cắt theo cảnh", "Làm đẹp", "AI Agent", "Bộ lọc", "Ghi âm", "Video dọc", "Hiệu ứng", "Phụ đề tự động", "Sửa bằng văn bản", "Xóa nền", "Văn bản thành giọng", "Đám mây", "Chuyển cảnh", "Kiểu phụ đề", "Nhãn dán", "Tốc độ", "Theo dõi đối tượng", "Dịch thuật", "Mẫu văn bản", "Nhạc và hiệu ứng âm thanh", "Lời bài hát tự động", "Dáng người", "Đổi định dạng", "Nén video"];
+                let grid = ["Cắt theo cảnh", "Làm đẹp", "AI Agent", "Bộ lọc", "Ghi âm", "Video dọc", "Hiệu ứng", "Phụ đề tự động", "Sửa bằng văn bản", "Xóa nền", "Đọc văn bản", "Chuyển cảnh", "Kiểu phụ đề", "Nhãn dán", "Tốc độ", "Theo dõi đối tượng", "Dịch thuật", "Mẫu văn bản", "Nhạc và hiệu ứng âm thanh", "Lời bài hát tự động", "Dáng người", "Đổi định dạng", "Nén video"];
                 let one = w / 3.0;
                 for row in grid.chunks(3) {
                     let (r, _) = ui.allocate_exact_size(vec2(w, 86.0), Sense::hover());
