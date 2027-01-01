@@ -675,8 +675,8 @@ impl App {
                 let eid = egui::Id::unique(("sub-edit", id));
                 let focused = ui.ctx().memory(|m| m.focused() == Some(eid));
                 if focused && let Some(cr) = egui::TextEdit::load_state(ui.ctx(), eid).and_then(|st| st.cursor.char_range()) {
-                    let cut = cr.primary.index.min(cr.secondary.index);
-                    let sel_end = cr.primary.index.max(cr.secondary.index);
+                    let cut = cr.primary.index.0.min(cr.secondary.index.0);
+                    let sel_end = cr.primary.index.0.max(cr.secondary.index.0);
                     let plain = ui.input(|i| !i.modifiers.shift && !i.modifiers.ctrl && !i.modifiers.alt && !i.modifiers.mac_cmd && !i.modifiers.command);
                     if plain && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                         let chars: Vec<char> = s.chars().collect();
