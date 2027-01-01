@@ -644,7 +644,14 @@ impl App {
     }
     fn subtitle_list(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        let subs: Vec<(u64, Ticks, String)> = self.p.tracks.iter().flat_map(|t| &t.clips).filter_map(|c| c.text().filter(|t| t.subtitle).map(|t| (c.id, c.start, t.text.clone()))).collect();
+        let mut subs: Vec<(u64, u64, Ticks, Ticks, String)> = self
+            .p
+            .tracks
+            .iter()
+            .flat_map(|t| t.clips.iter().map(move |cl| (t.id, cl)))
+            .filter_map(|(tid, cl)| cl.text().filter(|tx| tx.subtitle).map(|tx| (cl.id, tid, cl.start, cl.end(), tx.text.clone())))
+            .collect();
+        subs.sort_by_key(|x| (x.2, x.0));
         if subs.is_empty() {
             ui.label(RichText::new("Chưa có phụ đề. Hãy tạo ở mục Tự động hoặc nhập tệp phụ đề.").color(c.dim));
             self.caption_files(ui);
@@ -660,17 +667,77 @@ impl App {
                 self.speak_subtitles();
             }
         });
+        ui.label(RichText::new("Enter: tách phụ đề • Shift+Enter: xuống dòng • Backspace đầu dòng: gộp với dòng trước.").color(c.dim).small());
         self.caption_files(ui);
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             super::theme::reveal(ui);
-            for (id, t, s) in subs {
+            for (idx, &(id, tid, t, end, ref s)) in subs.iter().enumerate() {
+                let eid = egui::Id::unique(("sub-edit", id));
+                let focused = ui.ctx().memory(|m| m.focused() == Some(eid));
+                if focused && let Some(cr) = egui::TextEdit::load_state(ui.ctx(), eid).and_then(|st| st.cursor.char_range()) {
+                    let cut = cr.primary.index.min(cr.secondary.index);
+                    let sel_end = cr.primary.index.max(cr.secondary.index);
+                    let plain = ui.input(|i| !i.modifiers.shift && !i.modifiers.ctrl && !i.modifiers.alt && !i.modifiers.mac_cmd && !i.modifiers.command);
+                    if plain && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        let chars: Vec<char> = s.chars().collect();
+                        let left: String = chars[..cut.min(chars.len())].iter().collect();
+                        let right: String = chars[sel_end.min(chars.len())..].iter().collect();
+                        let (left, right) = (left.trim_end().to_string(), right.trim_start().to_string());
+                        let dur = secs(end - t);
+                        if !left.is_empty() && !right.is_empty() && dur >= 0.2 {
+                            ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
+                            let (lc, rc) = (left.chars().count(), right.chars().count());
+                            let frac = (lc as f64 / (lc + rc) as f64).clamp(0.05, 0.95);
+                            let at = (secs(t) + dur * frac).clamp(secs(t) + 0.08, secs(end) - 0.08);
+                            self.seal();
+                            let key = Some(format!("sub-split-{}", self.editor.lock().unwrap().revision));
+                            if let Some(res) = self.run_merged(Command::SplitClip { clip: Some(id), at }, key.clone()) {
+                                let new_id = res["new_clips"].as_array().and_then(|a| a.first()).and_then(|x| x.as_u64());
+                                self.run_merged(Command::SetText { clip: id, set: TextPatch { text: Some(left), ..Default::default() } }, key.clone());
+                                if let Some(nid) = new_id {
+                                    self.run_merged(Command::SetText { clip: nid, set: TextPatch { text: Some(right), ..Default::default() } }, key);
+                                    self.selection = vec![nid];
+                                    self.seek(ticks(at));
+                                    let neid = egui::Id::unique(("sub-edit", nid));
+                                    ui.ctx().memory_mut(|m| m.request_focus(neid));
+                                    let mut st = egui::TextEdit::load_state(ui.ctx(), neid).unwrap_or_default();
+                                    st.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(0))));
+                                    st.store(ui.ctx(), neid);
+                                }
+                                self.editor.lock().unwrap().relabel("Tách phụ đề");
+                                self.seal();
+                                return;
+                            }
+                        }
+                    } else if plain && idx > 0 && cut == 0 && sel_end == 0 && subs[idx - 1].1 == tid && ui.input(|i| i.key_pressed(egui::Key::Backspace)) {
+                        ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace));
+                        let (prev_id, _, _, prev_end, ref prev_text) = subs[idx - 1];
+                        let need_space = !prev_text.is_empty() && !s.is_empty() && !prev_text.ends_with(char::is_whitespace) && !s.starts_with(char::is_whitespace);
+                        let join_pos = prev_text.chars().count() + usize::from(need_space);
+                        let merged = if need_space { format!("{prev_text} {s}") } else { format!("{prev_text}{s}") };
+                        self.seal();
+                        let key = Some(format!("sub-merge-{}", self.editor.lock().unwrap().revision));
+                        self.run_merged(Command::DeleteClips { clips: vec![id], ripple: false }, key.clone());
+                        self.run_merged(Command::TrimClip { clip: prev_id, edge: crate::commands::Edge::End, to: secs(end.max(prev_end)), ripple: false }, key.clone());
+                        self.run_merged(Command::SetText { clip: prev_id, set: TextPatch { text: Some(merged), ..Default::default() } }, key);
+                        self.editor.lock().unwrap().relabel("Gộp phụ đề");
+                        self.seal();
+                        self.selection = vec![prev_id];
+                        let peid = egui::Id::unique(("sub-edit", prev_id));
+                        ui.ctx().memory_mut(|m| m.request_focus(peid));
+                        let mut st = egui::TextEdit::load_state(ui.ctx(), peid).unwrap_or_default();
+                        st.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(join_pos))));
+                        st.store(ui.ctx(), peid);
+                        return;
+                    }
+                }
                 ui.horizontal(|ui| {
                     if ui.add(egui::Button::new(RichText::new(clock(t)).small().color(c.dim)).frame(false)).clicked() {
                         self.selection = vec![id];
                         self.seek(t);
                     }
                     let mut v = s.clone();
-                    let r = ui.add(egui::TextEdit::multiline(&mut v).desired_rows(1).desired_width(ui.available_width() - 6.0));
+                    let r = ui.add(egui::TextEdit::multiline(&mut v).id(eid).desired_rows(1).desired_width(ui.available_width() - 6.0));
                     if r.changed() {
                         self.run_merged(Command::SetText { clip: id, set: TextPatch { text: Some(v), ..Default::default() } }, Some(format!("{id}-isi")));
                     }
