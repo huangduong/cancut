@@ -493,7 +493,7 @@ impl App {
     }
 
     pub(crate) fn model_picker(&mut self, ui: &mut egui::Ui) {
-        let cur = SPEECH_MODELS.iter().find(|m| m.id == self.settings.whisper_model).unwrap_or(&SPEECH_MODELS[1]);
+        let cur = SPEECH_MODELS.iter().find(|m| m.id == self.settings.whisper_model).unwrap_or(&SPEECH_MODELS[0]);
         let old = (self.settings.whisper_model.clone(), self.settings.language.clone());
         ui.label("Mô hình giọng nói");
         egui::ComboBox::from_id_salt("model-suara").width(ui.available_width() - 10.0).selected_text(cur.label).show_ui(ui, |ui| {
@@ -504,16 +504,19 @@ impl App {
         ui.horizontal(|ui| {
             ui.label("Ngôn ngữ nói");
             let langs = crate::speech::LANGUAGES;
-            let l = langs.iter().find(|l| l.0 == self.settings.language).map_or("Tiếng Indonesia", |l| l.1);
+            let l = langs.iter().find(|l| l.0 == self.settings.language).map_or("Tiếng Việt", |l| l.1);
             egui::ComboBox::from_id_salt("bahasa").selected_text(l).show_ui(ui, |ui| {
                 for (id, n) in langs {
                     ui.selectable_value(&mut self.settings.language, id.to_string(), n);
                 }
             });
         });
+        let c = pal(ui.ctx());
         if crate::tools::speech_model_path(&self.settings.whisper_model).is_none() {
-            let c = pal(ui.ctx());
             ui.label(RichText::new(format!("Chưa có mô hình này. Tải một lần {} từ Hugging Face khi dùng lần đầu.", crate::export::human(cur.bytes))).color(c.dim).small());
+        }
+        if crate::tools::is_tinyasr(&self.settings.whisper_model) {
+            ui.label(RichText::new("TinyASR chạy rất nhanh và nhẹ cho hội thoại; khi bóc lời bài hát hoặc dò từ đệm nên chọn Whisper.").color(c.dim).small());
         }
         if old != (self.settings.whisper_model.clone(), self.settings.language.clone()) {
             self.save_settings();

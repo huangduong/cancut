@@ -8,12 +8,12 @@ use std::process::Command;
 use std::sync::Arc;
 
 pub fn available() -> bool {
-    crate::tools::program("whisper", "whisper-cli").is_some()
+    true
 }
 
 /// Bahasa yang dikenali: kode dan namanya. Yang paling sering dipakai di sini ada di atas.
 pub const LANGUAGES: [(&str, &str); 100] = [
-    ("id", "Tiếng Indonesia"), ("en", "Tiếng Anh"), ("jv", "Tiếng Java"), ("su", "Tiếng Sunda"), ("ms", "Tiếng Mã Lai"), ("ar", "Tiếng Ả Rập"), ("ja", "Tiếng Nhật"), ("ko", "Tiếng Hàn"), ("zh", "Tiếng Trung"), ("auto", "Tự động phát hiện"),
+    ("vi", "Tiếng Việt"), ("id", "Tiếng Indonesia"), ("en", "Tiếng Anh"), ("jv", "Tiếng Java"), ("su", "Tiếng Sunda"), ("ms", "Tiếng Mã Lai"), ("ar", "Tiếng Ả Rập"), ("ja", "Tiếng Nhật"), ("ko", "Tiếng Hàn"), ("zh", "Tiếng Trung"), ("auto", "Tự động phát hiện"),
     ("af", "Tiếng Afrikaans"), ("sq", "Tiếng Albania"), ("am", "Tiếng Amharic"), ("hy", "Tiếng Armenia"), ("as", "Tiếng Assam"), ("az", "Tiếng Azerbaijan"), ("ba", "Tiếng Bashkir"), ("eu", "Tiếng Basque"), ("be", "Tiếng Belarus"), ("nl", "Tiếng Hà Lan"),
     ("bn", "Tiếng Bengal"), ("bs", "Tiếng Bosnia"), ("br", "Tiếng Breton"), ("bg", "Tiếng Bulgaria"), ("my", "Tiếng Miến Điện"), ("cs", "Tiếng Séc"), ("da", "Tiếng Đan Mạch"), ("et", "Tiếng Estonia"), ("fo", "Tiếng Faroe"), ("fi", "Tiếng Phần Lan"),
     ("gl", "Tiếng Galicia"), ("ka", "Tiếng Gruzia"), ("gu", "Tiếng Gujarat"), ("ha", "Tiếng Hausa"), ("haw", "Tiếng Hawaii"), ("hi", "Tiếng Hindi"), ("hu", "Tiếng Hungary"), ("he", "Tiếng Do Thái"), ("is", "Tiếng Iceland"), ("it", "Tiếng Ý"),
@@ -22,7 +22,7 @@ pub const LANGUAGES: [(&str, &str); 100] = [
     ("mn", "Tiếng Mông Cổ"), ("ne", "Tiếng Nepal"), ("no", "Tiếng Na Uy"), ("nn", "Tiếng Nynorsk"), ("oc", "Tiếng Occitan"), ("ps", "Tiếng Pashto"), ("fa", "Tiếng Ba Tư"), ("pl", "Tiếng Ba Lan"), ("pt", "Tiếng Bồ Đào Nha"), ("fr", "Tiếng Pháp"),
     ("pa", "Tiếng Punjab"), ("ro", "Tiếng Romania"), ("ru", "Tiếng Nga"), ("sa", "Tiếng Phạn"), ("sr", "Tiếng Serbia"), ("sn", "Tiếng Shona"), ("sd", "Tiếng Sindhi"), ("si", "Tiếng Sinhala"), ("sk", "Tiếng Slovakia"), ("sl", "Tiếng Slovenia"),
     ("so", "Tiếng Somali"), ("es", "Tiếng Tây Ban Nha"), ("sw", "Tiếng Swahili"), ("sv", "Tiếng Thụy Điển"), ("tl", "Tiếng Tagalog"), ("tg", "Tiếng Tajik"), ("ta", "Tiếng Tamil"), ("tt", "Tiếng Tatar"), ("te", "Tiếng Telugu"), ("th", "Tiếng Thái"),
-    ("bo", "Tiếng Tây Tạng"), ("tr", "Tiếng Thổ Nhĩ Kỳ"), ("tk", "Tiếng Turkmen"), ("uk", "Tiếng Ukraina"), ("ur", "Tiếng Urdu"), ("uz", "Tiếng Uzbek"), ("vi", "Tiếng Việt"), ("cy", "Tiếng Wales"), ("yi", "Tiếng Yiddish"), ("yo", "Tiếng Yoruba"),
+    ("bo", "Tiếng Tây Tạng"), ("tr", "Tiếng Thổ Nhĩ Kỳ"), ("tk", "Tiếng Turkmen"), ("uk", "Tiếng Ukraina"), ("ur", "Tiếng Urdu"), ("uz", "Tiếng Uzbek"), ("cy", "Tiếng Wales"), ("yi", "Tiếng Yiddish"), ("yo", "Tiếng Yoruba"),
 ];
 
 /// Siapkan model suara; diunduh bila pengguna baru pertama memakainya.
@@ -77,16 +77,146 @@ fn voice(l: &Library, a: &Asset, name: &str) -> Result<std::path::PathBuf> {
     Ok(wav)
 }
 
+/// Chuyển PCM stereo 48 kHz (i16 xen kẽ) sang mono 16 kHz (f32 [-1, 1]).
+fn pcm_to_16k(s: &[i16]) -> Vec<f32> {
+    let mut out = Vec::with_capacity(s.len() / 6);
+    for c in s.chunks_exact(6) {
+        let sum: f32 = c.iter().map(|&v| v as f32).sum();
+        out.push(sum / (6.0 * 32768.0));
+    }
+    out
+}
+
+/// Chuyển stereo 48 kHz (f32) sang mono 16 kHz (f32 [-1, 1]).
+fn stereo_to_16k(d: &[[f32; 2]]) -> Vec<f32> {
+    let mut out = Vec::with_capacity(d.len() / 3);
+    for c in d.chunks_exact(3) {
+        let sum: f32 = c.iter().map(|v| v[0] + v[1]).sum();
+        out.push((sum / 6.0).clamp(-1.0, 1.0));
+    }
+    out
+}
+
+fn tinyasr_lang<'a>(requested: &str, supported: &[&'a str]) -> Result<&'a str> {
+    if requested == "auto" {
+        if supported.len() == 1 {
+            return Ok(supported[0]);
+        }
+        bail!("Mô hình này hỗ trợ nhiều ngôn ngữ ({}). Hãy chọn Ngôn ngữ nói cụ thể.", supported.join(", "));
+    }
+    if let Some(c) = supported.iter().find(|c| c.eq_ignore_ascii_case(requested)) {
+        return Ok(c);
+    }
+    bail!("Mô hình TinyASR đã chọn chỉ hỗ trợ: {}. Hãy đổi Ngôn ngữ nói hoặc chọn mô hình khác.", supported.join(", "))
+}
+
+fn to_ticks(sec: f32) -> Ticks {
+    ((sec.max(0.0) as f64) * TPS as f64).round() as Ticks
+}
+
+fn push_grouped_words(out: &mut Vec<(Ticks, Ticks, String)>, words: &[tinyasr::Word], max_chars: usize) {
+    if max_chars == 0 {
+        for w in words {
+            let t = w.text.trim();
+            if t.is_empty() {
+                continue;
+            }
+            let a = to_ticks(w.start);
+            let b = to_ticks(w.end).max(a + TPS / 20);
+            out.push((a, b, t.to_string()));
+        }
+        return;
+    }
+    let mut cur = String::new();
+    let (mut start_s, mut end_s) = (0.0f32, 0.0f32);
+    for w in words {
+        let t = w.text.trim();
+        if t.is_empty() {
+            continue;
+        }
+        if cur.is_empty() {
+            cur.push_str(t);
+            start_s = w.start;
+            end_s = w.end;
+            continue;
+        }
+        let sep = if w.join { 0 } else { 1 };
+        let too_long = cur.chars().count() + sep + t.chars().count() > max_chars;
+        let long_pause = w.start - end_s > 0.8;
+        if too_long || long_pause {
+            let a = to_ticks(start_s);
+            let b = to_ticks(end_s).max(a + TPS / 20);
+            out.push((a, b, std::mem::take(&mut cur)));
+            cur.push_str(t);
+            start_s = w.start;
+            end_s = w.end;
+        } else {
+            if !w.join {
+                cur.push(' ');
+            }
+            cur.push_str(t);
+            end_s = end_s.max(w.end);
+        }
+    }
+    if !cur.is_empty() {
+        let a = to_ticks(start_s);
+        let b = to_ticks(end_s).max(a + TPS / 20);
+        out.push((a, b, cur));
+    }
+}
+
+fn run_tinyasr(asr_path: &Path, pcm16: &[f32], lang: &str, max_chars: usize, j: &Job) -> Result<Vec<(Ticks, Ticks, String)>> {
+    if pcm16.is_empty() {
+        return Ok(vec![]);
+    }
+    let vad_path = crate::tools::tinyasr_vad_path().ok_or_else(|| anyhow!("Chưa có mô hình VAD cho TinyASR"))?;
+    let mut models = tinyasr::Models::load_file(asr_path, &vad_path).map_err(|e| anyhow!("Không thể tải mô hình TinyASR: {e}"))?;
+    let threads = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).max(2));
+    models.set_threads(threads);
+    let supported = models.langs();
+    let chosen = tinyasr_lang(lang, &supported)?;
+    let mut tr = tinyasr::Transcription::new(&models, chosen, tinyasr::DEFAULT_BEAM).map_err(|e| anyhow!("Không thể khởi tạo TinyASR: {e}"))?;
+    let mut out = vec![];
+    let total = pcm16.len() as f32;
+    let mut done = 0usize;
+    for chunk in pcm16.chunks(160_000) {
+        if j.cancelled() {
+            bail!("Đã hủy");
+        }
+        tr.push(chunk);
+        for piece in tr.by_ref() {
+            push_grouped_words(&mut out, &piece, max_chars);
+        }
+        done += chunk.len();
+        j.set(0.3 + 0.65 * (done as f32 / total).min(1.0));
+    }
+    if j.cancelled() {
+        bail!("Đã hủy");
+    }
+    tr.finish();
+    for piece in tr {
+        push_grouped_words(&mut out, &piece, max_chars);
+    }
+    j.set(1.0);
+    Ok(out)
+}
+
 pub fn transcribe(lib: &Arc<Library>, a: &Arc<Asset>, id: &str, lang: &str) {
     let (id, lang) = (id.to_string(), lang.to_string());
     lib.job(a, "transcript", format!("Chép lời {}", a.media.name), move |l, a, j| {
         let mp = model(j, &id)?;
         l.wait_ready(a, &j.cancel)?;
-        let wav = voice(l, a, "speech.wav")?;
-        // Potongan pendek per kata supaya enak dibaca sebagai subtitle.
-        let r = listen(l, &wav, &mp, &lang, &["-ml", "42", "-sow"], secs(a.media.duration), j);
-        let _ = std::fs::remove_file(&wav);
-        let v = parse(&r?)?;
+        let v = if crate::tools::is_tinyasr(&id) {
+            let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Clip này không có âm thanh"))?;
+            let pcm16 = pcm_to_16k(pcm.samples());
+            run_tinyasr(&mp, &pcm16, &lang, 42, j)?
+        } else {
+            let wav = voice(l, a, "speech.wav")?;
+            // Potongan pendek per kata supaya enak dibaca sebagai subtitle.
+            let r = listen(l, &wav, &mp, &lang, &["-ml", "42", "-sow"], secs(a.media.duration), j);
+            let _ = std::fs::remove_file(&wav);
+            parse(&r?)?
+        };
         std::fs::write(l.file(&a.key, "transcript.json"), serde_json::to_vec(&v)?)?;
         *a.transcript.write().unwrap() = Some(Arc::new(v));
         // Boleh diulang, misalnya dengan model yang lebih besar.
@@ -101,12 +231,18 @@ pub fn words(lib: &Arc<Library>, a: &Arc<Asset>, id: &str, lang: &str) {
     lib.job(a, "words", format!("Đang tìm từ đệm trong {}", a.media.name), move |l, a, j| {
         let mp = model(j, &id)?;
         l.wait_ready(a, &j.cancel)?;
-        let wav = voice(l, a, "words.wav")?;
-        // Contoh kalimat membuat mesin menuliskan bunyi ragu, yang biasanya dilewati.
-        let hint = if lang == "id" { "Eee, jadi, em, anu... hmm, ya, ehm, begitu. Um, uh, eee, terus..." } else { "Um, so, uh, like... hmm, you know, er, ah. Umm, uhh, well..." };
-        let r = listen(l, &wav, &mp, &lang, &["-ml", "1", "-sow", "--prompt", hint], secs(a.media.duration), j);
-        let _ = std::fs::remove_file(&wav);
-        let v = parse(&r?)?;
+        let v = if crate::tools::is_tinyasr(&id) {
+            let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Clip này không có âm thanh"))?;
+            let pcm16 = pcm_to_16k(pcm.samples());
+            run_tinyasr(&mp, &pcm16, &lang, 0, j)?
+        } else {
+            let wav = voice(l, a, "words.wav")?;
+            // Contoh kalimat membuat mesin menuliskan bunyi ragu, yang biasanya dilewati.
+            let hint = if lang == "id" { "Eee, jadi, em, anu... hmm, ya, ehm, begitu. Um, uh, eee, terus..." } else { "Um, so, uh, like... hmm, you know, er, ah. Umm, uhh, well..." };
+            let r = listen(l, &wav, &mp, &lang, &["-ml", "1", "-sow", "--prompt", hint], secs(a.media.duration), j);
+            let _ = std::fs::remove_file(&wav);
+            parse(&r?)?
+        };
         std::fs::write(l.file(&a.key, "words.json"), serde_json::to_vec(&v)?)?;
         *a.words.write().unwrap() = Some(Arc::new(v));
         l.finish(a, "words");
@@ -128,17 +264,22 @@ pub fn lyrics(l: &Arc<Library>, m: &Media, range: (Ticks, Ticks), id: &str, lang
         crate::sound::process(&mut d, &Sound { vocals: Vocals::Only, ..Default::default() });
         d.iter_mut().zip(v).for_each(|(x, o)| *x = [x[0] + o[0] * 0.15, x[1] + o[1] * 0.15]);
     }
-    let (full, wav) = (l.file(&a.key, "lirik48.wav"), l.file(&a.key, "lirik.wav"));
-    crate::derive::wav(&full, d.iter().copied(), d.len())?;
-    let o = tool("ffmpeg")?.args(["-v", "error", "-y", "-i"]).arg(&full).args(["-ar", "16000", "-ac", "1"]).arg(&wav).output()?;
-    let _ = std::fs::remove_file(&full);
-    if !o.status.success() {
-        bail!("{}", tail(&String::from_utf8_lossy(&o.stderr)));
-    }
-    let hint = if lang == "id" { "Lirik lagu:" } else { "Song lyrics:" };
-    let r = listen(l, &wav, &mp, lang, &["-ml", "46", "-sow", "--prompt", hint], secs(range.1 - range.0), j);
-    let _ = std::fs::remove_file(&wav);
-    let v: Vec<_> = parse(&r?)?;
+    let v = if crate::tools::is_tinyasr(id) {
+        let pcm16 = stereo_to_16k(&d);
+        run_tinyasr(&mp, &pcm16, lang, 46, j)?
+    } else {
+        let (full, wav) = (l.file(&a.key, "lirik48.wav"), l.file(&a.key, "lirik.wav"));
+        crate::derive::wav(&full, d.iter().copied(), d.len())?;
+        let o = tool("ffmpeg")?.args(["-v", "error", "-y", "-i"]).arg(&full).args(["-ar", "16000", "-ac", "1"]).arg(&wav).output()?;
+        let _ = std::fs::remove_file(&full);
+        if !o.status.success() {
+            bail!("{}", tail(&String::from_utf8_lossy(&o.stderr)));
+        }
+        let hint = if lang == "id" { "Lirik lagu:" } else { "Song lyrics:" };
+        let r = listen(l, &wav, &mp, lang, &["-ml", "46", "-sow", "--prompt", hint], secs(range.1 - range.0), j);
+        let _ = std::fs::remove_file(&wav);
+        parse(&r?)?
+    };
     if v.is_empty() {
         bail!("Không nghe rõ lời nào trong bài hát này");
     }
