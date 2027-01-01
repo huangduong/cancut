@@ -18,9 +18,9 @@ public class Pasang extends BroadcastReceiver {
                 (u == null ? c : u).startActivity(u == null ? tanya.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) : tanya);
             }
         } else if (s == PackageInstaller.STATUS_FAILURE_ABORTED) {
-            Utama.kabar("gagal", "Pemasangan pembaruan dibatalkan");
+            Utama.kabar("gagal", "Đã hủy cài đặt bản cập nhật");
         } else if (s != PackageInstaller.STATUS_SUCCESS) {
-            Utama.kabar("gagal", "Pembaruan tidak bisa dipasang: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+            Utama.kabar("gagal", "Không thể cài đặt bản cập nhật: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
         }
     }
 }

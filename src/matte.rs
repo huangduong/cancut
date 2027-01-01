@@ -20,10 +20,10 @@ fn input_size(w: u32, h: u32) -> (usize, usize) {
     (e(w), e(h))
 }
 fn load(w: usize, h: usize) -> Result<Plan> {
-    let p = model_path().ok_or_else(|| anyhow!("Model hapus latar tidak ditemukan. Pasang ulang CanCut."))?;
+    let p = model_path().ok_or_else(|| anyhow!("Không tìm thấy mô hình xóa nền. Hãy cài đặt lại CanCut."))?;
     tract_onnx::onnx()
         .model_for_path(p)
-        .context("Model hapus latar rusak")?
+        .context("Mô hình xóa nền bị hỏng")?
         .with_input_fact(0, f32::fact([1, 3, h, w]).into())?
         .into_optimized()?
         .into_runnable()
@@ -60,10 +60,10 @@ pub fn start(lib: &Arc<Library>, a: &Arc<Asset>) {
     if a.media.kind == crate::model::MediaKind::Audio {
         return;
     }
-    lib.job(a, "matte", format!("Hapus latar {}", a.media.name), |l, a, j| {
+    lib.job(a, "matte", format!("Xóa nền {}", a.media.name), |l, a, j| {
         if a.media.kind == crate::model::MediaKind::Image {
             l.wait_ready(a, &j.cancel)?;
-            let f = a.image.read().unwrap().clone().ok_or_else(|| anyhow!("Gambar belum siap"))?;
+            let f = a.image.read().unwrap().clone().ok_or_else(|| anyhow!("Ảnh chưa sẵn sàng"))?;
             let (w, h) = input_size(f.w, f.h);
             let m = infer(&load(w, h)?, &f, w, h)?;
             let mut jpg = vec![];
@@ -87,7 +87,7 @@ pub fn start(lib: &Arc<Library>, a: &Arc<Asset>) {
         let mut prev: Option<Vec<u8>> = None;
         for group in picks.chunks(rayon::current_num_threads().clamp(2, 12)) {
             if j.cancelled() {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             let out: Result<Vec<Vec<u8>>> = group.par_iter().map(|&i| infer(&plan, &src.decode(i)?, w, h)).collect();
             for (k, mut m) in out?.into_iter().enumerate() {
@@ -140,7 +140,7 @@ pub fn subject(lib: &Arc<Library>, a: &Arc<Asset>, range: (crate::model::Ticks, 
         .par_iter()
         .map(|&i| {
             if cancel.load(std::sync::atomic::Ordering::Relaxed) {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             let f = r.decode(i)?;
             let m: Vec<f32> = infer(&plan, &f, w, h)?.iter().map(|v| if *v > 128 { 1.0 } else { 0.0 }).collect();

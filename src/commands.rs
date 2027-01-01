@@ -16,32 +16,32 @@ pub trait Services {
     fn transcript(&self, media: &Media) -> Result<Vec<(Ticks, Ticks, String)>>;
     /// Waktu ketukan musik (tick sumber).
     fn beats(&self, _: &Media) -> Result<Vec<Ticks>> {
-        bail!("Analisis musik belum siap")
+        bail!("Phân tích nhạc chưa sẵn sàng")
     }
     /// Awal tiap adegan baru (tick sumber).
     fn scenes(&self, _: &Media) -> Result<Vec<Ticks>> {
-        bail!("Analisis adegan belum siap")
+        bail!("Phân tích cảnh chưa sẵn sàng")
     }
     /// Koreksi warna otomatis dari gambar pada waktu sumber.
     fn auto_color(&self, _: &Media, _: Ticks) -> Result<ColorAdj> {
-        bail!("Gambar klip belum siap")
+        bail!("Hình ảnh clip chưa sẵn sàng")
     }
     /// Kurva warna supaya media pertama mirip media kedua.
     fn match_color(&self, _: (&Media, Ticks), _: (&Media, Ticks)) -> Result<[Vec<[f32; 2]>; 4]> {
-        bail!("Gambar klip belum siap")
+        bail!("Hình ảnh clip chưa sẵn sàng")
     }
     /// Selisih waktu rekaman kedua terhadap yang pertama, dicocokkan lewat suaranya.
     fn audio_offset(&self, _: &Media, _: &Media) -> Result<Ticks> {
-        bail!("Audio belum siap")
+        bail!("Âm thanh chưa sẵn sàng")
     }
 }
 pub struct NoServices;
 impl Services for NoServices {
     fn silences(&self, _: &Media, _: f32, _: Ticks) -> Result<Vec<(Ticks, Ticks)>> {
-        bail!("Analisis audio belum siap")
+        bail!("Phân tích âm thanh chưa sẵn sàng")
     }
     fn transcript(&self, _: &Media) -> Result<Vec<(Ticks, Ticks, String)>> {
-        bail!("Transkrip belum tersedia")
+        bail!("Bản chép lời chưa có sẵn")
     }
 }
 
@@ -370,11 +370,11 @@ pub fn agent_allowed(name: &str) -> bool {
 
 /// Baca satu perintah dari agent. Yang tidak terdaftar ditolak.
 pub fn parse_agent_command(v: &Value) -> Result<Command> {
-    let name = v.get("cmd").and_then(|c| c.as_str()).ok_or_else(|| anyhow!("Perintah tanpa \"cmd\""))?;
+    let name = v.get("cmd").and_then(|c| c.as_str()).ok_or_else(|| anyhow!("Lệnh thiếu \"cmd\""))?;
     if !agent_allowed(name) {
-        bail!("Perintah \"{name}\" tidak terdaftar untuk agent");
+        bail!("Lệnh \"{name}\" không có trong danh sách cho phép của agent");
     }
-    let cmd: Command = serde_json::from_value(v.clone()).map_err(|e| anyhow!("Isi perintah \"{name}\" tidak sesuai: {e}"))?;
+    let cmd: Command = serde_json::from_value(v.clone()).map_err(|e| anyhow!("Nội dung lệnh \"{name}\" không hợp lệ: {e}"))?;
     let set: Option<&ClipPatch> = match &cmd {
         Command::SetClip { set, .. } => Some(set),
         Command::AddAdjustment { set, .. } => Some(set),
@@ -382,7 +382,7 @@ pub fn parse_agent_command(v: &Value) -> Result<Command> {
     };
     // LUT menunjuk file di perangkat ini; hanya pengguna yang boleh memilihnya.
     if set.is_some_and(|s| matches!(s.lut, Some(Some(_)))) {
-        bail!("Agent tidak boleh memilih file LUT");
+        bail!("Agent không được phép chọn tệp LUT");
     }
     Ok(cmd)
 }
@@ -502,65 +502,65 @@ fn tidy(p: &mut Project) {
 pub fn label(c: &Command) -> String {
     use Command::*;
     match c {
-        AddMedia { .. } => "Impor media",
-        RemoveMedia { .. } => "Hapus media",
-        RelinkMedia { .. } => "Hubungkan ulang media",
-        AddClip { .. } => "Tambah klip",
-        AddText { .. } => "Tambah teks",
-        AddSubtitles { .. } | AutoSubtitle { .. } => "Tambah subtitle",
-        DeleteClips { .. } => "Hapus klip",
-        MoveClip { .. } | MoveClips { .. } => "Geser klip",
-        TrimClip { .. } => "Trim klip",
-        SplitClip { .. } => "Potong klip",
-        DuplicateClip { .. } => "Gandakan klip",
-        ArrangeClips { .. } => "Susun klip",
-        CloseGaps { .. } => "Rapatkan celah",
-        MergeClips { .. } => "Gabung klip",
-        SplitScreen { .. } => "Layar terbagi",
-        GroupClips { .. } => "Buat klip gabungan",
-        Ungroup { .. } => "Urai klip gabungan",
-        RemoveSilence { .. } => "Buang bagian hening",
-        SetClip { .. } => "Ubah klip",
-        SetText { .. } => "Ubah teks",
-        SetTransition { .. } => "Ubah transisi",
-        SetKeyframe { .. } => "Pasang keyframe",
-        RemoveKeyframe { .. } => "Hapus keyframe",
-        AddTracker { .. } => "Lacak gerak",
-        RemoveTracker { .. } => "Hapus pelacak",
-        DetachAudio { .. } => "Pisahkan audio",
-        AddTrack { .. } => "Tambah track",
-        DeleteTrack { .. } => "Hapus track",
-        SetTrack { .. } => "Ubah track",
-        SetCanvas { .. } => "Ubah kanvas",
-        AddAdjustment { .. } => "Tambah lapisan penyesuaian",
-        SetKeys { .. } => "Pasang keyframe",
-        SetMarkers { .. } => "Ubah penanda",
-        AddBeats { .. } => "Cari ketukan",
-        CutToBeat { .. } => "Potong mengikuti ketukan",
-        Duck { .. } => "Kecilkan musik saat bicara",
-        AutoColor { .. } => "Warna otomatis",
-        MatchColor { .. } => "Cocokkan warna",
-        SplitScenes { .. } => "Potong per adegan",
-        CutRanges { .. } => "Buang bagian",
-        SyncAudio { .. } => "Sinkronkan suara",
-        ReplaceSource { .. } => "Olah klip",
-        Freeze { .. } => "Gambar diam",
-        Rename { .. } => "Ganti nama proyek",
+        AddMedia { .. } => "Nhập media",
+        RemoveMedia { .. } => "Xóa media",
+        RelinkMedia { .. } => "Liên kết lại media",
+        AddClip { .. } => "Thêm clip",
+        AddText { .. } => "Thêm văn bản",
+        AddSubtitles { .. } | AutoSubtitle { .. } => "Thêm phụ đề",
+        DeleteClips { .. } => "Xóa clip",
+        MoveClip { .. } | MoveClips { .. } => "Di chuyển clip",
+        TrimClip { .. } => "Cắt bớt clip",
+        SplitClip { .. } => "Tách clip",
+        DuplicateClip { .. } => "Nhân đôi clip",
+        ArrangeClips { .. } => "Sắp xếp clip",
+        CloseGaps { .. } => "Xóa khoảng trống",
+        MergeClips { .. } => "Gộp clip",
+        SplitScreen { .. } => "Chia màn hình",
+        GroupClips { .. } => "Tạo clip gộp",
+        Ungroup { .. } => "Tách clip gộp",
+        RemoveSilence { .. } => "Xóa đoạn im lặng",
+        SetClip { .. } => "Sửa clip",
+        SetText { .. } => "Sửa văn bản",
+        SetTransition { .. } => "Sửa chuyển cảnh",
+        SetKeyframe { .. } => "Thêm keyframe",
+        RemoveKeyframe { .. } => "Xóa keyframe",
+        AddTracker { .. } => "Theo dõi chuyển động",
+        RemoveTracker { .. } => "Xóa bộ theo dõi",
+        DetachAudio { .. } => "Tách âm thanh",
+        AddTrack { .. } => "Thêm track",
+        DeleteTrack { .. } => "Xóa track",
+        SetTrack { .. } => "Sửa track",
+        SetCanvas { .. } => "Sửa khung vẽ",
+        AddAdjustment { .. } => "Thêm lớp điều chỉnh",
+        SetKeys { .. } => "Thêm keyframe",
+        SetMarkers { .. } => "Sửa dấu mốc",
+        AddBeats { .. } => "Tìm nhịp",
+        CutToBeat { .. } => "Cắt theo nhịp",
+        Duck { .. } => "Giảm nhạc khi nói",
+        AutoColor { .. } => "Màu tự động",
+        MatchColor { .. } => "Khớp màu",
+        SplitScenes { .. } => "Tách theo cảnh",
+        CutRanges { .. } => "Xóa đoạn",
+        SyncAudio { .. } => "Đồng bộ âm thanh",
+        ReplaceSource { .. } => "Xử lý clip",
+        Freeze { .. } => "Khung hình tĩnh",
+        Rename { .. } => "Đổi tên dự án",
         Batch { label, .. } => return label.clone(),
     }
     .to_string()
 }
 
 fn need<'a>(p: &'a mut Project, id: u64) -> Result<&'a mut Clip> {
-    let locked = p.find(id).ok_or_else(|| anyhow!("Klip {id} tidak ditemukan"))?.0.locked;
+    let locked = p.find(id).ok_or_else(|| anyhow!("Không tìm thấy clip {id}"))?.0.locked;
     if locked {
-        bail!("Track terkunci");
+        bail!("Track đang bị khóa");
     }
     Ok(p.clip_mut(id).unwrap())
 }
 fn time(v: f64) -> Result<Ticks> {
     if !v.is_finite() || v.abs() > 360_000.0 {
-        bail!("Waktu tidak valid");
+        bail!("Thời gian không hợp lệ");
     }
     Ok(ticks(v))
 }
@@ -589,9 +589,9 @@ fn place(p: &mut Project, clip: Clip, track: Option<u64>) -> Result<u64> {
     };
     let (s, e) = (clip.start, clip.end());
     if let Some(tid) = track {
-        let t = p.track(tid).ok_or_else(|| anyhow!("Track {tid} tidak ditemukan"))?;
+        let t = p.track(tid).ok_or_else(|| anyhow!("Không tìm thấy track {tid}"))?;
         if t.locked {
-            bail!("Track terkunci");
+            bail!("Track đang bị khóa");
         }
         if t.kind == kind && free(t, s, e, clip.id) {
             p.track_mut(tid).unwrap().clips.push(clip);
@@ -624,7 +624,7 @@ fn split(p: &mut Project, id: u64, at: Ticks) -> Result<u64> {
     let new_id = p.new_id();
     let c = need(p, id)?;
     if at < c.start + MIN_CLIP || at > c.end() - MIN_CLIP {
-        bail!("Titik potong terlalu dekat dengan tepi klip");
+        bail!("Điểm cắt quá gần mép clip");
     }
     let src = c.source_time(at);
     let f = (src - c.src_in) as f64 / c.src_len();
@@ -687,7 +687,7 @@ fn ripple_after(p: &mut Project, track: u64, from: Ticks, by: Ticks) {
 }
 fn num(v: f32, lo: f32, hi: f32, what: &str) -> Result<f32> {
     if !v.is_finite() {
-        bail!("{what} tidak valid");
+        bail!("{what} không hợp lệ");
     }
     Ok(v.clamp(lo, hi))
 }
@@ -695,37 +695,37 @@ fn num(v: f32, lo: f32, hi: f32, what: &str) -> Result<f32> {
 fn patch(p: &mut Project, id: u64, s: &ClipPatch) -> Result<()> {
     if let Some(Some(f)) = &s.follow {
         if f.clip == id {
-            bail!("Klip tidak bisa mengikuti dirinya sendiri");
+            bail!("Clip không thể tự theo dõi chính nó");
         }
-        let c = p.clip(f.clip).ok_or_else(|| anyhow!("Klip sumber pelacak tidak ditemukan"))?;
+        let c = p.clip(f.clip).ok_or_else(|| anyhow!("Không tìm thấy clip nguồn của bộ theo dõi"))?;
         if !c.trackers.iter().any(|t| t.id == f.tracker) {
-            bail!("Pelacak tidak ditemukan");
+            bail!("Không tìm thấy bộ theo dõi");
         }
     }
     let c = need(p, id)?;
     if let Some(v) = s.volume {
-        c.volume = num(v, 0.0, 4.0, "Volume")?;
+        c.volume = num(v, 0.0, 4.0, "Âm lượng")?;
     }
     if let Some(v) = s.x {
-        c.transform.x = num(v, -3.0, 3.0, "Posisi")?;
+        c.transform.x = num(v, -3.0, 3.0, "Vị trí")?;
     }
     if let Some(v) = s.y {
-        c.transform.y = num(v, -3.0, 3.0, "Posisi")?;
+        c.transform.y = num(v, -3.0, 3.0, "Vị trí")?;
     }
     if let Some(v) = s.scale {
-        c.transform.scale = num(v, 0.01, 10.0, "Skala")?;
+        c.transform.scale = num(v, 0.01, 10.0, "Tỉ lệ")?;
     }
     if let Some(v) = s.rotation {
-        c.transform.rotation = num(v, -3600.0, 3600.0, "Rotasi")?;
+        c.transform.rotation = num(v, -3600.0, 3600.0, "Xoay")?;
     }
     if let Some(v) = s.opacity {
-        c.transform.opacity = num(v, 0.0, 1.0, "Opasitas")?;
+        c.transform.opacity = num(v, 0.0, 1.0, "Độ mờ")?;
     }
     if let Some(v) = s.stabilize {
-        c.stabilize = num(v, 0.0, 1.0, "Stabilisasi")?;
+        c.stabilize = num(v, 0.0, 1.0, "Ổn định")?;
     }
     if let Some(v) = s.denoise_video {
-        c.denoise_video = num(v, 0.0, 1.0, "Pengurang noise")?;
+        c.denoise_video = num(v, 0.0, 1.0, "Giảm nhiễu")?;
     }
     macro_rules! set { ($($f:ident),*) => { $( if let Some(v) = &s.$f { c.$f = v.clone(); } )* } }
     set!(muted, keep_pitch, denoise_audio, lut, chroma, mask, remove_bg, follow, blend);
@@ -735,9 +735,9 @@ fn patch(p: &mut Project, id: u64, s: &ClipPatch) -> Result<()> {
     let anim = |a: &Option<Anim>, looped: bool| -> Result<Option<Anim>> {
         a.map(|a| {
             if a.kind.is_loop() != looped {
-                bail!("Animasi {} tidak cocok di posisi ini", a.kind.label());
+                bail!("Hoạt ảnh {} không phù hợp ở vị trí này", a.kind.label());
             }
-            Ok(Anim { duration: num(a.duration, 0.1, 10.0, "Lama animasi")?, ..a })
+            Ok(Anim { duration: num(a.duration, 0.1, 10.0, "Thời lượng hoạt ảnh")?, ..a })
         })
         .transpose()
     };
@@ -754,10 +754,10 @@ fn patch(p: &mut Project, id: u64, s: &ClipPatch) -> Result<()> {
         if let Some(f) = v
             && crate::look::recipe(&f.name).is_none()
         {
-            bail!("Filter \"{}\" tidak ada", f.name);
+            bail!("Bộ lọc \"{}\" không tồn tại", f.name);
         }
         c.filter = match v {
-            Some(f) => Some(Filter { amount: num(f.amount, 0.0, 1.0, "Kekuatan filter")?, ..f.clone() }),
+            Some(f) => Some(Filter { amount: num(f.amount, 0.0, 1.0, "Cường độ bộ lọc")?, ..f.clone() }),
             None => None,
         };
     }
@@ -765,10 +765,10 @@ fn patch(p: &mut Project, id: u64, s: &ClipPatch) -> Result<()> {
         c.grade = v.as_ref().map(|g| g.sanitized()).filter(|g| !g.is_empty());
     }
     if let Some(v) = s.skin {
-        c.skin = num(v, 0.0, 1.0, "Penghalus kulit")?;
+        c.skin = num(v, 0.0, 1.0, "Làm mịn da")?;
     }
     if let Some(v) = s.bg_blur {
-        c.bg_blur = num(v, 0.0, 1.0, "Buram latar")?;
+        c.bg_blur = num(v, 0.0, 1.0, "Làm mờ nền")?;
     }
     if let Some(v) = s.cutout {
         c.cutout = v.map(|o| Outline { width: if o.width.is_finite() { o.width.clamp(0.0, 0.05) } else { 0.01 }, ..o });
@@ -783,13 +783,13 @@ fn patch(p: &mut Project, id: u64, s: &ClipPatch) -> Result<()> {
         c.transform.flip_v = v;
     }
     if let Some(v) = s.skin_bright {
-        c.skin_bright = num(v, -1.0, 1.0, "Cerah kulit")?;
+        c.skin_bright = num(v, -1.0, 1.0, "Làm sáng da")?;
     }
     if let Some(v) = s.skin_tone {
-        c.skin_tone = num(v, -1.0, 1.0, "Warna kulit")?;
+        c.skin_tone = num(v, -1.0, 1.0, "Tông da")?;
     }
     if let Some(v) = s.motion_blur {
-        c.motion_blur = num(v, 0.0, 1.0, "Buram gerak")?;
+        c.motion_blur = num(v, 0.0, 1.0, "Làm mờ chuyển động")?;
     }
     if let Some(v) = &s.figure {
         c.figure = (**v).clone().sanitized();
@@ -843,10 +843,10 @@ fn subtitle(p: &mut Project, items: &[(Ticks, Ticks, String)], style: &TextPatch
         return Ok(ids);
     }
     // Satu track khusus subtitle supaya mudah dirapikan.
-    let existing = p.tracks.iter().find(|t| t.kind == TrackKind::Text && !t.locked && t.name == "Subtitle").map(|t| t.id);
+    let existing = p.tracks.iter().find(|t| t.kind == TrackKind::Text && !t.locked && t.name == "Phụ đề").map(|t| t.id);
     let tid = existing.unwrap_or_else(|| {
         let id = p.add_track(TrackKind::Text);
-        p.track_mut(id).unwrap().name = "Subtitle".into();
+        p.track_mut(id).unwrap().name = "Phụ đề".into();
         id
     });
     for (s, e, text) in items {
@@ -867,11 +867,11 @@ fn subtitle(p: &mut Project, items: &[(Ticks, Ticks, String)], style: &TextPatch
 
 /// Media bersuara milik klip.
 fn voiced(p: &Project, c: &Clip) -> Result<Media> {
-    c.media_id().and_then(|m| p.media(m)).filter(|m| m.has_audio).cloned().ok_or_else(|| anyhow!("Klip ini tidak punya suara"))
+    c.media_id().and_then(|m| p.media(m)).filter(|m| m.has_audio).cloned().ok_or_else(|| anyhow!("Clip này không có âm thanh"))
 }
 /// Media bergambar milik klip.
 fn seen(p: &Project, c: &Clip) -> Result<Media> {
-    c.media_id().and_then(|m| p.media(m)).filter(|m| m.kind != MediaKind::Audio).cloned().ok_or_else(|| anyhow!("Pilih klip video atau gambar"))
+    c.media_id().and_then(|m| p.media(m)).filter(|m| m.kind != MediaKind::Audio).cloned().ok_or_else(|| anyhow!("Chọn clip video hoặc ảnh"))
 }
 fn add_media(p: &mut Project, media: &Media) -> u64 {
     if let Some(m) = p.media.iter().find(|m| m.path == media.path) {
@@ -935,22 +935,22 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             Ok(Value::Null)
         }
         RelinkMedia { media, info } => {
-            let m = p.media.iter_mut().find(|m| m.id == *media).ok_or_else(|| anyhow!("Media tidak ditemukan"))?;
+            let m = p.media.iter_mut().find(|m| m.id == *media).ok_or_else(|| anyhow!("Không tìm thấy media"))?;
             if m.kind != info.kind {
-                bail!("Jenis file berbeda dari media semula");
+                bail!("Loại tệp khác với media ban đầu");
             }
             *m = Media { id: *media, ..info.clone() };
             Ok(Value::Null)
         }
         AddClip { media, track, start, src_in, src_out } => {
-            let m = p.media(*media).ok_or_else(|| anyhow!("Media {media} tidak ditemukan"))?.clone();
+            let m = p.media(*media).ok_or_else(|| anyhow!("Không tìm thấy media {media}"))?.clone();
             let image = m.kind == MediaKind::Image;
             let a = time(src_in.unwrap_or(0.0))?.max(0);
             let max = if image { ticks(36_000.0) } else { m.duration };
             let default_out = if image { a + 5 * TPS } else { m.duration };
             let b = src_out.map(time).transpose()?.unwrap_or(default_out).min(max);
             if b - a < MIN_CLIP {
-                bail!("Potongan media {media} terlalu pendek atau di luar durasinya ({:.2} dtk)", secs(m.duration));
+                bail!("Đoạn media {media} quá ngắn hoặc nằm ngoài thời lượng ({:.2} giây)", secs(m.duration));
             }
             let audio = m.kind == MediaKind::Audio;
             let kind = if audio { TrackKind::Audio } else { TrackKind::Video };
@@ -972,8 +972,8 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             st.text = text.clone();
             let id = p.new_id();
             let mut c = Clip::new(id, Content::Text(st), time(*start)?.max(0), 0, time(*duration)?.max(MIN_CLIP));
-            c.transform.x = num(*x, -3.0, 3.0, "Posisi")?;
-            c.transform.y = num(*y, -3.0, 3.0, "Posisi")?;
+            c.transform.x = num(*x, -3.0, 3.0, "Vị trí")?;
+            c.transform.y = num(*y, -3.0, 3.0, "Vị trí")?;
             let t = place(p, c, *track)?;
             Ok(json!({"clip": id, "track": t}))
         }
@@ -992,7 +992,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
                 .cloned()
                 .collect();
             if targets.is_empty() {
-                bail!("Tidak ada klip bersuara untuk dibuatkan subtitle");
+                bail!("Không có clip có âm thanh để tạo phụ đề");
             }
             let mut v = vec![];
             for c in &targets {
@@ -1139,7 +1139,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
                 None => p.tracks.iter().filter(|t| !t.locked).flat_map(|t| &t.clips).filter(|c| at >= c.start + MIN_CLIP && at <= c.end() - MIN_CLIP).map(|c| c.id).collect(),
             };
             if ids.is_empty() {
-                bail!("Tidak ada klip di posisi ini");
+                bail!("Không có clip nào tại vị trí này");
             }
             let v = ids.iter().map(|i| split(p, *i, at)).collect::<Result<Vec<_>>>()?;
             Ok(json!({"new_clips": v}))
@@ -1161,7 +1161,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             for id in clips {
                 held.push(take(p, *id)?);
             }
-            let Some(tid) = held.first().map(|h| h.0) else { bail!("Tidak ada klip") };
+            let Some(tid) = held.first().map(|h| h.0) else { bail!("Không có clip nào") };
             for (_, mut c) in held {
                 c.start = at;
                 at = c.end();
@@ -1170,9 +1170,9 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             Ok(json!({"end": secs(at)}))
         }
         CloseGaps { track } => {
-            let t = p.track_mut(*track).ok_or_else(|| anyhow!("Track {track} tidak ditemukan"))?;
+            let t = p.track_mut(*track).ok_or_else(|| anyhow!("Không tìm thấy track {track}"))?;
             if t.locked {
-                bail!("Track terkunci");
+                bail!("Track đang bị khóa");
             }
             t.clips.sort_by_key(|c| c.start);
             let mut at = 0;
@@ -1189,7 +1189,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
                 by.entry(tid).or_default().push(c);
             }
             if by.values().all(|v| v.len() < 2) {
-                bail!("Pilih dua klip atau lebih di track yang sama");
+                bail!("Chọn hai clip trở lên trên cùng một track");
             }
             let (mut joined, mut left) = (0, vec![]);
             for (tid, mut v) in by {
@@ -1220,11 +1220,11 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             Ok(json!({"clips": left, "joined": joined}))
         }
         SplitScreen { clips, layout, gap } => {
-            let gap = num(*gap, 0.0, 0.1, "Jarak")?;
+            let gap = num(*gap, 0.0, 0.1, "Khoảng cách")?;
             let a = p.ratio.aspect() as f32;
             let cells = layout.cells();
             if clips.len() > cells.len() {
-                bail!("Susunan {} hanya untuk {} klip. Pilih susunan yang lebih besar.", layout.label(), cells.len());
+                bail!("Bố cục {} chỉ dành cho {} clip. Chọn bố cục lớn hơn.", layout.label(), cells.len());
             }
             let mut held = vec![];
             for id in clips {
@@ -1233,7 +1233,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
                 held.push((take(p, *id)?, m.width.max(1) as f32 / m.height.max(1) as f32));
             }
             if held.len() < 2 {
-                bail!("Pilih dua klip video atau foto atau lebih");
+                bail!("Chọn hai clip video hoặc ảnh trở lên");
             }
             let at = held.iter().map(|h| h.0.1.start).min().unwrap();
             let mut last = held[0].0.0;
@@ -1258,7 +1258,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         }
         GroupClips { clips } => {
             if clips.len() < 2 {
-                bail!("Pilih dua klip atau lebih untuk digabungkan");
+                bail!("Chọn hai clip trở lên để gộp");
             }
             let mut tracks: Vec<Track> = p.tracks.iter().map(|t| Track { clips: vec![], locked: false, ..t.clone() }).collect();
             let mut home = None;
@@ -1289,9 +1289,9 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         }
         Ungroup { clip } => {
             let g = need(p, *clip)?.clone();
-            let Content::Group(tracks) = &g.content else { bail!("Klip ini bukan klip gabungan") };
+            let Content::Group(tracks) = &g.content else { bail!("Clip này không phải là clip gộp") };
             if !g.speed.is_normal() {
-                bail!("Kembalikan kecepatan klip gabungan ke 1x dulu");
+                bail!("Đưa tốc độ clip gộp về 1x trước");
             }
             let (_, g2) = take(p, *clip)?;
             debug_assert_eq!(g2.id, g.id);
@@ -1330,18 +1330,18 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         }
         RemoveSilence { clip, threshold_db, min_silence, padding } => {
             let c = need(p, *clip)?.clone();
-            let m = c.media_id().and_then(|m| p.media(m)).filter(|m| m.has_audio).ok_or_else(|| anyhow!("Klip ini tidak punya suara"))?.clone();
+            let m = c.media_id().and_then(|m| p.media(m)).filter(|m| m.has_audio).ok_or_else(|| anyhow!("Clip này không có âm thanh"))?.clone();
             let pad = time(*padding)?.max(0);
             let gaps = sv.silences(&m, *threshold_db, time(*min_silence)?.max(TPS / 20))?;
             let cuts: Vec<(Ticks, Ticks)> = gaps
                 .into_iter()
                 .map(|(a, b)| (if a <= c.src_in { c.src_in } else { a + pad }, if b >= c.src_out { c.src_out } else { b - pad }))
                 .collect();
-            cut_ranges(p, *clip, cuts, "Seluruh klip ini hening; tidak ada yang disisakan")
+            cut_ranges(p, *clip, cuts, "Toàn bộ clip này im lặng; không còn phần nào")
         }
         CutRanges { clip, ranges } => {
             let v = ranges.iter().map(|(a, b)| Ok((time(*a)?, time(*b)?))).collect::<Result<Vec<_>>>()?;
-            cut_ranges(p, *clip, v, "Semua bagian klip ini dipilih; hapus saja klipnya")
+            cut_ranges(p, *clip, v, "Đã chọn toàn bộ phần của clip này; hãy xóa luôn clip")
         }
         SetClip { clip, set } => {
             patch(p, *clip, set)?;
@@ -1350,13 +1350,13 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         SetText { clip, set } => {
             match &mut need(p, *clip)?.content {
                 Content::Text(t) => set.apply(t),
-                _ => bail!("Klip {clip} bukan teks"),
+                _ => bail!("Clip {clip} không phải văn bản"),
             }
             Ok(Value::Null)
         }
         SetTransition { clip, kind, duration } => {
             if p.find(*clip).is_some_and(|(t, _)| t.kind == TrackKind::Audio) {
-                bail!("Transisi hanya untuk klip video, gambar, atau teks");
+                bail!("Chuyển cảnh chỉ áp dụng cho clip video, ảnh hoặc văn bản");
             }
             let c = need(p, *clip)?;
             c.transition = match kind {
@@ -1373,7 +1373,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             let frame = p.frame_ticks();
             let c = need(p, *clip)?;
             let (lo, hi) = prop.range();
-            let v = num(*value, lo, hi, "Nilai keyframe")?;
+            let v = num(*value, lo, hi, "Giá trị keyframe")?;
             let t = (at - c.start).clamp(0, c.duration());
             let keys = c.keys.entry(*prop).or_default();
             match keys.iter_mut().find(|k| (k.t - t).abs() < frame / 2) {
@@ -1421,9 +1421,9 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         }
         DetachAudio { clip } => {
             let c = need(p, *clip)?.clone();
-            let m = c.media_id().and_then(|m| p.media(m)).ok_or_else(|| anyhow!("Klip ini tidak punya suara"))?;
+            let m = c.media_id().and_then(|m| p.media(m)).ok_or_else(|| anyhow!("Clip này không có âm thanh"))?;
             if m.kind != MediaKind::Video || !m.has_audio {
-                bail!("Klip ini tidak punya suara");
+                bail!("Clip này không có âm thanh");
             }
             let id = p.new_id();
             let mut a = Clip::new(id, c.content.clone(), c.start, c.src_in, c.src_out);
@@ -1447,13 +1447,13 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         AddTrack { kind } => Ok(json!({"track": p.add_track(*kind)})),
         DeleteTrack { track } => {
             if p.track(*track).is_some_and(|t| t.locked) {
-                bail!("Track terkunci");
+                bail!("Track đang bị khóa");
             }
             p.tracks.retain(|t| t.id != *track);
             Ok(Value::Null)
         }
         SetTrack { track, name, muted, hidden, locked } => {
-            let t = p.track_mut(*track).ok_or_else(|| anyhow!("Track {track} tidak ditemukan"))?;
+            let t = p.track_mut(*track).ok_or_else(|| anyhow!("Không tìm thấy track {track}"))?;
             if let Some(v) = name {
                 t.name = v.clone();
             }
@@ -1464,11 +1464,11 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         }
         SetCanvas { ratio, follow, fps, background, background_blur } => {
             if let Some(v) = background_blur {
-                p.background_blur = num(*v, 0.0, 1.0, "Buram latar")?;
+                p.background_blur = num(*v, 0.0, 1.0, "Làm mờ nền")?;
             }
             if let Some(f) = fps {
                 if !FPS.contains(f) {
-                    bail!("FPS harus 24, 25, 30, 50, atau 60");
+                    bail!("FPS phải là 24, 25, 30, 50 hoặc 60");
                 }
                 p.fps = *f;
             }
@@ -1488,7 +1488,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             let own = top.filter(|t| !t.locked && free(t, c.start, c.end(), id) && t.clips.iter().all(|c| c.content == Content::Adjust) && !t.clips.is_empty()).map(|t| t.id);
             let tid = own.unwrap_or_else(|| {
                 let id = p.add_track(TrackKind::Video);
-                p.track_mut(id).unwrap().name = "Penyesuaian".into();
+                p.track_mut(id).unwrap().name = "Điều chỉnh".into();
                 id
             });
             p.track_mut(tid).unwrap().clips.push(c);
@@ -1499,7 +1499,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             let mut v = vec![];
             let c = need(p, *clip)?;
             for (at, val) in keys {
-                v.push(Key { t: (time(*at)? - c.start).clamp(0, c.duration()), v: num(*val, prop.range().0, prop.range().1, "Nilai keyframe")?, ease: *ease });
+                v.push(Key { t: (time(*at)? - c.start).clamp(0, c.duration()), v: num(*val, prop.range().0, prop.range().1, "Giá trị keyframe")?, ease: *ease });
             }
             v.sort_by_key(|k| k.t);
             v.dedup_by_key(|k| k.t);
@@ -1522,7 +1522,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             let m = voiced(p, &c)?;
             let v: Vec<Ticks> = sv.beats(&m)?.into_iter().filter(|t| *t >= c.src_in && *t < c.src_out).map(|t| c.timeline_time(t)).collect();
             if v.is_empty() {
-                bail!("Tidak ada ketukan yang jelas di klip ini");
+                bail!("Không có nhịp rõ ràng trong clip này");
             }
             p.markers.retain(|t| *t < c.start || *t >= c.end());
             p.markers.extend(&v);
@@ -1532,13 +1532,13 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         }
         CutToBeat { track, min } => {
             if p.markers.is_empty() {
-                bail!("Belum ada penanda ketukan");
+                bail!("Chưa có dấu mốc nhịp");
             }
             let marks = p.markers.clone();
             let min = time(*min)?.max(MIN_CLIP);
-            let t = p.track_mut(*track).ok_or_else(|| anyhow!("Track {track} tidak ditemukan"))?;
+            let t = p.track_mut(*track).ok_or_else(|| anyhow!("Không tìm thấy track {track}"))?;
             if t.locked {
-                bail!("Track terkunci");
+                bail!("Track đang bị khóa");
             }
             t.clips.sort_by_key(|c| c.start);
             let mut at = t.clips.first().map_or(0, |c| c.start);
@@ -1561,7 +1561,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             Ok(json!({"on_beat": hits, "end": secs(at)}))
         }
         Duck { clip, level } => {
-            let level = num(*level, 0.0, 1.0, "Volume")?;
+            let level = num(*level, 0.0, 1.0, "Âm lượng")?;
             let music = need(p, *clip)?.clone();
             let mut talk: Vec<(Ticks, Ticks)> = vec![];
             for t in p.tracks.iter().filter(|t| !t.muted && t.kind != TrackKind::Text) {
@@ -1589,7 +1589,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
                 }
             }
             if v.is_empty() {
-                bail!("Tidak ada ucapan di klip lain");
+                bail!("Không có lời nói trong các clip khác");
             }
             let (full, ramp) = (music.volume, TPS * 3 / 10);
             let c = need(p, *clip)?;
@@ -1617,7 +1617,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             Ok(serde_json::to_value(v)?)
         }
         MatchColor { clip, reference } => {
-            let (a, b) = (need(p, *clip)?.clone(), p.clip(*reference).ok_or_else(|| anyhow!("Klip acuan tidak ditemukan"))?.clone());
+            let (a, b) = (need(p, *clip)?.clone(), p.clip(*reference).ok_or_else(|| anyhow!("Không tìm thấy clip tham chiếu"))?.clone());
             let (ma, mb) = (seen(p, &a)?, seen(p, &b)?);
             let curves = sv.match_color((&ma, (a.src_in + a.src_out) / 2), (&mb, (b.src_in + b.src_out) / 2))?;
             let c = need(p, *clip)?;
@@ -1640,9 +1640,9 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             Ok(json!({"parts": n}))
         }
         SyncAudio { clip, reference } => {
-            let (a, r) = (need(p, *clip)?.clone(), p.clip(*reference).ok_or_else(|| anyhow!("Klip acuan tidak ditemukan"))?.clone());
+            let (a, r) = (need(p, *clip)?.clone(), p.clip(*reference).ok_or_else(|| anyhow!("Không tìm thấy clip tham chiếu"))?.clone());
             if !a.speed.is_normal() || !r.speed.is_normal() {
-                bail!("Kembalikan kecepatan kedua klip ke 1x dulu");
+                bail!("Đưa tốc độ cả hai clip về 1x trước");
             }
             let off = sv.audio_offset(&voiced(p, &r)?, &voiced(p, &a)?)?;
             // Waktu timeline untuk awal rekaman acuan, lalu untuk awal rekaman klip ini.
@@ -1651,7 +1651,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
             if at < 0 {
                 c.src_in -= at;
                 if c.src_out - c.src_in < MIN_CLIP {
-                    bail!("Kedua rekaman tidak bertemu di timeline");
+                    bail!("Hai bản ghi không trùng nhau trên timeline");
                 }
             }
             c.start = at.max(0);
@@ -1699,7 +1699,7 @@ fn run(p: &mut Project, cmd: &Command, sv: &dyn Services) -> Result<Value> {
         }
         Rename { name } => {
             if name.trim().is_empty() {
-                bail!("Nama tidak boleh kosong");
+                bail!("Tên không được để trống");
             }
             p.name = name.trim().into();
             Ok(Value::Null)

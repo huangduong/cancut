@@ -13,9 +13,9 @@ import android.os.IBinder;
 public class Kerja extends Service {
     @Override
     public int onStartCommand(Intent i, int f, int id) {
-        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("ekspor", "Ekspor dan cloud", NotificationManager.IMPORTANCE_LOW));
+        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("ekspor", "Xuất và đám mây", NotificationManager.IMPORTANCE_LOW));
         PendingIntent buka = PendingIntent.getActivity(this, 0, new Intent(this, Utama.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(this, "ekspor").setSmallIcon(android.R.drawable.stat_sys_upload).setContentTitle("CanCut sedang bekerja").setContentIntent(buka).setOngoing(true).build();
+        Notification n = new Notification.Builder(this, "ekspor").setSmallIcon(android.R.drawable.stat_sys_upload).setContentTitle("CanCut đang xử lý").setContentIntent(buka).setOngoing(true).build();
         startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         return START_NOT_STICKY;
     }

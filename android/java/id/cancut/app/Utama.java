@@ -119,7 +119,7 @@ public class Utama extends NativeActivity {
     static String minta(String perintah, String a, String b) {
         Utama u = kini;
         if (u == null) {
-            return "!CanCut sedang ditutup";
+            return "!CanCut đang đóng";
         }
         try {
             switch (perintah) {
@@ -164,7 +164,7 @@ public class Utama extends NativeActivity {
                     u.runOnUiThread(() -> u.moveTaskToBack(true));
                     return "";
                 case "gagal":
-                    u.runOnUiThread(() -> new android.app.AlertDialog.Builder(u).setMessage(a).setPositiveButton("Tutup", (d, w) -> u.finish()).setCancelable(false).show());
+                    u.runOnUiThread(() -> new android.app.AlertDialog.Builder(u).setMessage(a).setPositiveButton("Đóng", (d, w) -> u.finish()).setCancelable(false).show());
                     return "";
                 case "kunci-simpan":
                     return u.kunciSimpan(a, b);
@@ -180,7 +180,7 @@ public class Utama extends NativeActivity {
                 case "pasang":
                     return u.pasang(new File(a));
                 default:
-                    return "!Perintah tidak dikenal: " + perintah;
+                    return "!Lệnh không xác định: " + perintah;
             }
         } catch (Exception e) {
             return "!" + (e.getMessage() == null ? e.toString() : e.getMessage());
@@ -217,7 +217,7 @@ public class Utama extends NativeActivity {
         try {
             startActivityForResult(i, PILIH);
         } catch (Exception e) {
-            kabar("gagal", "HP ini tidak punya aplikasi untuk memilih file");
+            kabar("gagal", "Điện thoại này không có ứng dụng chọn tệp");
         }
     }
 
@@ -240,11 +240,11 @@ public class Utama extends NativeActivity {
                     try {
                         pasang(f);
                     } catch (Exception e) {
-                        kabar("gagal", "Pembaruan tidak bisa dipasang: " + e.getMessage());
+                        kabar("gagal", "Không thể cài đặt bản cập nhật: " + e.getMessage());
                     }
                 }).start();
             } else {
-                kabar("gagal", "Pembaruan belum dipasang karena CanCut belum diizinkan memasang aplikasi.");
+                kabar("gagal", "Chưa cài đặt bản cập nhật vì CanCut chưa được cấp quyền cài đặt ứng dụng.");
             }
         }
         if (kode != PILIH) {
@@ -266,7 +266,7 @@ public class Utama extends NativeActivity {
                 try {
                     s.append(ambil(u)).append('\n');
                 } catch (Exception e) {
-                    kabar("gagal", "File tidak bisa dibuka: " + e.getMessage());
+                    kabar("gagal", "Không thể mở tệp: " + e.getMessage());
                 }
             }
             kabar("terpilih", s.toString());
@@ -305,7 +305,7 @@ public class Utama extends NativeActivity {
         }
         if (!f.exists()) {
             if (besar > 200_000_000L) {
-                runOnUiThread(() -> Toast.makeText(this, "Menyalin file besar, tunggu sebentar…", Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> Toast.makeText(this, "Đang sao chép tệp lớn, vui lòng đợi…", Toast.LENGTH_LONG).show());
             }
             File t = new File(d, "salin-" + System.nanoTime() + ".tmp");
             try (InputStream in = getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(t)) {
@@ -390,7 +390,7 @@ public class Utama extends NativeActivity {
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri u = r.insert(di, v);
         if (u == null) {
-            return "!Galeri menolak file ini";
+            return "!Thư viện từ chối tệp này";
         }
         try (InputStream in = new FileInputStream(f); OutputStream o = r.openOutputStream(u)) {
             salin(in, o);
@@ -418,7 +418,7 @@ public class Utama extends NativeActivity {
             u = hasil.get(tempat);
         }
         if (u == null) {
-            return "!Buka lewat galeri: " + tempat;
+            return "!Mở qua thư viện: " + tempat;
         }
         Intent i;
         if (bagikan) {
@@ -652,7 +652,7 @@ public class Utama extends NativeActivity {
             });
             if (!l.await(6, TimeUnit.SECONDS) || st[0] != TextToSpeech.SUCCESS) {
                 t.shutdown();
-                throw new Exception("HP ini tidak punya suara pembaca");
+                throw new Exception("Điện thoại này không có giọng đọc");
             }
             tts = t;
         }
@@ -698,7 +698,7 @@ public class Utama extends NativeActivity {
             }
         });
         t.synthesizeToFile(teks, null, new File(a[0]), "ucap");
-        return l.await(120, TimeUnit.SECONDS) && ok[0] ? "" : "!Suara HP tidak bisa dipakai";
+        return l.await(120, TimeUnit.SECONDS) && ok[0] ? "" : "!Không thể sử dụng giọng đọc của điện thoại";
     }
 
     // ---------- Pasang pembaruan ----------

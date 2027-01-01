@@ -217,14 +217,14 @@ impl App {
         if !self.full && !self.small {
             egui::Panel::top("judul-pemutar").exact_size(34.0).show_separator_line(false).frame(egui::Frame::new().inner_margin(egui::Margin::symmetric(12, 4))).show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
-                    ui.label(super::theme::bold("Pemutar").size(13.0));
+                    ui.label(super::theme::bold("Trình phát").size(13.0));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.menu_button(ic::LIST, |ui| {
-                            if ui.button("Simpan gambar ini…").clicked() {
+                            if ui.button("Lưu khung hình này…").clicked() {
                                 self.save_still();
                                 ui.close();
                             }
-                            if ui.button("Layar penuh").clicked() {
+                            if ui.button("Toàn màn hình").clicked() {
                                 self.set_full(ui.ctx(), true);
                                 ui.close();
                             }
@@ -237,7 +237,7 @@ impl App {
                             ui.painter().rect_filled(Rect::from_min_size(pos2(r.left(), y), vec2(56.0 * k, 4.0)), 2, if k > 0.97 { c.danger } else { c.ok });
                         }
                         if !self.player.has_device {
-                            ui.label(RichText::new(ic::SPEAKER_SLASH).color(c.dim)).on_hover_text("Tidak ada perangkat suara");
+                            ui.label(RichText::new(ic::SPEAKER_SLASH).color(c.dim)).on_hover_text("Không có thiết bị âm thanh");
                         }
                     });
                 });
@@ -258,7 +258,7 @@ impl App {
                     ui.label(RichText::new(format!("| {}", timecode(self.p.duration(), self.p.fps))).monospace().size(11.5).color(c.dim));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if super::theme::icon_btn(ui, true, if self.full { ic::CORNERS_IN } else { ic::CORNERS_OUT }, if self.full { "Keluar dari layar penuh" } else { "Layar penuh" }, "") {
+                    if super::theme::icon_btn(ui, true, if self.full { ic::CORNERS_IN } else { ic::CORNERS_OUT }, if self.full { "Thoát toàn màn hình" } else { "Toàn màn hình" }, "") {
                         self.set_full(ui.ctx(), !self.full);
                     }
                     let m = ui.menu_button(RichText::new(self.ratio_name()).size(12.0), |ui| {
@@ -268,12 +268,12 @@ impl App {
                         ui.separator();
                         self.ratio_custom(ui);
                     });
-                    m.response.on_hover_text("Rasio aspek");
+                    m.response.on_hover_text("Tỉ lệ khung hình");
                 });
             });
             let play = self.player.playing();
             let b = egui::Button::new(RichText::new(if play { egui_phosphor::regular::PAUSE } else { ic::PLAY }).size(20.0)).fill(Color32::TRANSPARENT);
-            if ui.place(Rect::from_center_size(bar.center(), vec2(48.0, 34.0)), b).on_hover_text(if play { "Jeda (Spasi)" } else { "Putar (Spasi)" }).clicked() {
+            if ui.place(Rect::from_center_size(bar.center(), vec2(48.0, 34.0)), b).on_hover_text(if play { "Tạm dừng (Phím cách)" } else { "Phát (Phím cách)" }).clicked() {
                 self.toggle_play();
             }
         });
@@ -286,7 +286,7 @@ impl App {
         }
         let rect = Rect::from_center_size(area.center(), size);
         let r = ui.interact(rect, ui.scope_id().with("kanvas"), Sense::click_and_drag());
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "Pratinjau"));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "Xem trước"));
         // Resolusi pratinjau mengikuti layar, dibatasi agar tetap ringan.
         let k = (ui.ctx().pixels_per_point() * size.y.min(size.x)).clamp(120.0, 720.0) / size.y.min(size.x);
         let e = |v: f32| ((v * k / 2.0).round() as u32 * 2).max(2);
@@ -295,7 +295,7 @@ impl App {
         // Di ujung timeline tampilkan frame terakhir, bukan layar kosong.
         let at = if at >= p.duration() && at > 0 { p.duration() - 1 } else { at };
         let Some(pv) = &mut self.preview else {
-            ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "Pratinjau butuh GPU", egui::FontId::proportional(14.0), c.dim);
+            ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "Xem trước cần GPU", egui::FontId::proportional(14.0), c.dim);
             return;
         };
         // Selama tidak ada yang berubah, gambar yang sama dipakai lagi sebentar: panel kartu meminta layar digambar terus.
@@ -316,7 +316,7 @@ impl App {
         paint.image(tex, rect, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         paint.rect_stroke(rect, 0, Stroke::new(1.0, c.line), StrokeKind::Outside);
         if p.clips().next().is_none() {
-            let (icon, t1, t2) = if p.media.is_empty() { (ic::FILM_STRIP, "Impor video, foto, atau musik", if self.small { "Tekan + di timeline" } else { "Tarik file ke jendela ini atau tekan Ctrl+I" }) } else { if self.small { (ic::PLUS, "Tambahkan media", "Tekan tombol + di timeline") } else { (ic::ARROW_DOWN, "Tarik media ke timeline", "atau tekan tombol + pada media") } };
+            let (icon, t1, t2) = if p.media.is_empty() { (ic::FILM_STRIP, "Nhập video, ảnh hoặc nhạc", if self.small { "Nhấn + trên timeline" } else { "Kéo tệp vào cửa sổ này hoặc nhấn Ctrl+I" }) } else { if self.small { (ic::PLUS, "Thêm media", "Nhấn nút + trên timeline") } else { (ic::ARROW_DOWN, "Kéo media vào timeline", "hoặc nhấn nút + trên media") } };
             let white = Color32::from_gray(225);
             paint.text(rect.center() - vec2(0.0, 34.0), egui::Align2::CENTER_CENTER, icon, egui::FontId::proportional(32.0), white);
             paint.text(rect.center() + vec2(0.0, 6.0), egui::Align2::CENTER_CENTER, t1, egui::FontId::proportional(16.0), white);
@@ -324,7 +324,7 @@ impl App {
         }
         self.prompter_view(ui, rect, &paint);
         if waiting && !playing {
-            paint.text(rect.right_top() + vec2(-8.0, 8.0), egui::Align2::RIGHT_TOP, "Menyiapkan gambar…", egui::FontId::proportional(12.0), Color32::from_gray(210));
+            paint.text(rect.right_top() + vec2(-8.0, 8.0), egui::Align2::RIGHT_TOP, "Đang chuẩn bị hình ảnh…", egui::FontId::proportional(12.0), Color32::from_gray(210));
         }
         let boxes: Vec<_> = self.preview.as_ref().unwrap().boxes.clone();
         let scale = rect.width() / w as f32;
@@ -341,7 +341,7 @@ impl App {
         // Mode pelacakan: tarik kotak di sekitar objek.
         if let Pick::Track(clip, goal) = self.pick {
             r.clone().on_hover_cursor(CursorIcon::Crosshair);
-            paint.text(rect.center_top() + vec2(0.0, 10.0), egui::Align2::CENTER_TOP, if self.small { "Tarik kotak di sekitar objek" } else { "Tarik kotak di sekitar objek (Esc untuk batal)" }, egui::FontId::proportional(14.0), Color32::WHITE);
+            paint.text(rect.center_top() + vec2(0.0, 10.0), egui::Align2::CENTER_TOP, if self.small { "Kéo khung bao quanh đối tượng" } else { "Kéo khung bao quanh đối tượng (Esc để hủy)" }, egui::FontId::proportional(14.0), Color32::WHITE);
             let pv = self.preview.as_mut().unwrap();
             if r.drag_started() {
                 pv.drag = ui.input(|i| i.pointer.press_origin()).map(|from| Drag::Box { from });
@@ -359,7 +359,7 @@ impl App {
         }
         if let Pick::Color(clip) = self.pick {
             r.clone().on_hover_cursor(CursorIcon::Crosshair);
-            paint.text(rect.center_top() + vec2(0.0, 10.0), egui::Align2::CENTER_TOP, if self.small { "Ketuk warna latar yang ingin dihapus" } else { "Klik warna latar yang ingin dihapus (Esc untuk batal)" }, egui::FontId::proportional(14.0), Color32::WHITE);
+            paint.text(rect.center_top() + vec2(0.0, 10.0), egui::Align2::CENTER_TOP, if self.small { "Chạm vào màu nền muốn xóa" } else { "Nhấp vào màu nền muốn xóa (Esc để hủy)" }, egui::FontId::proportional(14.0), Color32::WHITE);
             if r.clicked()
                 && let Some(q) = r.interact_pointer_pos()
             {
@@ -465,7 +465,7 @@ impl App {
         let (Some(q0), Some(q1)) = (canvas_to_source(&p, c, self.playhead, a.0, a.1), canvas_to_source(&p, c, self.playhead, b.0, b.1)) else { return };
         let bx = [(q0.0 + q1.0) / 2.0, (q0.1 + q1.1) / 2.0, (q1.0 - q0.0).abs(), (q1.1 - q0.1).abs()];
         if bx[2] < 0.015 || bx[3] < 0.015 {
-            self.fail("Kotaknya terlalu kecil. Tarik kotak di sekitar objek.");
+            self.fail("Khung quá nhỏ. Hãy kéo khung bao quanh đối tượng.");
             return;
         }
         self.track_box(c, c.source_time(self.playhead), bx, goal);
@@ -477,7 +477,7 @@ impl App {
         let Some(m) = c.media_id().and_then(|m| p.media(m)) else { return };
         let (asset, lib, tx) = (self.lib.asset(m), self.lib.clone(), self.tx.clone());
         let range = (c.src_in, c.src_out);
-        let job = self.lib.track_job(format!("Melacak objek di {}", m.name));
+        let job = self.lib.track_job(format!("Đang theo dõi đối tượng trong {}", m.name));
         std::thread::spawn(move || {
             let n = ((range.1 - range.0) as f64 / TPS as f64 * asset.media.fps.min(60.0)).max(1.0);
             let k = std::cell::Cell::new(0.0);
@@ -505,7 +505,7 @@ impl App {
             None => a.image.read().unwrap().clone(),
         };
         let Some(f) = f.filter(|_| (0.0..1.0).contains(&u) && (0.0..1.0).contains(&v)) else {
-            self.fail("Klik di dalam gambar klip");
+            self.fail("Hãy nhấp bên trong hình ảnh clip");
             return;
         };
         let (px, py) = ((u * f.w as f32) as i32, (v * f.h as f32) as i32);

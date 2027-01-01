@@ -261,7 +261,7 @@ impl App {
         let ctx = cc.egui_ctx.clone();
         *lib.notify.write().unwrap() = Some(Box::new(move || ctx.request_repaint()));
         let crashed = store.crashed();
-        let editor = Arc::new(Mutex::new(Editor::new(Project::new("kosong", "Tanpa judul"))));
+        let editor = Arc::new(Mutex::new(Editor::new(Project::new("kosong", "Không có tiêu đề"))));
         let (tx, rx) = channel();
         crate::media::set_proxy(settings.proxy);
         crate::text::use_fonts(o.data.join("huruf"));
@@ -305,7 +305,7 @@ impl App {
             want_scenes: None,
             speech: Default::default(),
             recorder: None,
-            translate_to: "Inggris".into(),
+            translate_to: "Tiếng Anh".into(),
             translate_two: false,
             ask_translate: false,
             struck: Default::default(),
@@ -423,7 +423,7 @@ impl App {
     /// Periksa file di latar, lalu taruh di timeline.
     pub fn place_files(&mut self, v: Vec<PathBuf>, over: bool) {
         let at = self.opened;
-        self.background("Menambahkan klip".into(), move |_, _| v.iter().map(|p| crate::media::probe(p)).collect::<anyhow::Result<Vec<Media>>>(), move |r| Msg::Placed(at, over, r));
+        self.background("Đang thêm clip".into(), move |_, _| v.iter().map(|p| crate::media::probe(p)).collect::<anyhow::Result<Vec<Media>>>(), move |r| Msg::Placed(at, over, r));
     }
     /// Taruh media baru di ujung track utama, atau di atasnya sebagai overlay pada garis putar.
     fn place_media(&mut self, v: Vec<Media>, over: bool) {
@@ -451,7 +451,7 @@ impl App {
             }
         }
         if let Some(id) = last {
-            self.editor.lock().unwrap().relabel(if over { "Tambah overlay" } else { "Tambah klip" });
+            self.editor.lock().unwrap().relabel(if over { "Thêm lớp phủ" } else { "Thêm clip" });
             self.selection = vec![id];
             self.sheet = None;
             if !over && let Some(c) = self.p.clip(id) {
@@ -474,7 +474,7 @@ impl App {
     /// Gabungkan klip terpilih menjadi satu klip.
     pub(crate) fn group(&mut self) {
         if self.selection.len() < 2 {
-            return self.fail("Pilih dua klip atau lebih dulu");
+            return self.fail("Hãy chọn hai clip trở lên trước");
         }
         if let Some(id) = self.run(Command::GroupClips { clips: self.selection.clone() }).and_then(|v| v["clip"].as_u64()) {
             self.selection = vec![id];
@@ -483,19 +483,19 @@ impl App {
     }
     pub(crate) fn ungroup(&mut self) {
         let Some(id) = self.selection.iter().copied().find(|c| self.p.clip(*c).is_some_and(|c| matches!(c.content, Content::Group(_)))) else {
-            return self.fail("Pilih klip gabungan dulu");
+            return self.fail("Hãy chọn clip ghép trước");
         };
         self.run(Command::Ungroup { clip: id });
     }
     pub(crate) fn merge(&mut self) {
         let n = self.selection.len();
         if n < 2 {
-            return self.fail("Pilih dua klip atau lebih di track yang sama");
+            return self.fail("Hãy chọn hai clip trở lên trên cùng một track");
         }
         if let Some(v) = self.run(Command::MergeClips { clips: self.selection.clone() }) {
             self.selection = v["clips"].as_array().map(|v| v.iter().filter_map(|v| v.as_u64()).collect()).unwrap_or_default();
             self.multi = false;
-            self.say(if v["joined"].as_u64().unwrap_or(0) > 0 { "Potongan yang bersambung disatukan lagi" } else { "Klip dirapatkan tanpa celah. Untuk menjadikannya satu, pakai Klip gabungan." });
+            self.say(if v["joined"].as_u64().unwrap_or(0) > 0 { "Các đoạn liền kề đã được nối lại" } else { "Các clip đã được xếp sát nhau không còn khe hở. Để gom thành một clip, hãy dùng Clip ghép." });
         }
     }
     pub(crate) fn split_screen(&mut self, layout: Layout) {
@@ -507,23 +507,23 @@ impl App {
     pub(crate) fn toggle_pack(&mut self) {
         self.settings.pack = !self.settings.pack;
         self.save_settings();
-        self.say(if self.settings.pack { "Magnet track utama menyala" } else { "Magnet track utama mati" });
+        self.say(if self.settings.pack { "Đã bật nam châm track chính" } else { "Đã tắt nam châm track chính" });
     }
     pub(crate) fn toggle_snap(&mut self) {
         self.settings.snap = !self.settings.snap;
         self.save_settings();
-        self.say(if self.settings.snap { "Snap menyala" } else { "Snap mati" });
+        self.say(if self.settings.snap { "Đã bật bắt dính" } else { "Đã tắt bắt dính" });
     }
     pub fn undo(&mut self) {
         let l = self.editor.lock().unwrap().undo();
         if let Some(l) = l {
-            self.say(format!("Diurungkan: {l}"));
+            self.say(format!("Đã hoàn tác: {l}"));
         }
     }
     pub fn redo(&mut self) {
         let l = self.editor.lock().unwrap().redo();
         if let Some(l) = l {
-            self.say(format!("Diulangi: {l}"));
+            self.say(format!("Đã làm lại: {l}"));
         }
     }
     pub fn seek(&mut self, t: Ticks) {
@@ -549,7 +549,7 @@ impl App {
             self.run(Command::SplitClip { clip: None, at });
         } else {
             let commands = ids.into_iter().map(|c| Command::SplitClip { clip: Some(c), at }).collect();
-            self.run(Command::Batch { label: "Potong klip".into(), commands, atomic: true });
+            self.run(Command::Batch { label: "Tách clip".into(), commands, atomic: true });
         }
     }
     pub(crate) fn delete(&mut self, ripple: bool) {
@@ -583,7 +583,7 @@ impl App {
             return;
         }
         let commands = ids.into_iter().map(|clip| Command::TrimClip { clip, edge, to, ripple: self.packed(&[clip]) }).collect();
-        self.run(Command::Batch { label: "Trim klip".into(), commands, atomic: true });
+        self.run(Command::Batch { label: "Cắt bớt clip".into(), commands, atomic: true });
     }
 
     pub fn import(&mut self, paths: Vec<PathBuf>) {
@@ -606,17 +606,17 @@ impl App {
     /// Minta pengguna memilih file. Di HP hasilnya menyusul lewat `news`.
     pub(crate) fn ask(&mut self, w: Want) {
         let (title, label, ext) = match w {
-            Want::Media => ("Pilih video, audio, atau gambar", "Media", MEDIA),
-            Want::Relink(_) => ("Pilih file pengganti", "Media", MEDIA),
-            Want::Lut(_) => ("Pilih LUT", "LUT", &["cube"][..]),
-            Want::Project => ("Buka file proyek", "Proyek CanCut", &["cancut", "json"][..]),
-            Want::Start(Start::Photo) => ("Pilih foto", "Foto", PHOTO),
-            Want::Start(_) => ("Pilih video atau gambar", "Media", MEDIA),
-            Want::Client => ("Pilih file JSON dari Google Cloud", "File JSON", &["json"][..]),
-            Want::Font(_) => ("Pilih file huruf", "Huruf", &["ttf", "otf", "ttc"][..]),
-            Want::Captions => ("Pilih file subtitle", "Subtitle", &["srt", "vtt", "lrc", "txt"][..]),
-            Want::Convert => ("Pilih video atau suara", "Media", CONVERT),
-            Want::Place(_) => ("Pilih video atau gambar", "Media", MEDIA),
+            Want::Media => ("Chọn video, âm thanh hoặc ảnh", "Media", MEDIA),
+            Want::Relink(_) => ("Chọn tệp thay thế", "Media", MEDIA),
+            Want::Lut(_) => ("Chọn LUT", "LUT", &["cube"][..]),
+            Want::Project => ("Mở tệp dự án", "Dự án CanCut", &["cancut", "json"][..]),
+            Want::Start(Start::Photo) => ("Chọn ảnh", "Ảnh", PHOTO),
+            Want::Start(_) => ("Chọn video hoặc ảnh", "Media", MEDIA),
+            Want::Client => ("Chọn tệp JSON từ Google Cloud", "Tệp JSON", &["json"][..]),
+            Want::Font(_) => ("Chọn tệp phông chữ", "Phông chữ", &["ttf", "otf", "ttc"][..]),
+            Want::Captions => ("Chọn tệp phụ đề", "Phụ đề", &["srt", "vtt", "lrc", "txt"][..]),
+            Want::Convert => ("Chọn video hoặc âm thanh", "Media", CONVERT),
+            Want::Place(_) => ("Chọn video hoặc ảnh", "Media", MEDIA),
         };
         self.want = Some(w);
         if let Some(v) = sistem::pick(title, label, ext, matches!(w, Want::Media | Want::Start(_) | Want::Convert | Want::Place(_))) {
@@ -646,7 +646,7 @@ impl App {
                     if let Some(clip) = clip {
                         self.run(Command::SetText { clip, set: crate::commands::TextPatch { font: Some(n.clone()), ..Default::default() } });
                     }
-                    self.say(format!("Huruf {n} ditambahkan"));
+                    self.say(format!("Đã thêm phông chữ {n}"));
                 }
                 Err(e) => self.fail(format!("{e:#}")),
             },
@@ -664,14 +664,14 @@ impl App {
     pub(crate) fn save_small(&mut self, name: &str, label: &str, ext: &str, data: &[u8]) {
         let Some(f) = sistem::save_as(&safe_name(name), label, ext, None) else { return };
         match store::write_atomic(&f, data).and_then(|_| sistem::publish(&f)) {
-            Ok(at) => self.say(format!("Disimpan: {at}")),
-            Err(e) => self.fail(format!("Tidak bisa menyimpan: {e:#}")),
+            Ok(at) => self.say(format!("Đã lưu: {at}")),
+            Err(e) => self.fail(format!("Không thể lưu: {e:#}")),
         }
     }
 
     pub fn new_project(&mut self) {
         let n = self.entries.len() + 1;
-        let mut p = Project::new(&store::new_id(), &format!("Proyek {n}"));
+        let mut p = Project::new(&store::new_id(), &format!("Dự án {n}"));
         // Seperti aslinya: kanvas mengikuti klip pertama sampai rasionya dipilih.
         p.follow = true;
         self.open(p);
@@ -685,7 +685,7 @@ impl App {
             self.lib.asset(m);
         }
         if let Err(e) = self.store.begin_session(&p.id) {
-            self.fail(format!("Penanda sesi gagal dibuat: {e:#}"));
+            self.fail(format!("Không thể tạo dấu phiên: {e:#}"));
         }
         *self.editor.lock().unwrap() = Editor::new(p);
         self.p = self.editor.lock().unwrap().snapshot();
@@ -704,7 +704,7 @@ impl App {
         self.first_sheet();
         let lost = self.p.media.iter().filter(|m| !std::path::Path::new(&m.path).exists()).count();
         if lost > 0 {
-            self.fail(format!("{lost} file media tidak ditemukan. Klik kanan media untuk menghubungkan ulang."));
+            self.fail(format!("Không tìm thấy {lost} tệp media. Nhấp chuột phải vào media để liên kết lại."));
         }
     }
     fn close_project(&mut self) {
@@ -762,7 +762,7 @@ impl App {
                 },
                 Msg::Models(r) => match r {
                     Ok(v) => {
-                        self.say(format!("{} model tersedia", v.len()));
+                        self.say(format!("{} mô hình khả dụng", v.len()));
                         self.agent_ui.models = v;
                     }
                     Err(e) => self.fail(e),
@@ -787,7 +787,7 @@ impl App {
                 },
                 Msg::Translated(r) => self.translated(r),
                 Msg::Still(r) => match r {
-                    Ok(()) => self.say("Gambar disimpan"),
+                    Ok(()) => self.say("Đã lưu hình ảnh"),
                     Err(e) => self.fail(e),
                 },
                 Msg::Login(b) => self.agent_ui.logged_in = Some(b),
@@ -848,12 +848,12 @@ impl App {
         if ctx.input(|i| i.viewport().close_requested()) && self.export.running() {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.export.open = true;
-            self.fail("Ekspor masih berjalan. Batalkan dulu atau tunggu selesai.");
+            self.fail("Quá trình xuất vẫn đang chạy. Hãy hủy trước hoặc chờ hoàn tất.");
         }
         if ctx.input(|i| i.viewport().close_requested()) && self.converting() {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.konversi.open = true;
-            self.fail("File masih diubah. Batalkan dulu atau tunggu selesai.");
+            self.fail("Tệp vẫn đang được chuyển đổi. Hãy hủy trước hoặc chờ hoàn tất.");
         }
     }
 
@@ -979,48 +979,48 @@ impl App {
                     }
                     r
                 };
-                if go(ui, "Daftar proyek", "") {
+                if go(ui, "Danh sách dự án", "") {
                     self.close_project();
                 }
-                if go(ui, "Impor media…", "Ctrl+I") {
+                if go(ui, "Nhập media…", "Ctrl+I") {
                     self.pick_files();
                 }
-                if go(ui, "Impor subtitle…", "") {
+                if go(ui, "Nhập phụ đề…", "") {
                     self.ask(Want::Captions);
                 }
-                if go(ui, "Simpan gambar ini…", "") {
+                if go(ui, "Lưu khung hình này…", "") {
                     self.save_still();
                 }
-                if go(ui, "Ekspor video…", "Ctrl+E") {
+                if go(ui, "Xuất video…", "Ctrl+E") {
                     self.open_export();
                 }
                 ui.separator();
-                if go(ui, "Ubah format file…", "") {
+                if go(ui, "Chuyển đổi định dạng tệp…", "") {
                     self.open_convert(false);
                 }
-                if go(ui, "Perkecil video…", "") {
+                if go(ui, "Nén video…", "") {
                     self.open_convert(true);
                 }
                 ui.separator();
-                if go(ui, "Pengaturan…", "") {
+                if go(ui, "Cài đặt…", "") {
                     self.show_settings = true;
                 }
             });
             let (saved, err) = self.store.status();
             match err {
-                Some(e) => ui.label(RichText::new(format!("{} Gagal menyimpan", ic::WARNING)).color(c.danger)).on_hover_text(e),
-                None => ui.label(RichText::new(if saved { "Tersimpan otomatis" } else { "Menyimpan…" }).color(c.dim).small()),
+                Some(e) => ui.label(RichText::new(format!("{} Lưu thất bại", ic::WARNING)).color(c.danger)).on_hover_text(e),
+                None => ui.label(RichText::new(if saved { "Đã tự động lưu" } else { "Đang lưu…" }).color(c.dim).small()),
             };
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let b = egui::Button::new(bold(format!("{} Ekspor", ic::EXPORT)).color(c.on_accent)).fill(c.accent);
+                let b = egui::Button::new(bold(format!("{} Xuất", ic::EXPORT)).color(c.on_accent)).fill(c.accent);
                 if ui.add(b).on_hover_text("Ctrl+E").clicked() {
                     self.open_export();
                 }
-                if ui.button(ic::GEAR).on_hover_text("Pengaturan").clicked() {
+                if ui.button(ic::GEAR).on_hover_text("Cài đặt").clicked() {
                     self.show_settings = true;
                 }
                 let dark = ui.ctx().theme() == egui::Theme::Dark;
-                if ui.button(if dark { ic::SUN } else { ic::MOON }).on_hover_text(if dark { "Tema terang" } else { "Tema gelap" }).clicked() {
+                if ui.button(if dark { ic::SUN } else { ic::MOON }).on_hover_text(if dark { "Giao diện sáng" } else { "Giao diện tối" }).clicked() {
                     self.set_theme(ui.ctx(), if dark { "light" } else { "dark" });
                 }
                 self.update_pill(ui);
@@ -1031,8 +1031,8 @@ impl App {
     fn name_edit(&mut self, ui: &mut egui::Ui, align: Align2) {
         let id = egui::Id::unique("nama-proyek");
         let mut name = ui.data_mut(|d| d.get_temp::<String>(id)).unwrap_or_else(|| self.p.name.clone());
-        let r = ui.add(egui::TextEdit::singleline(&mut name).align(align).background_color(egui::Color32::TRANSPARENT).frame(egui::Frame::NONE).hint_text("Nama proyek"));
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Nama proyek"));
+        let r = ui.add(egui::TextEdit::singleline(&mut name).align(align).background_color(egui::Color32::TRANSPARENT).frame(egui::Frame::NONE).hint_text("Tên dự án"));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tên dự án"));
         if r.lost_focus() {
             if name.trim() != self.p.name && !name.trim().is_empty() {
                 self.run(Command::Rename { name });
@@ -1053,7 +1053,7 @@ impl App {
     }
     pub(crate) fn save_settings(&mut self) {
         if let Err(e) = self.store.save_settings(&self.settings) {
-            self.fail(format!("Pengaturan tidak bisa disimpan: {e:#}"));
+            self.fail(format!("Không thể lưu cài đặt: {e:#}"));
         }
     }
 
@@ -1075,13 +1075,13 @@ impl App {
         let bad: Vec<_> = jobs.iter().filter_map(|j| j.error.lock().unwrap().clone().map(|e| (j.clone(), e))).collect();
         let c = pal(ui.ctx());
         if !bad.is_empty() {
-            ui.menu_button(RichText::new(format!("{} {} masalah", ic::WARNING, bad.len())).color(c.danger), |ui| {
+            ui.menu_button(RichText::new(format!("{} {} sự cố", ic::WARNING, bad.len())).color(c.danger), |ui| {
                 ui.set_max_width(340.0);
                 for (j, e) in &bad {
                     ui.label(bold(&j.label));
                     ui.label(e);
                 }
-                if ui.button("Tutup semua").clicked() {
+                if ui.button("Đóng tất cả").clicked() {
                     self.lib.jobs.lock().unwrap().retain(|j| j.error.lock().unwrap().is_none());
                     ui.close();
                 }
@@ -1095,7 +1095,7 @@ impl App {
                 for j in &run {
                     ui.horizontal(|ui| {
                         ui.add(egui::ProgressBar::new(j.progress()).desired_width(200.0).text(&j.label));
-                        if ui.button("Batal").clicked() {
+                        if ui.button("Hủy").clicked() {
                             j.cancel.store(true, Relaxed);
                         }
                     });
@@ -1112,30 +1112,30 @@ impl App {
         };
         modal(ctx, "pulihkan").show(ctx, |ui| {
             theme::fit(ui, 420.0);
-            ui.heading("Pulihkan proyek?");
-            ui.label(format!("CanCut terakhir kali berhenti mendadak. Proyek \"{}\" ({} klip) masih tersimpan.", p.name, p.clips().count()));
+            ui.heading("Khôi phục dự án?");
+            ui.label(format!("CanCut đã đột ngột dừng lại ở lần chạy trước. Dự án \"{}\" ({} clip) vẫn được lưu.", p.name, p.clips().count()));
             ui.add_space(8.0);
             let older = self.store.history(&id).into_iter().next();
             ui.horizontal(|ui| {
                 let c = pal(ui.ctx());
-                if ui.add(egui::Button::new(bold("Pulihkan").color(c.on_accent)).fill(c.accent)).clicked() {
+                if ui.add(egui::Button::new(bold("Khôi phục").color(c.on_accent)).fill(c.accent)).clicked() {
                     self.crashed.remove(0);
                     self.open(p.clone());
                 }
                 if let Some(o) = older
-                    && ui.button("Buka versi sebelumnya").on_hover_text("Cadangan sebelum perubahan terakhir, dibuka sebagai salinan").clicked()
+                    && ui.button("Mở phiên bản trước").on_hover_text("Bản sao lưu trước thay đổi cuối cùng, mở dưới dạng bản sao").clicked()
                 {
                     self.crashed.remove(0);
                     match store::load_file(&o) {
                         Ok(mut p) => {
                             p.id = store::new_id();
-                            p.name += " (cadangan)";
+                            p.name += " (bản sao lưu)";
                             self.open(p);
                         }
                         Err(e) => self.fail(format!("{e:#}")),
                     }
                 }
-                if ui.button("Nanti saja").clicked() {
+                if ui.button("Để sau").clicked() {
                     self.crashed.remove(0);
                 }
             });

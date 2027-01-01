@@ -33,7 +33,7 @@ pub fn ffmpeg_dir() -> Option<PathBuf> {
 
 /// Perintah FFmpeg/FFprobe tanpa jendela konsol.
 pub fn tool(name: &str) -> Result<Command> {
-    let dir = ffmpeg_dir().ok_or_else(|| anyhow!("FFmpeg tidak ditemukan. Pasang ulang CanCut."))?;
+    let dir = ffmpeg_dir().ok_or_else(|| anyhow!("Không tìm thấy FFmpeg. Hãy cài đặt lại CanCut."))?;
     let mut c = Command::new(dir.join(program_file(name)));
     sistem::quiet(&mut c);
     c.stdin(Stdio::null());
@@ -74,7 +74,7 @@ pub fn spawn(mut c: Command, input: bool, output: bool) -> Result<Running> {
         c.stdout(w);
         run.1 = Some(r);
     }
-    let child = c.spawn().context("Gagal menjalankan FFmpeg")?;
+    let child = c.spawn().context("Không thể chạy FFmpeg")?;
     // Ujung milik anak harus dilepas di sini supaya akhir data terdeteksi.
     drop(c);
     adopt(&child);
@@ -94,7 +94,7 @@ pub fn run_stream(c: Command, cancel: &AtomicBool, mut sink: impl FnMut(&[u8]) -
     let res = (|| {
         loop {
             if cancel.load(Relaxed) {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             let n = out.read(&mut buf)?;
             if n == 0 {
@@ -116,7 +116,7 @@ pub fn run_stream(c: Command, cancel: &AtomicBool, mut sink: impl FnMut(&[u8]) -
 }
 pub fn tail(msg: &str) -> String {
     let v: Vec<&str> = msg.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
-    if v.is_empty() { "FFmpeg berhenti tanpa pesan".into() } else { v[v.len().saturating_sub(3)..].join(" | ") }
+    if v.is_empty() { "FFmpeg đã dừng mà không có thông báo".into() } else { v[v.len().saturating_sub(3)..].join(" | ") }
 }
 
 fn ratio(s: &str) -> f64 {
@@ -129,9 +129,9 @@ fn ratio(s: &str) -> f64 {
 const CUT: &str = "moov atom not found";
 
 pub fn probe(path: &Path) -> Result<Media> {
-    let meta = std::fs::metadata(path).with_context(|| format!("File tidak bisa dibuka: {}", path.display()))?;
+    let meta = std::fs::metadata(path).with_context(|| format!("Không thể mở tệp: {}", path.display()))?;
     if !meta.is_file() {
-        bail!("Bukan file: {}", path.display());
+        bail!("Không phải là tệp: {}", path.display());
     }
     // Kamera menulis indeks video paling akhir. Selama file baru saja ditulis, tunggu sampai lengkap.
     let start = std::time::Instant::now();
@@ -153,13 +153,13 @@ pub fn probe(path: &Path) -> Result<Media> {
     }
     if !out.status.success() {
         if mp4 && msg.contains(CUT) {
-            bail!("{name} belum selesai disimpan atau terpotong. Tunggu sampai kamera selesai menyimpannya, lalu impor lagi.");
+            bail!("{name} chưa lưu xong hoặc bị cắt ngang. Hãy đợi máy ảnh lưu xong rồi nhập lại.");
         }
         // Baris terakhir FFmpeg berbentuk "lokasi file: alasan"; lokasinya tidak perlu ditampilkan.
         let why = msg.lines().map(str::trim).rfind(|l| !l.is_empty()).map(|l| l.replace(&*path.to_string_lossy(), &name));
         match why {
-            Some(w) => bail!("{name} tidak bisa dibaca sebagai video, audio, atau gambar ({})", w.trim_start_matches(&*name).trim_start_matches(": ")),
-            None => bail!("{name} tidak bisa dibaca: pembaca video berhenti mendadak ({})", out.status),
+            Some(w) => bail!("Không thể đọc {name} dưới dạng video, âm thanh hoặc ảnh ({})", w.trim_start_matches(&*name).trim_start_matches(": ")),
+            None => bail!("Không thể đọc {name}: trình đọc video đã dừng đột ngột ({})", out.status),
         }
     }
     let j: serde_json::Value = serde_json::from_slice(&out.stdout)?;
@@ -174,10 +174,10 @@ pub fn probe(path: &Path) -> Result<Media> {
         (true, true, _) => MediaKind::Image,
         (true, false, _) => MediaKind::Video,
         (false, _, true) => MediaKind::Audio,
-        _ => bail!("{name} tidak berisi video, audio, atau gambar"),
+        _ => bail!("{name} không chứa video, âm thanh hoặc ảnh"),
     };
     if kind != MediaKind::Image && duration < 0.02 {
-        bail!("{name} terlalu pendek atau rusak");
+        bail!("{name} quá ngắn hoặc bị hỏng");
     }
     let (mut width, mut height, mut fps, mut hdr) = (0, 0, 0.0, false);
     if let Some(v) = v {
@@ -335,7 +335,7 @@ impl Reel {
         let (a, b) = {
             let o = self.offsets.read().unwrap();
             if i + 1 >= o.len() {
-                bail!("frame {i} belum ada");
+                bail!("khung hình {i} chưa có");
             }
             (o[i], o[i + 1])
         };
@@ -348,7 +348,7 @@ impl Reel {
         while n < v.len() {
             let r = sistem::read_at(&f, &mut v[n..], a + n as u64)?;
             if r == 0 {
-                bail!("file cache terpotong");
+                bail!("tệp bộ nhớ đệm bị cắt ngang");
             }
             n += r;
         }
@@ -395,7 +395,7 @@ impl ReelWriter {
     pub fn finish(mut self) -> Result<()> {
         self.out.flush()?;
         if self.reel.is_empty() {
-            bail!("Tidak ada gambar yang bisa dibaca");
+            bail!("Không có hình ảnh nào có thể đọc được");
         }
         let v: Vec<u8> = self.reel.offsets.read().unwrap().iter().flat_map(|o| o.to_le_bytes()).collect();
         std::fs::write(self.reel.idx(), v)?;
@@ -417,7 +417,7 @@ impl Pcm {
     pub fn open(p: &Path) -> Result<Pcm> {
         let f = File::open(p)?;
         if f.metadata()?.len() < 4 {
-            bail!("Audio kosong");
+            bail!("Âm thanh trống");
         }
         let map = unsafe { memmap2::Mmap::map(&f)? };
         let s: &[i16] = bytemuck::cast_slice(&map[..map.len() / 4 * 4]);
@@ -668,7 +668,7 @@ impl Library {
         std::thread::spawn(move || {
             let r = {
                 let _g = l.gate.enter();
-                if job.cancelled() { Err(anyhow!("Dibatalkan")) } else { std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&l, &a, &job))).unwrap_or_else(|_| Err(anyhow!("Terjadi galat di dalam program"))) }
+                if job.cancelled() { Err(anyhow!("Đã hủy")) } else { std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&l, &a, &job))).unwrap_or_else(|_| Err(anyhow!("Đã xảy ra lỗi bên trong chương trình"))) }
             };
             if let Err(e) = r {
                 a.started.lock().unwrap().remove(name);
@@ -698,7 +698,7 @@ impl Library {
     fn prepare(self: &Arc<Self>, a: &Arc<Asset>) {
         let m = &a.media;
         if m.kind == MediaKind::Image {
-            self.job(a, "image", format!("Membuka {}", m.name), |_, a, _| {
+            self.job(a, "image", format!("Đang mở {}", m.name), |_, a, _| {
                 let f = load_image(Path::new(&a.media.path), 4096)?;
                 *a.image.write().unwrap() = Some(Arc::new(f));
                 Ok(())
@@ -707,7 +707,7 @@ impl Library {
         if m.has_audio {
             match Pcm::open(&self.file(&a.key, "pcm")) {
                 Ok(p) => *a.pcm.write().unwrap() = Some(Arc::new(p)),
-                Err(_) => self.job(a, "pcm", format!("Audio {}", m.name), |l, a, j| l.make_pcm(a, j)),
+                Err(_) => self.job(a, "pcm", format!("Âm thanh {}", m.name), |l, a, j| l.make_pcm(a, j)),
             }
         }
         if let Some(p) = &a.proxy
@@ -855,7 +855,7 @@ impl Library {
     pub fn wait_ready(&self, a: &Asset, cancel: &AtomicBool) -> Result<()> {
         loop {
             if cancel.load(Relaxed) {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             let audio = !a.media.has_audio || a.pcm.read().unwrap().is_some();
             let image = a.media.kind != MediaKind::Image || a.image.read().unwrap().is_some();
@@ -864,20 +864,20 @@ impl Library {
             }
             let s = a.started.lock().unwrap();
             if (!audio && !s.contains("pcm")) || (!image && !s.contains("image")) {
-                bail!("{} tidak bisa dibaca", a.media.name);
+                bail!("Không thể đọc {}", a.media.name);
             }
             drop(s);
             std::thread::sleep(std::time::Duration::from_millis(30));
         }
     }
     pub fn wait_proxy(&self, a: &Asset, cancel: &AtomicBool) -> Result<Arc<Reel>> {
-        let r = a.proxy.clone().ok_or_else(|| anyhow!("Hanya untuk klip video"))?;
+        let r = a.proxy.clone().ok_or_else(|| anyhow!("Chỉ dành cho clip video"))?;
         while !r.done.load(Acquire) {
             if cancel.load(Relaxed) {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             if !a.started.lock().unwrap().contains("proxy") {
-                bail!("Proxy {} gagal dibuat", a.media.name);
+                bail!("Không thể tạo proxy cho {}", a.media.name);
             }
             std::thread::sleep(std::time::Duration::from_millis(30));
         }
@@ -895,24 +895,24 @@ impl Library {
 pub struct LibServices(pub Arc<Library>);
 impl LibServices {
     fn sound(&self, m: &Media) -> Result<Arc<Pcm>> {
-        self.0.asset(m).pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Audio {} masih disiapkan, coba lagi sebentar", m.name))
+        self.0.asset(m).pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Âm thanh {} đang được chuẩn bị, hãy thử lại sau giây lát", m.name))
     }
     /// Satu gambar dari proxy atau file gambar.
     pub fn picture(&self, m: &Media, t: Ticks) -> Result<Arc<Frame>> {
         let a = self.0.asset(m);
         if let Some(r) = &a.proxy {
             if r.is_empty() {
-                bail!("{} masih disiapkan, coba lagi sebentar", m.name);
+                bail!("{} đang được chuẩn bị, hãy thử lại sau giây lát", m.name);
             }
             return Ok(Arc::new(r.decode(r.index(t).min(r.len() - 1))?));
         }
-        a.image.read().unwrap().clone().ok_or_else(|| anyhow!("{} masih disiapkan, coba lagi sebentar", m.name))
+        a.image.read().unwrap().clone().ok_or_else(|| anyhow!("{} đang được chuẩn bị, hãy thử lại sau giây lát", m.name))
     }
 }
 impl crate::commands::Services for LibServices {
     fn silences(&self, m: &Media, thr: f32, min: Ticks) -> Result<Vec<(Ticks, Ticks)>> {
         let a = self.0.asset(m);
-        let p = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Audio {} masih disiapkan, coba lagi sebentar", m.name))?;
+        let p = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Âm thanh {} đang được chuẩn bị, hãy thử lại sau giây lát", m.name))?;
         Ok(crate::analysis::silences(&p, thr, min))
     }
     fn beats(&self, m: &Media) -> Result<Vec<Ticks>> {
@@ -920,7 +920,7 @@ impl crate::commands::Services for LibServices {
     }
     fn scenes(&self, m: &Media) -> Result<Vec<Ticks>> {
         let s = self.0.asset(m).scenes.read().unwrap().clone();
-        Ok(s.ok_or_else(|| anyhow!("Adegan {} belum dianalisis", m.name))?.to_vec())
+        Ok(s.ok_or_else(|| anyhow!("Chưa phân tích cảnh của {}", m.name))?.to_vec())
     }
     fn auto_color(&self, m: &Media, t: Ticks) -> Result<ColorAdj> {
         Ok(crate::look::auto_color(&*self.picture(m, t)?))
@@ -929,11 +929,11 @@ impl crate::commands::Services for LibServices {
         Ok(crate::look::match_color(&*self.picture(a.0, a.1)?, &*self.picture(b.0, b.1)?))
     }
     fn audio_offset(&self, a: &Media, b: &Media) -> Result<Ticks> {
-        crate::sound::offset(&*self.sound(a)?, &*self.sound(b)?).ok_or_else(|| anyhow!("Suara kedua klip tidak cocok satu sama lain"))
+        crate::sound::offset(&*self.sound(a)?, &*self.sound(b)?).ok_or_else(|| anyhow!("Âm thanh của hai clip không khớp nhau"))
     }
     fn transcript(&self, m: &Media) -> Result<Vec<(Ticks, Ticks, String)>> {
         let a = self.0.asset(m);
-        let t = a.transcript.read().unwrap().clone().ok_or_else(|| anyhow!("Transkrip {} belum dibuat", m.name))?;
+        let t = a.transcript.read().unwrap().clone().ok_or_else(|| anyhow!("Chưa tạo bản chép lời cho {}", m.name))?;
         Ok(t.to_vec())
     }
 }

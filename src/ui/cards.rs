@@ -59,83 +59,83 @@ fn sub() -> TextPatch {
     }
 }
 const SEEDS: [Seed; 70] = [
-    t("Judul besar", "Dasar", "Judul", 0.0, || TextPatch { size: Some(0.14), ..d() }, None),
-    t("Teks biasa", "Dasar", "Teks", 0.0, || TextPatch { size: Some(0.07), bold: Some(false), ..d() }, None),
-    t("Keterangan bawah", "Dasar", "Nama · Keterangan", 0.34, || TextPatch { size: Some(0.05), background: Some(true), shadow: Some(false), ..d() }, None),
-    t("Kutipan miring", "Dasar", "Sebuah kutipan", 0.0, || TextPatch { size: Some(0.07), font: Some("Georgia".into()), italic: Some(true), bold: Some(false), ..d() }, None),
-    t("Garis tepi", "Judul", "Seru!", -0.2, || TextPatch { size: Some(0.12), outline: Some(0.1), color: Some([255, 226, 92]), ..d() }, None),
-    t("Label terang", "Judul", "Baru", -0.36, || TextPatch { size: Some(0.055), color: Some([24, 24, 26]), background: Some(true), background_color: Some([255; 3]), background_opacity: Some(1.0), shadow: Some(false), ..d() }, None),
-    t("Gradasi senja", "Judul", "SENJA", 0.0, || TextPatch { size: Some(0.15), color: Some([255, 214, 90]), gradient: Some(Some([255, 74, 130])), ..d() }, None),
-    t("Emas", "Judul", "EMAS", 0.0, || TextPatch { size: Some(0.14), font: Some("Georgia".into()), color: Some([255, 240, 178]), gradient: Some(Some([190, 128, 34])), outline: Some(0.03), outline_color: Some([70, 42, 6]), ..d() }, None),
-    t("Es", "Judul", "DINGIN", 0.0, || TextPatch { size: Some(0.13), color: Some([255; 3]), gradient: Some(Some([90, 190, 255])), outline: Some(0.04), outline_color: Some([18, 60, 120]), ..d() }, None),
-    t("Lega", "Judul", "SINEMA", 0.0, || TextPatch { size: Some(0.08), bold: Some(false), spacing: Some(0.45), ..d() }, Some((AnimKind::Fade, 1.0))),
-    t("Komik", "Judul", "BUM!", -0.1, || TextPatch { size: Some(0.16), font: Some("Impact".into()), color: Some([255, 232, 60]), outline: Some(0.12), outline_color: Some([200, 30, 30]), ..d() }, Some((AnimKind::Bounce, 0.6))),
-    t("Neon biru", "Neon", "NEON", 0.0, || neon([225, 250, 255], [0, 140, 255]), None),
-    t("Neon merah muda", "Neon", "MALAM", 0.0, || neon([255, 232, 246], [255, 40, 150]), None),
-    t("Neon hijau", "Neon", "LEVEL", 0.0, || neon([236, 255, 232], [40, 230, 90]), None),
-    t("Lampu berkedip", "Neon", "BUKA", 0.0, || neon([255, 244, 214], [255, 130, 0]), Some((AnimKind::Glitch, 0.8))),
-    t("Mesin ketik", "Bergerak", "Mengetik...", 0.0, || TextPatch { size: Some(0.08), font: Some("Consolas".into()), bold: Some(false), background: Some(true), ..d() }, Some((AnimKind::Typewriter, 1.4))),
-    t("Loncat masuk", "Bergerak", "Halo!", 0.0, || TextPatch { size: Some(0.14), color: Some([255, 120, 90]), outline: Some(0.08), outline_color: Some([255; 3]), ..d() }, Some((AnimKind::Bounce, 0.7))),
-    t("Tersingkap", "Bergerak", "Bab Satu", 0.0, || TextPatch { size: Some(0.11), ..d() }, Some((AnimKind::Wipe, 0.9))),
-    t("Subtitle bersih", "Subtitle", "Halo semuanya", 0.36, || TextPatch { outline: Some(0.07), ..sub() }, None),
-    t("Subtitle kotak", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.055), background: Some(true), background_color: Some([0; 3]), background_opacity: Some(0.72), ..sub() }, None),
-    t("Subtitle kuning", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), color: Some([255, 226, 60]), outline: Some(0.09), shadow: Some(true), ..sub() }, None),
-    t("Subtitle sorot kata", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), outline: Some(0.09), highlight: Some(Some([64, 224, 208])), ..sub() }, None),
-    t("Subtitle tebal", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.07), outline: Some(0.12), ..sub() }, None),
-    t("Subtitle tipis", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.052), bold: Some(false), shadow: Some(true), ..sub() }, None),
-    t("Subtitle miring", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.056), italic: Some(true), bold: Some(false), shadow: Some(true), font: Some("Georgia".into()), ..sub() }, None),
-    t("Pita putih", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.055), color: Some([20, 20, 24]), background: Some(true), background_color: Some([255, 255, 255]), background_opacity: Some(1.0), ..sub() }, None),
-    t("Pita kuning", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.055), color: Some([24, 22, 10]), background: Some(true), background_color: Some([255, 220, 50]), background_opacity: Some(1.0), ..sub() }, None),
-    t("Pita merah", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.055), background: Some(true), background_color: Some([220, 38, 50]), background_opacity: Some(1.0), ..sub() }, None),
-    t("Pita biru", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.055), background: Some(true), background_color: Some([32, 96, 230]), background_opacity: Some(1.0), ..sub() }, None),
-    t("Kaca gelap", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.052), bold: Some(false), background: Some(true), background_color: Some([20, 22, 30]), background_opacity: Some(0.45), ..sub() }, None),
-    t("Huruf besar", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.06), upper: Some(true), outline: Some(0.1), ..sub() }, None),
-    t("Dokumenter", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.05), bold: Some(false), spacing: Some(0.05), shadow: Some(true), ..sub() }, None),
-    t("Berita", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.052), background: Some(true), background_color: Some([14, 36, 84]), background_opacity: Some(0.92), color: Some([255, 255, 255]), ..sub() }, None),
-    t("Mesin ketik lama", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.05), font: Some("Consolas".into()), bold: Some(false), background: Some(true), background_color: Some([0, 0, 0]), background_opacity: Some(0.6), ..sub() }, Some((AnimKind::Typewriter, 0.5))),
-    t("Hijau layar", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.055), font: Some("Consolas".into()), color: Some([90, 255, 130]), glow: Some(Some([0, 200, 80])), ..sub() }, None),
-    t("Neon biru muda", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.06), color: Some([230, 252, 255]), glow: Some(Some([0, 170, 255])), ..sub() }, None),
-    t("Neon ungu", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.06), color: Some([252, 236, 255]), glow: Some(Some([180, 60, 255])), ..sub() }, None),
-    t("Gradasi api", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.066), color: Some([255, 226, 90]), gradient: Some(Some([255, 70, 30])), outline: Some(0.07), ..sub() }, None),
-    t("Gradasi laut", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.066), color: Some([190, 255, 246]), gradient: Some(Some([40, 120, 255])), outline: Some(0.07), ..sub() }, None),
-    t("Gradasi permen", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.066), color: Some([255, 220, 240]), gradient: Some(Some([255, 70, 170])), outline: Some(0.07), outline_color: Some([90, 10, 60]), ..sub() }, None),
-    t("Tepi putih", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.064), color: Some([30, 30, 36]), outline: Some(0.11), outline_color: Some([255, 255, 255]), ..sub() }, None),
-    t("Tepi merah muda", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.064), outline: Some(0.11), outline_color: Some([240, 60, 140]), ..sub() }, None),
-    t("Komik lucu", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.07), font: Some("Comic Sans MS".into()), color: Some([255, 236, 80]), outline: Some(0.11), ..sub() }, Some((AnimKind::Bounce, 0.35))),
-    t("Poster", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.08), font: Some("Impact".into()), bold: Some(false), upper: Some(true), outline: Some(0.05), ..sub() }, None),
-    t("Naik halus", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.058), outline: Some(0.07), ..sub() }, Some((AnimKind::SlideUp, 0.25))),
-    t("Muncul memantul", "Subtitle", "Halo semuanya", 0.36, || TextPatch { size: Some(0.064), outline: Some(0.09), ..sub() }, Some((AnimKind::Bounce, 0.4))),
-    t("Kotak kata toska", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([0, 170, 180])), outline: Some(0.05), ..sub() }, None),
-    t("Kotak kata merah", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([230, 40, 60])), upper: Some(true), ..sub() }, None),
-    t("Kotak kata ungu", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([124, 70, 240])), ..sub() }, None),
-    t("Kotak kata hijau", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([30, 160, 80])), upper: Some(true), font: Some("Arial Black".into()), ..sub() }, None),
-    t("Membesar kuning", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Pop), highlight: Some(Some([255, 226, 60])), outline: Some(0.1), ..sub() }, None),
-    t("Membesar hijau", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.066), word: Some(WordFx::Pop), highlight: Some(Some([80, 255, 120])), outline: Some(0.12), upper: Some(true), font: Some("Impact".into()), bold: Some(false), ..sub() }, None),
-    t("Membesar jingga", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Pop), highlight: Some(Some([255, 140, 40])), outline: Some(0.09), ..sub() }, None),
-    t("Garis bawah kuning", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.06), word: Some(WordFx::Underline), highlight: Some(Some([255, 214, 50])), shadow: Some(true), ..sub() }, None),
-    t("Garis bawah merah", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.06), word: Some(WordFx::Underline), highlight: Some(Some([255, 70, 80])), shadow: Some(true), ..sub() }, None),
-    t("Karaoke biru", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.064), word: Some(WordFx::Karaoke), highlight: Some(Some([70, 170, 255])), outline: Some(0.1), ..sub() }, None),
-    t("Karaoke merah muda", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.064), word: Some(WordFx::Karaoke), highlight: Some(Some([255, 90, 170])), outline: Some(0.1), outline_color: Some([60, 0, 40]), ..sub() }, None),
-    t("Karaoke emas", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.064), word: Some(WordFx::Karaoke), highlight: Some(Some([255, 200, 60])), outline: Some(0.08), font: Some("Georgia".into()), ..sub() }, None),
-    t("Muncul per kata", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Reveal), highlight: Some(Some([255, 255, 255])), outline: Some(0.08), ..sub() }, None),
-    t("Muncul berwarna", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Reveal), highlight: Some(Some([64, 224, 208])), outline: Some(0.08), ..sub() }, None),
-    t("Satu kata besar", "Kata", "Halo semuanya", 0.3, || TextPatch { size: Some(0.12), word: Some(WordFx::Single), highlight: Some(Some([255, 255, 255])), outline: Some(0.1), upper: Some(true), ..sub() }, None),
-    t("Satu kata kuning", "Kata", "Halo semuanya", 0.3, || TextPatch { size: Some(0.12), word: Some(WordFx::Single), highlight: Some(Some([255, 226, 60])), outline: Some(0.12), upper: Some(true), font: Some("Impact".into()), bold: Some(false), ..sub() }, None),
-    t("Satu kata neon", "Kata", "Halo semuanya", 0.3, || TextPatch { size: Some(0.11), word: Some(WordFx::Single), highlight: Some(Some([232, 252, 255])), glow: Some(Some([0, 160, 255])), ..sub() }, None),
-    t("Menyala biru", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Glow), highlight: Some(Some([90, 210, 255])), ..sub() }, None),
-    t("Menyala jingga", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Glow), highlight: Some(Some([255, 170, 60])), ..sub() }, None),
-    t("Menyala merah muda", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Glow), highlight: Some(Some([255, 120, 200])), ..sub() }, None),
-    t("Fokus putih", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Dim), highlight: Some(Some([255, 255, 255])), shadow: Some(true), ..sub() }, None),
-    t("Fokus kuning", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Dim), highlight: Some(Some([255, 226, 60])), shadow: Some(true), ..sub() }, None),
-    t("Sorot merah", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Color), highlight: Some(Some([255, 80, 80])), outline: Some(0.09), ..sub() }, None),
-    t("Sorot hijau", "Kata", "Halo semuanya", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Color), highlight: Some(Some([90, 255, 120])), outline: Some(0.09), upper: Some(true), ..sub() }, None),
+    t("Tiêu đề lớn", "Cơ bản", "Tiêu đề", 0.0, || TextPatch { size: Some(0.14), ..d() }, None),
+    t("Văn bản thường", "Cơ bản", "Văn bản", 0.0, || TextPatch { size: Some(0.07), bold: Some(false), ..d() }, None),
+    t("Chú thích dưới", "Cơ bản", "Tên · Chú thích", 0.34, || TextPatch { size: Some(0.05), background: Some(true), shadow: Some(false), ..d() }, None),
+    t("Trích dẫn nghiêng", "Cơ bản", "Một câu trích dẫn", 0.0, || TextPatch { size: Some(0.07), font: Some("Georgia".into()), italic: Some(true), bold: Some(false), ..d() }, None),
+    t("Chữ viền nổi", "Tiêu đề", "Tuyệt!", -0.2, || TextPatch { size: Some(0.12), outline: Some(0.1), color: Some([255, 226, 92]), ..d() }, None),
+    t("Nhãn sáng", "Tiêu đề", "Mới", -0.36, || TextPatch { size: Some(0.055), color: Some([24, 24, 26]), background: Some(true), background_color: Some([255; 3]), background_opacity: Some(1.0), shadow: Some(false), ..d() }, None),
+    t("Chuyển màu hoàng hôn", "Tiêu đề", "HOÀNG HÔN", 0.0, || TextPatch { size: Some(0.15), color: Some([255, 214, 90]), gradient: Some(Some([255, 74, 130])), ..d() }, None),
+    t("Vàng kim", "Tiêu đề", "VÀNG KIM", 0.0, || TextPatch { size: Some(0.14), font: Some("Georgia".into()), color: Some([255, 240, 178]), gradient: Some(Some([190, 128, 34])), outline: Some(0.03), outline_color: Some([70, 42, 6]), ..d() }, None),
+    t("Băng giá", "Tiêu đề", "BĂNG GIÁ", 0.0, || TextPatch { size: Some(0.13), color: Some([255; 3]), gradient: Some(Some([90, 190, 255])), outline: Some(0.04), outline_color: Some([18, 60, 120]), ..d() }, None),
+    t("Thoáng rộng", "Tiêu đề", "ĐIỆN ẢNH", 0.0, || TextPatch { size: Some(0.08), bold: Some(false), spacing: Some(0.45), ..d() }, Some((AnimKind::Fade, 1.0))),
+    t("Truyện tranh", "Tiêu đề", "BÙM!", -0.1, || TextPatch { size: Some(0.16), font: Some("Impact".into()), color: Some([255, 232, 60]), outline: Some(0.12), outline_color: Some([200, 30, 30]), ..d() }, Some((AnimKind::Bounce, 0.6))),
+    t("Neon xanh dương", "Neon", "NEON", 0.0, || neon([225, 250, 255], [0, 140, 255]), None),
+    t("Neon hồng", "Neon", "ĐÊM", 0.0, || neon([255, 232, 246], [255, 40, 150]), None),
+    t("Neon xanh lá", "Neon", "CẤP ĐỘ", 0.0, || neon([236, 255, 232], [40, 230, 90]), None),
+    t("Đèn nhấp nháy", "Neon", "MỞ CỬA", 0.0, || neon([255, 244, 214], [255, 130, 0]), Some((AnimKind::Glitch, 0.8))),
+    t("Máy đánh chữ", "Chuyển động", "Đang gõ...", 0.0, || TextPatch { size: Some(0.08), font: Some("Consolas".into()), bold: Some(false), background: Some(true), ..d() }, Some((AnimKind::Typewriter, 1.4))),
+    t("Nảy vào", "Chuyển động", "Xin chào!", 0.0, || TextPatch { size: Some(0.14), color: Some([255, 120, 90]), outline: Some(0.08), outline_color: Some([255; 3]), ..d() }, Some((AnimKind::Bounce, 0.7))),
+    t("Lộ diện", "Chuyển động", "Chương Một", 0.0, || TextPatch { size: Some(0.11), ..d() }, Some((AnimKind::Wipe, 0.9))),
+    t("Phụ đề gọn", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { outline: Some(0.07), ..sub() }, None),
+    t("Phụ đề nền hộp", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.055), background: Some(true), background_color: Some([0; 3]), background_opacity: Some(0.72), ..sub() }, None),
+    t("Phụ đề vàng", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), color: Some([255, 226, 60]), outline: Some(0.09), shadow: Some(true), ..sub() }, None),
+    t("Phụ đề tô sáng từ", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), outline: Some(0.09), highlight: Some(Some([64, 224, 208])), ..sub() }, None),
+    t("Phụ đề đậm", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.07), outline: Some(0.12), ..sub() }, None),
+    t("Phụ đề mảnh", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.052), bold: Some(false), shadow: Some(true), ..sub() }, None),
+    t("Phụ đề nghiêng", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.056), italic: Some(true), bold: Some(false), shadow: Some(true), font: Some("Georgia".into()), ..sub() }, None),
+    t("Dải trắng", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.055), color: Some([20, 20, 24]), background: Some(true), background_color: Some([255, 255, 255]), background_opacity: Some(1.0), ..sub() }, None),
+    t("Dải vàng", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.055), color: Some([24, 22, 10]), background: Some(true), background_color: Some([255, 220, 50]), background_opacity: Some(1.0), ..sub() }, None),
+    t("Dải đỏ", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.055), background: Some(true), background_color: Some([220, 38, 50]), background_opacity: Some(1.0), ..sub() }, None),
+    t("Dải xanh dương", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.055), background: Some(true), background_color: Some([32, 96, 230]), background_opacity: Some(1.0), ..sub() }, None),
+    t("Kính tối", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.052), bold: Some(false), background: Some(true), background_color: Some([20, 22, 30]), background_opacity: Some(0.45), ..sub() }, None),
+    t("Chữ in hoa", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.06), upper: Some(true), outline: Some(0.1), ..sub() }, None),
+    t("Tài liệu", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.05), bold: Some(false), spacing: Some(0.05), shadow: Some(true), ..sub() }, None),
+    t("Tin tức", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.052), background: Some(true), background_color: Some([14, 36, 84]), background_opacity: Some(0.92), color: Some([255, 255, 255]), ..sub() }, None),
+    t("Máy chữ cổ điển", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.05), font: Some("Consolas".into()), bold: Some(false), background: Some(true), background_color: Some([0, 0, 0]), background_opacity: Some(0.6), ..sub() }, Some((AnimKind::Typewriter, 0.5))),
+    t("Xanh màn hình", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.055), font: Some("Consolas".into()), color: Some([90, 255, 130]), glow: Some(Some([0, 200, 80])), ..sub() }, None),
+    t("Neon xanh nhạt", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.06), color: Some([230, 252, 255]), glow: Some(Some([0, 170, 255])), ..sub() }, None),
+    t("Neon tím", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.06), color: Some([252, 236, 255]), glow: Some(Some([180, 60, 255])), ..sub() }, None),
+    t("Chuyển màu lửa", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.066), color: Some([255, 226, 90]), gradient: Some(Some([255, 70, 30])), outline: Some(0.07), ..sub() }, None),
+    t("Chuyển màu biển", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.066), color: Some([190, 255, 246]), gradient: Some(Some([40, 120, 255])), outline: Some(0.07), ..sub() }, None),
+    t("Chuyển màu kẹo", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.066), color: Some([255, 220, 240]), gradient: Some(Some([255, 70, 170])), outline: Some(0.07), outline_color: Some([90, 10, 60]), ..sub() }, None),
+    t("Viền trắng", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.064), color: Some([30, 30, 36]), outline: Some(0.11), outline_color: Some([255, 255, 255]), ..sub() }, None),
+    t("Viền hồng", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.064), outline: Some(0.11), outline_color: Some([240, 60, 140]), ..sub() }, None),
+    t("Truyện tranh vui", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.07), font: Some("Comic Sans MS".into()), color: Some([255, 236, 80]), outline: Some(0.11), ..sub() }, Some((AnimKind::Bounce, 0.35))),
+    t("Áp phích", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.08), font: Some("Impact".into()), bold: Some(false), upper: Some(true), outline: Some(0.05), ..sub() }, None),
+    t("Trượt lên mượt", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.058), outline: Some(0.07), ..sub() }, Some((AnimKind::SlideUp, 0.25))),
+    t("Bật nảy", "Subtitle", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.064), outline: Some(0.09), ..sub() }, Some((AnimKind::Bounce, 0.4))),
+    t("Hộp từ xanh ngọc", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([0, 170, 180])), outline: Some(0.05), ..sub() }, None),
+    t("Hộp từ đỏ", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([230, 40, 60])), upper: Some(true), ..sub() }, None),
+    t("Hộp từ tím", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([124, 70, 240])), ..sub() }, None),
+    t("Hộp từ xanh lá", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Box), highlight: Some(Some([30, 160, 80])), upper: Some(true), font: Some("Arial Black".into()), ..sub() }, None),
+    t("Phóng to vàng", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Pop), highlight: Some(Some([255, 226, 60])), outline: Some(0.1), ..sub() }, None),
+    t("Phóng to xanh lá", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.066), word: Some(WordFx::Pop), highlight: Some(Some([80, 255, 120])), outline: Some(0.12), upper: Some(true), font: Some("Impact".into()), bold: Some(false), ..sub() }, None),
+    t("Phóng to cam", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Pop), highlight: Some(Some([255, 140, 40])), outline: Some(0.09), ..sub() }, None),
+    t("Gạch chân vàng", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.06), word: Some(WordFx::Underline), highlight: Some(Some([255, 214, 50])), shadow: Some(true), ..sub() }, None),
+    t("Gạch chân đỏ", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.06), word: Some(WordFx::Underline), highlight: Some(Some([255, 70, 80])), shadow: Some(true), ..sub() }, None),
+    t("Karaoke xanh dương", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.064), word: Some(WordFx::Karaoke), highlight: Some(Some([70, 170, 255])), outline: Some(0.1), ..sub() }, None),
+    t("Karaoke hồng", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.064), word: Some(WordFx::Karaoke), highlight: Some(Some([255, 90, 170])), outline: Some(0.1), outline_color: Some([60, 0, 40]), ..sub() }, None),
+    t("Karaoke vàng kim", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.064), word: Some(WordFx::Karaoke), highlight: Some(Some([255, 200, 60])), outline: Some(0.08), font: Some("Georgia".into()), ..sub() }, None),
+    t("Hiện từng từ", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Reveal), highlight: Some(Some([255, 255, 255])), outline: Some(0.08), ..sub() }, None),
+    t("Hiện có màu", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Reveal), highlight: Some(Some([64, 224, 208])), outline: Some(0.08), ..sub() }, None),
+    t("Một từ lớn", "Kata", "Xin chào mọi người", 0.3, || TextPatch { size: Some(0.12), word: Some(WordFx::Single), highlight: Some(Some([255, 255, 255])), outline: Some(0.1), upper: Some(true), ..sub() }, None),
+    t("Một từ vàng", "Kata", "Xin chào mọi người", 0.3, || TextPatch { size: Some(0.12), word: Some(WordFx::Single), highlight: Some(Some([255, 226, 60])), outline: Some(0.12), upper: Some(true), font: Some("Impact".into()), bold: Some(false), ..sub() }, None),
+    t("Một từ neon", "Kata", "Xin chào mọi người", 0.3, || TextPatch { size: Some(0.11), word: Some(WordFx::Single), highlight: Some(Some([232, 252, 255])), glow: Some(Some([0, 160, 255])), ..sub() }, None),
+    t("Phát sáng xanh", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Glow), highlight: Some(Some([90, 210, 255])), ..sub() }, None),
+    t("Phát sáng cam", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Glow), highlight: Some(Some([255, 170, 60])), ..sub() }, None),
+    t("Phát sáng hồng", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Glow), highlight: Some(Some([255, 120, 200])), ..sub() }, None),
+    t("Tập trung trắng", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Dim), highlight: Some(Some([255, 255, 255])), shadow: Some(true), ..sub() }, None),
+    t("Tập trung vàng", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Dim), highlight: Some(Some([255, 226, 60])), shadow: Some(true), ..sub() }, None),
+    t("Tô sáng đỏ", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Color), highlight: Some(Some([255, 80, 80])), outline: Some(0.09), ..sub() }, None),
+    t("Tô sáng xanh lá", "Kata", "Xin chào mọi người", 0.36, || TextPatch { size: Some(0.062), word: Some(WordFx::Color), highlight: Some(Some([90, 255, 120])), outline: Some(0.09), upper: Some(true), ..sub() }, None),
 ];
 pub static TEXTS: LazyLock<Vec<TextPreset>> = LazyLock::new(|| {
     let mut v: Vec<TextPreset> = SEEDS.iter().map(|s| TextPreset { name: s.name, group: s.group, sample: s.sample, y: s.y, style: (s.style)(), anim: s.anim }).collect();
     v.extend(super::gaya::more());
     v
 });
-pub const TEXT_GROUPS: [&str; 9] = ["Dasar", "Judul", "Neon", "Bergerak", "Sepertiga bawah", "Kinetik", "Balon", "Sosial", "Momen"];
+pub const TEXT_GROUPS: [&str; 9] = ["Cơ bản", "Tiêu đề", "Neon", "Chuyển động", "Dải tên", "Chữ động", "Bong bóng", "Mạng xã hội", "Khoảnh khắc"];
 
 pub struct Sticker {
     pub name: &'static str,
@@ -157,80 +157,80 @@ const WHITE: [u8; 3] = [255; 3];
 const GREEN: [u8; 3] = [74, 214, 120];
 const BLUE: [u8; 3] = [88, 150, 255];
 pub const STICKERS: [Sticker; 72] = [
-    e("Wajah", "Tertawa", "😂"),
-    e("Wajah", "Senyum", "😊"),
-    e("Wajah", "Mata cinta", "😍"),
-    e("Wajah", "Keren", "😎"),
-    e("Wajah", "Kaget", "😱"),
-    e("Wajah", "Menangis", "😭"),
-    e("Wajah", "Marah", "😡"),
-    e("Wajah", "Berpikir", "🤔"),
-    e("Wajah", "Pesta", "🥳"),
-    e("Wajah", "Mengantuk", "😴"),
-    e("Wajah", "Malu", "😳"),
-    e("Wajah", "Tengkorak", "💀"),
-    e("Tangan", "Jempol", "👍"),
-    e("Tangan", "Tepuk tangan", "👏"),
-    e("Tangan", "Berdoa", "🙏"),
-    e("Tangan", "Kuat", "💪"),
-    e("Tangan", "Lambai", "👋"),
-    e("Tangan", "Tunjuk kanan", "👉"),
-    e("Tangan", "Tunjuk bawah", "👇"),
-    e("Tangan", "Oke", "👌"),
-    e("Tangan", "Semoga", "🤞"),
-    e("Tangan", "Jabat tangan", "🤝"),
-    e("Benda", "Api", "🔥"),
-    e("Benda", "Kilau", "✨"),
-    e("Benda", "Seratus", "💯"),
-    e("Benda", "Hadiah", "🎁"),
-    e("Benda", "Balon", "🎈"),
-    e("Benda", "Konfeti", "🎉"),
-    e("Benda", "Piala", "🏆"),
-    e("Benda", "Roket", "🚀"),
-    e("Benda", "Kamera foto", "📷"),
-    e("Benda", "Uang", "💰"),
-    e("Benda", "Kopi", "☕"),
-    e("Benda", "Kue", "🎂"),
-    e("Alam", "Matahari", "🌞"),
-    e("Alam", "Pelangi", "🌈"),
-    e("Alam", "Pantai", "🌴"),
-    e("Alam", "Bunga", "🌸"),
-    e("Alam", "Kucing", "🐱"),
-    e("Alam", "Anjing", "🐶"),
-    e("Alam", "Kupu-kupu", "🦋"),
-    e("Alam", "Bumi", "🌍"),
-    s("Bentuk", "Hati", sh::HEART, RED),
-    s("Bentuk", "Bintang", sh::STAR, YELLOW),
-    s("Bentuk", "Lingkaran", sh::CIRCLE, WHITE),
-    s("Bentuk", "Kotak", sh::SQUARE, WHITE),
-    s("Bentuk", "Segitiga", sh::TRIANGLE, TEAL),
-    s("Bentuk", "Segi enam", sh::HEXAGON, BLUE),
-    s("Bentuk", "Ketupat", sh::DIAMOND, TEAL),
-    s("Bentuk", "Awan", sh::CLOUD, WHITE),
-    s("Bentuk", "Kilat", sh::LIGHTNING, YELLOW),
-    s("Bentuk", "Mahkota", sh::CROWN, YELLOW),
-    s("Panah", "Panah kanan", sh::ARROW_FAT_RIGHT, RED),
-    s("Panah", "Panah kiri", sh::ARROW_FAT_LEFT, RED),
-    s("Panah", "Panah atas", sh::ARROW_FAT_UP, YELLOW),
-    s("Panah", "Panah bawah", sh::ARROW_FAT_DOWN, YELLOW),
-    s("Panah", "Lingkar kanan", sh::ARROW_CIRCLE_RIGHT, TEAL),
-    s("Panah", "Lingkar bawah", sh::ARROW_CIRCLE_DOWN, TEAL),
-    s("Panah", "Belok turun", sh::ARROW_BEND_DOWN_RIGHT, WHITE),
-    s("Panah", "Klik di sini", sh::CURSOR_CLICK, WHITE),
-    s("Tanda", "Centang", sh::CHECK_CIRCLE, GREEN),
-    s("Tanda", "Silang", sh::X_CIRCLE, RED),
-    s("Tanda", "Awas", sh::WARNING, YELLOW),
-    s("Tanda", "Tanya", sh::QUESTION, BLUE),
-    s("Tanda", "Lonceng", sh::BELL, YELLOW),
-    s("Tanda", "Balon obrolan", sh::CHAT_CIRCLE_DOTS, WHITE),
-    s("Tanda", "Suka", sh::THUMBS_UP, BLUE),
-    s("Tanda", "Lokasi", sh::MAP_PIN, RED),
-    s("Tanda", "Putar", sh::PLAY_CIRCLE, WHITE),
-    s("Tanda", "Pengeras", sh::MEGAPHONE, RED),
-    s("Tanda", "Keranjang", sh::SHOPPING_CART, TEAL),
-    s("Tanda", "Diskon", sh::PERCENT, RED),
+    e("Khuôn mặt", "Cười ra nước mắt", "😂"),
+    e("Khuôn mặt", "Mỉm cười", "😊"),
+    e("Khuôn mặt", "Mắt trái tim", "😍"),
+    e("Khuôn mặt", "Ngầu", "😎"),
+    e("Khuôn mặt", "Kinh ngạc", "😱"),
+    e("Khuôn mặt", "Khóc", "😭"),
+    e("Khuôn mặt", "Tức giận", "😡"),
+    e("Khuôn mặt", "Suy nghĩ", "🤔"),
+    e("Khuôn mặt", "Tiệc tùng", "🥳"),
+    e("Khuôn mặt", "Buồn ngủ", "😴"),
+    e("Khuôn mặt", "Xấu hổ", "😳"),
+    e("Khuôn mặt", "Đầu lâu", "💀"),
+    e("Bàn tay", "Thích", "👍"),
+    e("Bàn tay", "Vỗ tay", "👏"),
+    e("Bàn tay", "Cảm ơn", "🙏"),
+    e("Bàn tay", "Mạnh mẽ", "💪"),
+    e("Bàn tay", "Vẫy tay", "👋"),
+    e("Bàn tay", "Chỉ phải", "👉"),
+    e("Bàn tay", "Chỉ xuống", "👇"),
+    e("Bàn tay", "OK", "👌"),
+    e("Bàn tay", "Chúc may mắn", "🤞"),
+    e("Bàn tay", "Bắt tay", "🤝"),
+    e("Đồ vật", "Lửa", "🔥"),
+    e("Đồ vật", "Lấp lánh", "✨"),
+    e("Đồ vật", "100 điểm", "💯"),
+    e("Đồ vật", "Quà tặng", "🎁"),
+    e("Đồ vật", "Bóng bay", "🎈"),
+    e("Đồ vật", "Pháo giấy", "🎉"),
+    e("Đồ vật", "Cúp", "🏆"),
+    e("Đồ vật", "Tên lửa", "🚀"),
+    e("Đồ vật", "Máy ảnh", "📷"),
+    e("Đồ vật", "Tiền", "💰"),
+    e("Đồ vật", "Cà phê", "☕"),
+    e("Đồ vật", "Bánh sinh nhật", "🎂"),
+    e("Thiên nhiên", "Mặt trời", "🌞"),
+    e("Thiên nhiên", "Cầu vồng", "🌈"),
+    e("Thiên nhiên", "Bãi biển", "🌴"),
+    e("Thiên nhiên", "Hoa", "🌸"),
+    e("Thiên nhiên", "Mèo", "🐱"),
+    e("Thiên nhiên", "Chó", "🐶"),
+    e("Thiên nhiên", "Bướm", "🦋"),
+    e("Thiên nhiên", "Trái đất", "🌍"),
+    s("Hình khối", "Trái tim", sh::HEART, RED),
+    s("Hình khối", "Ngôi sao", sh::STAR, YELLOW),
+    s("Hình khối", "Hình tròn", sh::CIRCLE, WHITE),
+    s("Hình khối", "Hình vuông", sh::SQUARE, WHITE),
+    s("Hình khối", "Tam giác", sh::TRIANGLE, TEAL),
+    s("Hình khối", "Lục giác", sh::HEXAGON, BLUE),
+    s("Hình khối", "Hình thoi", sh::DIAMOND, TEAL),
+    s("Hình khối", "Đám mây", sh::CLOUD, WHITE),
+    s("Hình khối", "Tia chớp", sh::LIGHTNING, YELLOW),
+    s("Hình khối", "Vương miện", sh::CROWN, YELLOW),
+    s("Mũi tên", "Mũi tên phải", sh::ARROW_FAT_RIGHT, RED),
+    s("Mũi tên", "Mũi tên trái", sh::ARROW_FAT_LEFT, RED),
+    s("Mũi tên", "Mũi tên lên", sh::ARROW_FAT_UP, YELLOW),
+    s("Mũi tên", "Mũi tên xuống", sh::ARROW_FAT_DOWN, YELLOW),
+    s("Mũi tên", "Vòng phải", sh::ARROW_CIRCLE_RIGHT, TEAL),
+    s("Mũi tên", "Vòng xuống", sh::ARROW_CIRCLE_DOWN, TEAL),
+    s("Mũi tên", "Rẽ xuống", sh::ARROW_BEND_DOWN_RIGHT, WHITE),
+    s("Mũi tên", "Nhấp vào đây", sh::CURSOR_CLICK, WHITE),
+    s("Biểu tượng", "Dấu tích", sh::CHECK_CIRCLE, GREEN),
+    s("Biểu tượng", "Dấu chéo", sh::X_CIRCLE, RED),
+    s("Biểu tượng", "Cảnh báo", sh::WARNING, YELLOW),
+    s("Biểu tượng", "Hỏi chấm", sh::QUESTION, BLUE),
+    s("Biểu tượng", "Chuông", sh::BELL, YELLOW),
+    s("Biểu tượng", "Bong bóng chat", sh::CHAT_CIRCLE_DOTS, WHITE),
+    s("Biểu tượng", "Lượt thích", sh::THUMBS_UP, BLUE),
+    s("Biểu tượng", "Vị trí", sh::MAP_PIN, RED),
+    s("Biểu tượng", "Phát", sh::PLAY_CIRCLE, WHITE),
+    s("Biểu tượng", "Loa thông báo", sh::MEGAPHONE, RED),
+    s("Biểu tượng", "Giỏ hàng", sh::SHOPPING_CART, TEAL),
+    s("Biểu tượng", "Giảm giá", sh::PERCENT, RED),
 ];
-pub const STICKER_GROUPS: [&str; 7] = ["Wajah", "Tangan", "Benda", "Alam", "Bentuk", "Panah", "Tanda"];
+pub const STICKER_GROUPS: [&str; 7] = ["Khuôn mặt", "Bàn tay", "Đồ vật", "Thiên nhiên", "Hình khối", "Mũi tên", "Biểu tượng"];
 const EMOJI: &str = "Segoe UI Emoji";
 const SHAPES: &str = "Phosphor-Fill";
 
@@ -241,15 +241,15 @@ pub(crate) fn is_sticker(s: &TextStyle) -> bool {
 /// Nama klip untuk ditampilkan.
 pub(crate) fn clip_name(p: &Project, c: &Clip) -> String {
     match &c.content {
-        Content::Text(s) if is_sticker(s) => STICKERS.iter().find(|x| x.glyph == s.text).map_or("Stiker".into(), |x| format!("Stiker {}", x.name)),
+        Content::Text(s) if is_sticker(s) => STICKERS.iter().find(|x| x.glyph == s.text).map_or("Nhãn dán".into(), |x| format!("Nhãn dán {}", x.name)),
         Content::Text(s) => s.text.replace('\n', " "),
         Content::Adjust => match (&c.filter, c.fx.first()) {
-            (Some(f), _) => format!("Filter {}", crate::look::recipe(&f.name).map_or("", |r| r.label)),
-            (_, Some(f)) => format!("Efek {}", f.kind.label()),
-            _ => "Penyesuaian".into(),
+            (Some(f), _) => format!("Bộ lọc {}", crate::look::recipe(&f.name).map_or("", |r| r.label)),
+            (_, Some(f)) => format!("Hiệu ứng {}", f.kind.label()),
+            _ => "Điều chỉnh".into(),
         },
-        Content::Media(m) => p.media(*m).map_or("Media hilang".into(), |m| m.name.clone()),
-        Content::Group(t) => format!("Gabungan {} klip", t.iter().map(|t| t.clips.len()).sum::<usize>()),
+        Content::Media(m) => p.media(*m).map_or("Thiếu tệp media".into(), |m| m.name.clone()),
+        Content::Group(t) => format!("Gộp {} clip", t.iter().map(|t| t.clips.len()).sum::<usize>()),
     }
 }
 
@@ -359,7 +359,7 @@ impl Card {
             }
             Card::Anim(kind, slot, text) => {
                 if text {
-                    c.content = Content::Text(TextStyle { text: "Teks".into(), size: 0.36, ..Default::default() });
+                    c.content = Content::Text(TextStyle { text: "Văn bản".into(), size: 0.36, ..Default::default() });
                 } else {
                     c.transform.scale = 0.72;
                 }
@@ -518,7 +518,7 @@ impl App {
                 let fx = Fx { kind, amount: 0.6, speed: 1.0 };
                 let person = clip.and_then(|c| self.p.clip(c)?.media_id()).and_then(|m| self.p.media(m)).is_some_and(|m| m.kind != MediaKind::Audio);
                 if kind.body() && !person {
-                    self.fail("Efek tubuh butuh klip video atau foto yang ada orangnya. Pilih klipnya dulu.");
+                    self.fail("Hiệu ứng cơ thể cần clip video hoặc ảnh có người. Hãy chọn clip trước.");
                     return;
                 }
                 match clip.and_then(|c| self.p.clip(c)).cloned() {
@@ -527,7 +527,7 @@ impl App {
                         if v.iter().any(|f| f.kind == kind) {
                             v.retain(|f| f.kind != kind);
                         } else if v.len() >= MAX_FX {
-                            self.fail(format!("Paling banyak {MAX_FX} efek per klip. Hapus salah satu dulu."));
+                            self.fail(format!("Tối đa {MAX_FX} hiệu ứng mỗi clip. Hãy xóa bớt trước."));
                             return;
                         } else {
                             v.push(fx);
@@ -552,7 +552,7 @@ impl App {
             }
             Card::Transition(kind) => {
                 let Some(c) = clip.and_then(|c| self.p.clip(c)).cloned() else {
-                    self.fail("Pilih klip kedua dari sambungan dulu, lalu klik transisinya.");
+                    self.fail("Hãy chọn clip thứ hai tại điểm nối trước, rồi nhấp vào chuyển cảnh.");
                     return;
                 };
                 let duration = c.transition.map_or(0.6, |t| secs(t.duration));
@@ -582,10 +582,10 @@ impl App {
                 let subs = self.p.clips().filter(|c| c.text().is_some_and(|t| t.subtitle));
                 let commands: Vec<Command> = subs.flat_map(|c| [Command::SetText { clip: c.id, set: set.clone() }, Command::SetClip { clip: c.id, set: ClipPatch { anim_in: Some(move_in), ..Default::default() } }]).collect();
                 if commands.is_empty() {
-                    self.fail("Belum ada subtitle. Buat dulu di bagian Otomatis.");
+                    self.fail("Chưa có phụ đề. Hãy tạo trước ở mục Tự động.");
                     return;
                 }
-                self.run(Command::Batch { label: "Gaya subtitle".into(), commands, atomic: true });
+                self.run(Command::Batch { label: "Kiểu phụ đề".into(), commands, atomic: true });
                 None
             }
             Card::Anim(kind, slot, _) => {

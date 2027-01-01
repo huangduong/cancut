@@ -36,8 +36,8 @@ impl Engine {
         match self {
             Engine::Nvenc => "NVIDIA (NVENC)",
             Engine::Amf => "AMD (AMF)",
-            Engine::MediaCodec => "Chip video HP",
-            Engine::Cpu => "Prosesor (CPU)",
+            Engine::MediaCodec => "Chip video điện thoại",
+            Engine::Cpu => "Bộ xử lý (CPU)",
         }
     }
     fn encoder(self, c: Codec) -> &'static str {
@@ -151,7 +151,7 @@ impl Progress {
     }
     fn check(&self) -> Result<()> {
         if self.cancel.load(Relaxed) {
-            bail!("Ekspor dibatalkan");
+            bail!("Đã hủy xuất");
         }
         Ok(())
     }
@@ -226,12 +226,12 @@ impl Decoder {
                 Err(_) => {
                     self.ended = true;
                     if self.cur.is_none() {
-                        bail!("{name} tidak bisa dibaca: {}", tail(&self.run.wait()?.1));
+                        bail!("Không thể đọc {name}: {}", tail(&self.run.wait()?.1));
                     }
                 }
             }
         }
-        self.cur.clone().ok_or_else(|| anyhow!("{name} tidak bisa dibaca"))
+        self.cur.clone().ok_or_else(|| anyhow!("Không thể đọc {name}"))
     }
 }
 impl Drop for Decoder {
@@ -293,17 +293,17 @@ impl<'a> Renderer<'a> {
                 let tex = if media.kind == MediaKind::Image {
                     if l.needs_matte() {
                         if !self.mattes.contains_key(&l.clip) {
-                            let r = a.matte.read().unwrap().clone().ok_or_else(|| anyhow!("Hapus latar untuk {} belum siap", media.name))?;
+                            let r = a.matte.read().unwrap().clone().ok_or_else(|| anyhow!("Xóa nền cho {} chưa sẵn sàng", media.name))?;
                             self.mattes.insert(l.clip, (0, Arc::new(r.decode(0)?)));
                         }
                         matte = Some(self.mattes[&l.clip].1.clone());
                     }
-                    Tex::Rgba(a.image.read().unwrap().clone().ok_or_else(|| anyhow!("{} belum siap", media.name))?)
+                    Tex::Rgba(a.image.read().unwrap().clone().ok_or_else(|| anyhow!("{} chưa sẵn sàng", media.name))?)
                 } else {
                     self.open(&l, media, *time)?;
                     let f = self.decoders.get_mut(&l.clip).unwrap().frame(*time, &media.name)?;
                     if l.needs_matte() {
-                        let r = a.matte.read().unwrap().clone().ok_or_else(|| anyhow!("Hapus latar untuk {} belum siap", media.name))?;
+                        let r = a.matte.read().unwrap().clone().ok_or_else(|| anyhow!("Xóa nền cho {} chưa sẵn sàng", media.name))?;
                         let i = r.index(*time).min(r.len().saturating_sub(1));
                         if self.mattes.get(&l.clip).is_none_or(|m| m.0 != i) {
                             self.mattes.insert(l.clip, (i, Arc::new(r.decode(i)?)));
@@ -373,7 +373,7 @@ pub fn ensure_effects(p: &Project, lib: &Arc<Library>, cancel: &AtomicBool) -> R
     for c in p.all_clips() {
         let Some(m) = c.media_id().and_then(|m| p.media(m)) else { continue };
         if !Path::new(&m.path).exists() {
-            bail!("File media hilang: {}", m.path);
+            bail!("Thiếu tệp phương tiện: {}", m.path);
         }
         let a = lib.asset(m);
         lib.wait_ready(&a, cancel)?;
@@ -395,7 +395,7 @@ pub fn ensure_effects(p: &Project, lib: &Arc<Library>, cancel: &AtomicBool) -> R
         let a = lib.asset(m);
         loop {
             if cancel.load(Relaxed) {
-                bail!("Ekspor dibatalkan");
+                bail!("Đã hủy xuất");
             }
             let video = m.kind == MediaKind::Video;
             let wait = [
@@ -407,7 +407,7 @@ pub fn ensure_effects(p: &Project, lib: &Arc<Library>, cancel: &AtomicBool) -> R
             let Some((_, name)) = wait.into_iter().find(|w| w.0) else { break };
             if !lib.is_running(&a, name) {
                 let e = lib.jobs.lock().unwrap().iter().rev().find_map(|j| j.error.lock().unwrap().clone());
-                bail!("Efek pada {} gagal disiapkan: {}", m.name, e.unwrap_or_default());
+                bail!("Không thể chuẩn bị hiệu ứng trên {}: {}", m.name, e.unwrap_or_default());
             }
             std::thread::sleep(std::time::Duration::from_millis(50));
         }
@@ -419,33 +419,33 @@ pub fn run(p: &Project, lib: &Arc<Library>, s: &Settings, pr: &Progress) -> Resu
     let started = Instant::now();
     let dur = p.duration();
     if dur == 0 {
-        bail!("Timeline masih kosong");
+        bail!("Timeline còn trống");
     }
     for m in &p.media {
         if same_file(&s.path, Path::new(&m.path)) {
-            bail!("Nama file ini milik media asli. Pilih nama lain supaya file asli tidak tertimpa.");
+            bail!("Tên tệp này trùng với tệp gốc. Hãy chọn tên khác để không ghi đè tệp gốc.");
         }
     }
-    let dir = s.path.parent().filter(|d| !d.as_os_str().is_empty()).ok_or_else(|| anyhow!("Pilih folder tujuan"))?;
-    std::fs::create_dir_all(dir).context("Folder tujuan tidak bisa dipakai")?;
+    let dir = s.path.parent().filter(|d| !d.as_os_str().is_empty()).ok_or_else(|| anyhow!("Chọn thư mục đích"))?;
+    std::fs::create_dir_all(dir).context("Không thể sử dụng thư mục đích")?;
     // Hasil disusun di file sementara, jadi butuh ruang untuk hasil plus indeksnya.
     // Di HP hasilnya lalu disalin ke galeri.
     let need = estimate_bytes(s, secs(dur)) * if crate::sistem::PONSEL { 215 } else { 115 } / 100 + 50_000_000;
     if let Some(free) = free_bytes(&s.path)
         && free < need
     {
-        bail!("Ruang disk kurang: butuh sekitar {}, tersisa {}", human(need), human(free));
+        bail!("Dung lượng ổ đĩa không đủ: cần khoảng {}, còn lại {}", human(need), human(free));
     }
     let wav = lib.dir.join(format!("mix-{}.f32", crate::store::new_id()));
     let audio_need = (secs(dur) * 384_000.0) as u64 + 50_000_000;
     if free_bytes(&wav).is_some_and(|f| f < audio_need) {
-        bail!("Ruang disk untuk file sementara kurang: butuh sekitar {}", human(audio_need));
+        bail!("Dung lượng ổ đĩa cho tệp tạm không đủ: cần khoảng {}", human(audio_need));
     }
 
-    pr.stage("Menyiapkan media dan efek");
+    pr.stage("Đang chuẩn bị phương tiện và hiệu ứng");
     ensure_effects(p, lib, &pr.cancel)?;
     let frames = (dur as u64 * s.fps as u64).div_ceil(TPS as u64).max(1);
-    pr.stage("Mencampur audio");
+    pr.stage("Đang trộn âm thanh");
     let part = s.path.with_extension(if mov(&s.path) { "part.mov" } else { "part.mp4" });
     let _clean = Cleanup(vec![wav.clone(), part.clone(), part.with_extension("ts")]);
     write_mix(p, lib, &wav, (frames as i128 * SAMPLE_RATE as i128 / s.fps as i128) as i64, pr)?;
@@ -465,21 +465,21 @@ pub fn run(p: &Project, lib: &Arc<Library>, s: &Settings, pr: &Progress) -> Resu
     for e in order {
         pr.done.store(0, Relaxed);
         pr.total.store(frames, Relaxed);
-        pr.stage(format!("Mengekspor dengan {}", e.label()));
+        pr.stage(format!("Đang xuất bằng {}", e.label()));
         match encode(p, lib, s, e, &wav, &part, frames, pr) {
             Ok(size) => {
-                std::fs::rename(&part, &s.path).context("Hasil ekspor tidak bisa disimpan. Mungkin file lama sedang dibuka.")?;
+                std::fs::rename(&part, &s.path).context("Không thể lưu tệp xuất. Có thể tệp cũ đang được mở.")?;
                 let bytes = s.path.metadata().map_or(0, |m| m.len());
                 return Ok(Report { path: s.path.clone(), engine: e, frames, size, bytes, seconds: started.elapsed().as_secs_f64(), notes });
             }
             Err(Fail::Encoder(m)) => {
                 pr.check()?;
-                notes.push(format!("{} gagal: {m}", e.label()));
+                notes.push(format!("{} thất bại: {m}", e.label()));
             }
             Err(Fail::Fatal(e)) => return Err(e),
         }
     }
-    bail!("Semua encoder gagal. {}", notes.join("; "))
+    bail!("Tất cả bộ mã hóa đều thất bại. {}", notes.join("; "))
 }
 
 pub fn human(b: u64) -> String {
@@ -496,23 +496,23 @@ pub fn run_audio(p: &Project, lib: &Arc<Library>, path: &Path, format: crate::ub
     let started = Instant::now();
     let dur = p.duration();
     if dur == 0 {
-        bail!("Timeline masih kosong");
+        bail!("Timeline còn trống");
     }
     if p.media.iter().any(|m| same_file(path, Path::new(&m.path))) {
-        bail!("Nama file ini milik media asli. Pilih nama lain supaya file asli tidak tertimpa.");
+        bail!("Tên tệp này trùng với tệp gốc. Hãy chọn tên khác để không ghi đè tệp gốc.");
     }
-    let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).ok_or_else(|| anyhow!("Pilih folder tujuan"))?;
-    std::fs::create_dir_all(dir).context("Folder tujuan tidak bisa dipakai")?;
+    let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).ok_or_else(|| anyhow!("Chọn thư mục đích"))?;
+    std::fs::create_dir_all(dir).context("Không thể sử dụng thư mục đích")?;
     let need = (secs(dur) * 384_000.0) as u64 + 50_000_000;
     let wav = lib.dir.join(format!("mix-{}.f32", crate::store::new_id()));
     if free_bytes(&wav).is_some_and(|f| f < need) || free_bytes(path).is_some_and(|f| f < need / 2) {
-        bail!("Ruang disk kurang: butuh sekitar {}", human(need));
+        bail!("Dung lượng ổ đĩa không đủ: cần khoảng {}", human(need));
     }
-    pr.stage("Menyiapkan suara");
+    pr.stage("Đang chuẩn bị âm thanh");
     for c in p.all_clips().into_iter().filter(|c| !c.muted) {
         let Some(m) = c.media_id().and_then(|m| p.media(m)).filter(|m| m.has_audio) else { continue };
         if !Path::new(&m.path).exists() {
-            bail!("File media hilang: {}", m.path);
+            bail!("Thiếu tệp phương tiện: {}", m.path);
         }
         let a = lib.asset(m);
         lib.wait_ready(&a, &pr.cancel)?;
@@ -521,7 +521,7 @@ pub fn run_audio(p: &Project, lib: &Arc<Library>, path: &Path, format: crate::ub
             while a.clean.read().unwrap().is_none() {
                 pr.check()?;
                 if !lib.is_running(&a, "clean") && a.clean.read().unwrap().is_none() {
-                    bail!("Suara {} gagal dibersihkan", m.name);
+                    bail!("Không thể lọc nhiễu âm thanh {}", m.name);
                 }
                 std::thread::sleep(Duration::from_millis(50));
             }
@@ -529,15 +529,15 @@ pub fn run_audio(p: &Project, lib: &Arc<Library>, path: &Path, format: crate::ub
     }
     let part = path.with_extension(format!("part.{}", format.ext()));
     let _clean = Cleanup(vec![wav.clone(), part.clone()]);
-    pr.stage("Mencampur audio");
+    pr.stage("Đang trộn âm thanh");
     write_mix(p, lib, &wav, dur / TICKS_PER_SAMPLE, pr)?;
-    pr.stage(format!("Menyimpan {}", format.label()));
+    pr.stage(format!("Đang lưu {}", format.label()));
     let mut c = tool("ffmpeg")?;
     c.args(["-v", "error", "-y", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i"]).arg(&wav);
     format.sound(&mut c, kbps);
     c.arg(&part);
     crate::media::run_stream(c, &pr.cancel, |_| Ok(()))?;
-    std::fs::rename(&part, path).context("Hasil ekspor tidak bisa disimpan. Mungkin file lama sedang dibuka.")?;
+    std::fs::rename(&part, path).context("Không thể lưu tệp xuất. Có thể tệp cũ đang được mở.")?;
     Ok(Report { path: path.into(), engine: Engine::Cpu, frames: 0, size: (0, 0), bytes: path.metadata().map_or(0, |m| m.len()), seconds: started.elapsed().as_secs_f64(), notes: vec![] })
 }
 
@@ -668,12 +668,12 @@ fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, 
     res?;
     if !ok || !wrote {
         if msg.contains("No space left") {
-            return Err(Fail::Fatal(anyhow!("Disk penuh saat mengekspor. Kosongkan ruang lalu coba lagi.")));
+            return Err(Fail::Fatal(anyhow!("Ổ đĩa đầy khi đang xuất. Hãy giải phóng dung lượng rồi thử lại.")));
         }
-        return Err(Fail::Encoder(if stuck { "berhenti merespons".into() } else { tail(&msg) }));
+        return Err(Fail::Encoder(if stuck { "ngừng phản hồi".into() } else { tail(&msg) }));
     }
     if let Some(t) = ts {
-        pr.stage("Menyatukan gambar dan suara");
+        pr.stage("Đang ghép hình ảnh và âm thanh");
         let mut c = tool("ffmpeg")?;
         c.args(["-v", "error", "-y", "-i"]).arg(&t);
         audio(&mut c);
@@ -684,7 +684,7 @@ fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, 
         }
         mp4(&mut c);
         let mut run = spawn(c, false, false)?;
-        while run.child.try_wait().context("FFmpeg tidak bisa dipantau")?.is_none() {
+        while run.child.try_wait().context("Không thể theo dõi FFmpeg")?.is_none() {
             if pr.cancel.load(Relaxed) {
                 let _ = run.child.kill();
             }
@@ -699,9 +699,9 @@ fn encode(p: &Project, lib: &Arc<Library>, s: &Settings, e: Engine, wav: &Path, 
         // Chip yang diam-diam membuang gambar tidak boleh menghasilkan video terpotong.
         let mut c = tool("ffprobe")?;
         c.args(["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames", "-of", "default=nk=1:nw=1"]).arg(part);
-        let o = c.output().context("Hasil ekspor tidak bisa diperiksa")?;
+        let o = c.output().context("Không thể kiểm tra tệp xuất")?;
         if String::from_utf8_lossy(&o.stdout).trim().parse::<u64>().ok() != Some(frames) {
-            return Err(Fail::Encoder("hasilnya tidak lengkap".into()));
+            return Err(Fail::Encoder("kết quả không đầy đủ".into()));
         }
     }
     Ok((w, h))
@@ -735,7 +735,7 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
         loop {
             if let Ok(ok) = rx.try_recv() {
                 if !ok {
-                    bail!("GPU berhenti merespons");
+                    bail!("GPU ngừng phản hồi");
                 }
                 break;
             }
@@ -774,7 +774,7 @@ fn feed(p: &Project, lib: &Arc<Library>, (w, h): (u32, u32), s: &Settings, frame
         if last_disk.elapsed().as_secs() >= 2 {
             last_disk = Instant::now();
             if free_bytes(&s.path).is_some_and(|f| f < 100_000_000) {
-                bail!("Disk hampir penuh. Ekspor dihentikan supaya komputer tidak kehabisan ruang.");
+                bail!("Ổ đĩa sắp đầy. Đã dừng xuất để tránh hết dung lượng.");
             }
         }
         if free.is_empty() {

@@ -40,28 +40,28 @@ const fn t(name: &'static str, about: &'static str, icon: &'static str, place: P
     Tool { name, about, icon, place, media, tint }
 }
 const TOOLS: &[Tool] = &[
-    t("Subtitle otomatis", "Ucapan menjadi teks", ic::CLOSED_CAPTIONING, Place::Tab(Tab::Subtitle, 0), true, [0x2F7BE0, 0x43C6E8]),
-    t("Hapus latar", "Tanpa layar hijau", ic::USER_FOCUS, Place::Side(Side::Picture, 1), true, [0x5B5FE0, 0xA9A6F5]),
-    t("Video vertikal", "Bingkai mengikuti orang", ic::DEVICE_MOBILE, Place::Vertical, true, [0x0C9BE0, 0x39D0E8]),
-    t("Potong per adegan", "Klip terbagi otomatis", ic::SCISSORS, Place::Scenes, true, [0x1D8F9E, 0x7FE0D0]),
-    t("Teks jadi suara", "Tulis, lalu dibacakan", ic::SPEAKER_HIGH, Place::Tab(Tab::Audio, 4), false, [0x1C66C9, 0x4FB0F0]),
-    t("Edit lewat teks", "Coret kalimat, klip terpotong", ic::TEXT_STRIKETHROUGH, Place::Tab(Tab::Subtitle, 5), true, [0x3C4FD0, 0x6FA5F5]),
-    t("Gaya caption", "52 gaya siap pakai", ic::TEXT_AA, Place::Tab(Tab::Subtitle, 2), true, [0xE06A3C, 0xF5B95A]),
-    t("Efek", "120 efek video", ic::STAR_FOUR, Place::Tab(Tab::Effect, 0), true, [0x8A3FD0, 0xE07AD8]),
-    t("Filter", "118 warna suasana", ic::CIRCLE_HALF, Place::Tab(Tab::Filter, 0), true, [0x2C8F6A, 0x9ADf8E]),
-    t("Transisi", "106 perpindahan klip", ic::ARROWS_LEFT_RIGHT, Place::Tab(Tab::Transition, 0), true, [0x246FE0, 0x7AD0F5]),
-    t("Retouch", "Wajah, riasan, dan sensor", ic::SMILEY, Place::Side(Side::Picture, 3), true, [0xD0508A, 0xF5B0C0]),
-    t("Rekam suara", "Narasi dari mikrofon", ic::MICROPHONE, Place::Tab(Tab::Audio, super::panels::AUDIO_RECORD), false, [0xC04848, 0xF09A70]),
-    t("Kecepatan", "Lambat, cepat, atau kurva", ic::GAUGE, Place::Side(Side::Speed, 0), true, [0x3A6EA5, 0x8FD3F4]),
-    t("Lacak objek", "Teks mengikuti gerakan", ic::CROSSHAIR, Place::Side(Side::Picture, 0), true, [0x4A5A80, 0x9FB8E8]),
-    t("Terjemahan", "Subtitle dua bahasa", ic::TRANSLATE, Place::Tab(Tab::Subtitle, 4), true, [0x207F9F, 0x74D8C8]),
-    t("Stiker", "Emoji dan bentuk", ic::STICKER, Place::Tab(Tab::Sticker, 0), true, [0xE0A030, 0xF8E080]),
-    t("Contoh teks", "Lebih dari 200 judul", ic::TEXT_T, Place::Tab(Tab::Text, 1), true, [0x5548C8, 0xB79CF5]),
-    t("Musik dan efek suara", "Bebas dipakai di mana pun", ic::MUSIC_NOTES, Place::Tab(Tab::Audio, 1), false, [0x127A6C, 0x6FE0B8]),
-    t("Lirik otomatis", "Kata menyala ikut lagu", ic::MICROPHONE_STAGE, Place::Tab(Tab::Subtitle, 6), true, [0xB03A78, 0xF59AB8]),
-    t("Bentuk tubuh", "Pinggang, bahu, dan kaki", ic::PERSON, Place::Side(Side::Picture, 4), true, [0x3E6E8E, 0xA6CCE0]),
-    t("Ubah format", "Video atau suara, banyak file", ic::ARROWS_CLOCKWISE, Place::Convert(false), false, [0x2D6A9F, 0x86C5F0]),
-    t("Perkecil video", "Pas untuk WhatsApp dan email", ic::ARROWS_IN, Place::Convert(true), false, [0x8F5A2A, 0xF0B878]),
+    t("Phụ đề tự động", "Chuyển giọng nói thành văn bản", ic::CLOSED_CAPTIONING, Place::Tab(Tab::Subtitle, 0), true, [0x2F7BE0, 0x43C6E8]),
+    t("Xóa nền", "Không cần phông xanh", ic::USER_FOCUS, Place::Side(Side::Picture, 1), true, [0x5B5FE0, 0xA9A6F5]),
+    t("Video dọc", "Khung hình theo dõi người", ic::DEVICE_MOBILE, Place::Vertical, true, [0x0C9BE0, 0x39D0E8]),
+    t("Cắt theo cảnh", "Tự động chia clip", ic::SCISSORS, Place::Scenes, true, [0x1D8F9E, 0x7FE0D0]),
+    t("Văn bản thành giọng", "Nhập chữ, AI sẽ đọc", ic::SPEAKER_HIGH, Place::Tab(Tab::Audio, 4), false, [0x1C66C9, 0x4FB0F0]),
+    t("Sửa bằng văn bản", "Gạch câu, clip tự cắt", ic::TEXT_STRIKETHROUGH, Place::Tab(Tab::Subtitle, 5), true, [0x3C4FD0, 0x6FA5F5]),
+    t("Kiểu phụ đề", "52 kiểu có sẵn", ic::TEXT_AA, Place::Tab(Tab::Subtitle, 2), true, [0xE06A3C, 0xF5B95A]),
+    t("Hiệu ứng", "120 hiệu ứng video", ic::STAR_FOUR, Place::Tab(Tab::Effect, 0), true, [0x8A3FD0, 0xE07AD8]),
+    t("Bộ lọc", "118 tông màu cảm xúc", ic::CIRCLE_HALF, Place::Tab(Tab::Filter, 0), true, [0x2C8F6A, 0x9ADf8E]),
+    t("Chuyển cảnh", "106 kiểu chuyển clip", ic::ARROWS_LEFT_RIGHT, Place::Tab(Tab::Transition, 0), true, [0x246FE0, 0x7AD0F5]),
+    t("Làm đẹp", "Khuôn mặt, trang điểm và làm mờ", ic::SMILEY, Place::Side(Side::Picture, 3), true, [0xD0508A, 0xF5B0C0]),
+    t("Ghi âm", "Thuyết minh qua micro", ic::MICROPHONE, Place::Tab(Tab::Audio, super::panels::AUDIO_RECORD), false, [0xC04848, 0xF09A70]),
+    t("Tốc độ", "Chậm, nhanh hoặc đường cong", ic::GAUGE, Place::Side(Side::Speed, 0), true, [0x3A6EA5, 0x8FD3F4]),
+    t("Theo dõi đối tượng", "Văn bản đi theo chuyển động", ic::CROSSHAIR, Place::Side(Side::Picture, 0), true, [0x4A5A80, 0x9FB8E8]),
+    t("Dịch thuật", "Phụ đề song ngữ", ic::TRANSLATE, Place::Tab(Tab::Subtitle, 4), true, [0x207F9F, 0x74D8C8]),
+    t("Nhãn dán", "Biểu tượng cảm xúc và hình khối", ic::STICKER, Place::Tab(Tab::Sticker, 0), true, [0xE0A030, 0xF8E080]),
+    t("Mẫu văn bản", "Hơn 200 mẫu tiêu đề", ic::TEXT_T, Place::Tab(Tab::Text, 1), true, [0x5548C8, 0xB79CF5]),
+    t("Nhạc và hiệu ứng âm thanh", "Tự do dùng ở mọi nơi", ic::MUSIC_NOTES, Place::Tab(Tab::Audio, 1), false, [0x127A6C, 0x6FE0B8]),
+    t("Lời bài hát tự động", "Chữ sáng theo nhạc", ic::MICROPHONE_STAGE, Place::Tab(Tab::Subtitle, 6), true, [0xB03A78, 0xF59AB8]),
+    t("Dáng người", "Eo, vai và chân", ic::PERSON, Place::Side(Side::Picture, 4), true, [0x3E6E8E, 0xA6CCE0]),
+    t("Đổi định dạng", "Video hoặc âm thanh, nhiều tệp", ic::ARROWS_CLOCKWISE, Place::Convert(false), false, [0x2D6A9F, 0x86C5F0]),
+    t("Nén video", "Vừa cho WhatsApp và email", ic::ARROWS_IN, Place::Convert(true), false, [0x8F5A2A, 0xF0B878]),
 ];
 fn tool(name: &str) -> usize {
     TOOLS.iter().position(|t| t.name == name).expect("alat tidak dikenal")
@@ -225,7 +225,7 @@ impl App {
             return;
         }
         let commands = m.iter().map(|m| Command::AddClip { media: m.1, track: None, start: None, src_in: None, src_out: None }).collect();
-        self.run(Command::Batch { label: "Susun media".into(), commands, atomic: true });
+        self.run(Command::Batch { label: "Sắp xếp media".into(), commands, atomic: true });
         let first = self.p.clips().find(|c| c.media_id().and_then(|m| self.p.media(m)).is_some_and(|m| m.kind != MediaKind::Audio)).map(|c| c.id);
         self.selection = first.into_iter().collect();
         self.tl.fit = true;
@@ -235,7 +235,7 @@ impl App {
                 // Kanvas mengikuti bentuk fotonya.
                 self.set_ratio(None);
                 self.open_place(Place::Tab(Tab::Filter, 0));
-                self.say("Hasilnya disimpan sebagai gambar lewat Ekspor > Simpan sebagai gambar.");
+                self.say("Kết quả được lưu thành ảnh qua Xuất > Lưu thành ảnh.");
             }
             Start::Tool(i) => self.open_place(TOOLS[i].place),
         }
@@ -279,15 +279,15 @@ impl App {
         fill_cover(ui.painter(), r, 10.0, &tex);
         let p = ui.painter().clone();
         p.text(r.min + vec2(16.0, 21.0), Align2::LEFT_CENTER, ic::SPARKLE, FontId::proportional(18.0), color(0x5CEBF5));
-        p.text(r.min + vec2(42.0, 21.0), Align2::LEFT_CENTER, "Agent AI", FontId::proportional(14.5), Color32::WHITE);
+        p.text(r.min + vec2(42.0, 21.0), Align2::LEFT_CENTER, "AI Agent", FontId::proportional(14.5), Color32::WHITE);
         let mut head = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_size(r.min + vec2(14.0, 40.0), vec2(r.width() - 24.0, 26.0))));
-        head.add(egui::Label::new(bold("Tulis ide, AI menyusun").italics().size(18.0).color(Color32::WHITE)).truncate().selectable(false));
+        head.add(egui::Label::new(bold("Nhập ý tưởng, AI tự dựng").italics().size(18.0).color(Color32::WHITE)).truncate().selectable(false));
         let field = Rect::from_min_max(pos2(r.left() + 12.0, r.bottom() - 50.0), r.max - vec2(12.0, 12.0));
         p.rect_filled(field, 8, Color32::from_white_alpha(38));
         let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(field.shrink2(vec2(10.0, 4.0))).layout(egui::Layout::right_to_left(egui::Align::Center)));
         let can = !self.agent_ui.idea.trim().is_empty();
         let go = ui.add_enabled(can, egui::Button::new(RichText::new(ic::ARROW_UP).size(15.0).color(Color32::WHITE)).fill(Color32::from_white_alpha(60)).corner_radius(14).min_size(vec2(28.0, 28.0)));
-        go.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, can, "Mulai dengan Agent AI"));
+        go.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, can, "Bắt đầu với AI Agent"));
         let w = ui.available_width();
         let e = ui.add(
             egui::TextEdit::singleline(&mut self.agent_ui.idea)
@@ -295,11 +295,11 @@ impl App {
                 .frame(egui::Frame::NONE)
                 .background_color(Color32::TRANSPARENT)
                 .text_color(Color32::WHITE)
-                .hint_text(RichText::new("Tulis ide atau tugas").color(Color32::from_white_alpha(150))),
+                .hint_text(RichText::new("Nhập ý tưởng hoặc yêu cầu").color(Color32::from_white_alpha(150))),
         );
-        e.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Ide untuk Agent AI"));
+        e.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Ý tưởng cho AI Agent"));
         let enter = e.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        if can && (go.on_hover_text("Pilih videonya, lalu periksa ide dan izinnya").clicked() || enter) {
+        if can && (go.on_hover_text("Chọn video, sau đó kiểm tra ý tưởng và quyền").clicked() || enter) {
             self.start(Start::Agent);
         }
     }
@@ -360,13 +360,13 @@ impl App {
             ui.set_max_width(w);
             let tex = self.art(ui.ctx(), "spanduk");
             let (r, resp) = ui.allocate_exact_size(vec2(w, 120.0), Sense::click());
-            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Buat proyek"));
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Tạo dự án"));
             fill_cover(ui.painter(), r, 10.0, &tex);
             if resp.hovered() {
                 ui.painter().rect_filled(r, 10, Color32::from_white_alpha(22));
             }
             let ink = Color32::from_rgb(4, 18, 24);
-            let g = ui.painter().layout_no_wrap("Buat proyek".into(), heavy(23.0), ink);
+            let g = ui.painter().layout_no_wrap("Tạo dự án".into(), heavy(23.0), ink);
             let left = r.center().x - (g.size().x + 42.0) / 2.0;
             let b = Rect::from_center_size(pos2(left + 14.0, r.center().y), vec2(28.0, 28.0));
             ui.painter().rect_filled(b, 5, ink);
@@ -387,7 +387,7 @@ impl App {
                 }
             });
             ui.add_space(14.0);
-            ui.label(bold("Alat kreatif").size(15.0));
+            ui.label(bold("Công cụ sáng tạo").size(15.0));
             let id = egui::Id::unique("geser-alat");
             let (one, n) = (196.0, TOOLS.len() - 4);
             let most = (n as f32 * (one + 14.0) - 14.0 - w).max(0.0);
@@ -407,7 +407,7 @@ impl App {
                 })
             });
             let (x, area) = (row.inner.state.clamped_offset().x, row.response.rect);
-            for (show, icon, name, at, to) in [(x > 1.0, ic::CARET_LEFT, "Alat sebelumnya", area.left() + 20.0, x - 2.0 * (one + 14.0)), (x < most - 1.0, ic::CARET_RIGHT, "Alat berikutnya", area.right() - 20.0, x + 2.0 * (one + 14.0))] {
+            for (show, icon, name, at, to) in [(x > 1.0, ic::CARET_LEFT, "Công cụ trước", area.left() + 20.0, x - 2.0 * (one + 14.0)), (x < most - 1.0, ic::CARET_RIGHT, "Công cụ tiếp theo", area.right() - 20.0, x + 2.0 * (one + 14.0))] {
                 if !show {
                     continue;
                 }
@@ -438,7 +438,7 @@ impl App {
             let who = self.awan.signed_in();
             let tex = self.art(ui.ctx(), "masuk");
             let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::hover());
-            let name = if who { "Buka cloud" } else { "Masuk dengan Google" };
+            let name = if who { "Mở đám mây" } else { "Đăng nhập bằng Google" };
             let resp = press(ui, r, name);
             fill_cover(ui.painter(), r, 6.0, &tex);
             ui.painter().text(r.center(), Align2::CENTER_CENTER, name, heavy(12.5), Color32::from_rgb(8, 18, 26));
@@ -466,21 +466,21 @@ impl App {
             resp.clicked()
         };
         let at = self.awan.shelf;
-        if item(ui, at == Shelf::Here, ic::HOUSE, "Beranda", "Rak Beranda".into()) {
+        if item(ui, at == Shelf::Here, ic::HOUSE, "Trang chủ", "Mục Trang chủ".into()) {
             self.go(Shelf::Here);
         }
-        rule(ui, "Buat dengan AI");
-        if item(ui, at == Shelf::Lab, ic::SPARKLE, "Lab AI", "Rak Lab AI".into()) {
+        rule(ui, "Tạo bằng AI");
+        if item(ui, at == Shelf::Lab, ic::SPARKLE, "AI Lab", "Mục AI Lab".into()) {
             self.go(Shelf::Lab);
         }
-        for i in ["Subtitle otomatis", "Teks jadi suara", "Edit lewat teks"].map(tool) {
-            if item(ui, false, TOOLS[i].icon, TOOLS[i].name, format!("Mulai {}", TOOLS[i].name)) {
+        for i in ["Phụ đề tự động", "Văn bản thành giọng", "Sửa bằng văn bản"].map(tool) {
+            if item(ui, false, TOOLS[i].icon, TOOLS[i].name, format!("Bắt đầu {}", TOOLS[i].name)) {
                 self.start(Start::Tool(i));
             }
         }
-        rule(ui, "Kelola");
-        for (s, icon, l) in [(Shelf::Cloud, ic::CLOUD, "Cloud"), (Shelf::Trash, ic::TRASH, "Sampah")] {
-            if item(ui, at == s, icon, l, format!("Rak {l}")) {
+        rule(ui, "Quản lý");
+        for (s, icon, l) in [(Shelf::Cloud, ic::CLOUD, "Đám mây"), (Shelf::Trash, ic::TRASH, "Thùng rác")] {
+            if item(ui, at == s, icon, l, format!("Mục {l}")) {
                 self.go(s);
             }
         }
@@ -493,11 +493,11 @@ impl App {
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             super::theme::reveal(ui);
             let w = ui.available_width() - 6.0;
-            ui.label(bold("Lab AI").size(17.0));
+            ui.label(bold("AI Lab").size(17.0));
             self.agent_box(ui, vec2(if small { w } else { w.min(560.0) }, 130.0));
-            ui.label(RichText::new("Subtitle, hapus latar, dan bingkai otomatis bekerja di perangkat ini. Agent AI dan terjemahan memakai layanan AI yang Anda hubungkan, setelah Anda izinkan.").color(c.dim).small());
+            ui.label(RichText::new("Phụ đề, xóa nền và tự động căn khung hoạt động ngay trên thiết bị này. AI Agent và dịch thuật dùng dịch vụ AI bạn đã kết nối, sau khi bạn cho phép.").color(c.dim).small());
             ui.add_space(4.0);
-            let v = ["Subtitle otomatis", "Hapus latar", "Video vertikal", "Potong per adegan", "Edit lewat teks", "Terjemahan", "Lacak objek", "Teks jadi suara"].map(tool);
+            let v = ["Phụ đề tự động", "Xóa nền", "Video dọc", "Cắt theo cảnh", "Sửa bằng văn bản", "Dịch thuật", "Theo dõi đối tượng", "Văn bản thành giọng"].map(tool);
             let n = if small { 2 } else { ((w + 14.0) / 214.0).floor().max(1.0) as usize };
             let gap = if small { 10.0 } else { 14.0 };
             ui.spacing_mut().item_spacing = vec2(gap, gap);
@@ -543,7 +543,7 @@ impl App {
                 let (r, _) = ui.allocate_exact_size(vec2(w, 112.0), Sense::hover());
                 let a = Rect::from_min_size(r.min, vec2((w - 10.0) * 0.615, 112.0));
                 let b = Rect::from_min_max(pos2(a.right() + 10.0, r.top()), r.max);
-                for (r, icon, name) in [(a, ic::PLUS, "Video baru"), (b, ic::IMAGE, "Edit foto")] {
+                for (r, icon, name) in [(a, ic::PLUS, "Video mới"), (b, ic::IMAGE, "Chỉnh sửa ảnh")] {
                     let resp = press(ui, r, name);
                     let p = ui.painter();
                     fill_cover(p, r, 16.0, &glass);
@@ -553,14 +553,14 @@ impl App {
                     p.text(r.center() + vec2(0.0, 18.0), Align2::CENTER_CENTER, name, heavy(17.0), Color32::from_rgb(8, 12, 20));
                     ring(ui, &resp, r, 16.0);
                     if resp.clicked() {
-                        if name == "Video baru" { self.new_project() } else { self.start(Start::Photo) }
+                        if name == "Video mới" { self.new_project() } else { self.start(Start::Photo) }
                     }
                 }
                 ui.add_space(14.0);
                 self.phone_recent(ui, w);
                 ui.add_space(12.0);
 
-                let grid = ["Potong per adegan", "Retouch", "Agent AI", "Filter", "Rekam suara", "Video vertikal", "Efek", "Subtitle otomatis", "Edit lewat teks", "Hapus latar", "Teks jadi suara", "Cloud", "Transisi", "Gaya caption", "Stiker", "Kecepatan", "Lacak objek", "Terjemahan", "Contoh teks", "Musik dan efek suara", "Lirik otomatis", "Bentuk tubuh", "Ubah format", "Perkecil video"];
+                let grid = ["Cắt theo cảnh", "Làm đẹp", "AI Agent", "Bộ lọc", "Ghi âm", "Video dọc", "Hiệu ứng", "Phụ đề tự động", "Sửa bằng văn bản", "Xóa nền", "Văn bản thành giọng", "Đám mây", "Chuyển cảnh", "Kiểu phụ đề", "Nhãn dán", "Tốc độ", "Theo dõi đối tượng", "Dịch thuật", "Mẫu văn bản", "Nhạc và hiệu ứng âm thanh", "Lời bài hát tự động", "Dáng người", "Đổi định dạng", "Nén video"];
                 let one = w / 3.0;
                 for row in grid.chunks(3) {
                     let (r, _) = ui.allocate_exact_size(vec2(w, 86.0), Sense::hover());
@@ -571,16 +571,16 @@ impl App {
                             ui.painter().rect_filled(r.shrink(3.0), 12, c.raised);
                         }
                         let icon = match *name {
-                            "Agent AI" => ic::SPARKLE,
-                            "Cloud" => ic::CLOUD,
+                            "AI Agent" => ic::SPARKLE,
+                            "Đám mây" => ic::CLOUD,
                             n => TOOLS[tool(n)].icon,
                         };
                         ui.painter().text(pos2(r.center().x, r.top() + 27.0), Align2::CENTER_CENTER, icon, FontId::proportional(27.0), c.text);
                         centered(ui.painter(), Rect::from_min_max(pos2(r.left() + 4.0, r.top() + 49.0), r.max - vec2(4.0, 0.0)), name, heavy(12.5), c.text);
                         if resp.clicked() {
                             match *name {
-                                "Agent AI" => self.go(Shelf::Lab),
-                                "Cloud" => self.go(Shelf::Cloud),
+                                "AI Agent" => self.go(Shelf::Lab),
+                                "Đám mây" => self.go(Shelf::Cloud),
                                 n => self.start(Start::Tool(tool(n))),
                             }
                         }
@@ -593,9 +593,9 @@ impl App {
     /// Baris teratas HP: akun di kiri, pencarian dan kabar pembaruan di kanan.
     fn phone_head(&mut self, ui: &mut egui::Ui, r: Rect) {
         let who = self.awan.signed_in();
-        let text = if who { "Lanjutkan proyek dari cloud" } else { "Masuk untuk simpan ke cloud" };
+        let text = if who { "Tiếp tục dự án từ đám mây" } else { "Đăng nhập để lưu lên đám mây" };
         let find = Rect::from_min_size(pos2(r.right() - 36.0, r.top()), vec2(36.0, 36.0));
-        let resp = press(ui, find, "Cari proyek");
+        let resp = press(ui, find, "Tìm dự án");
         ui.painter().circle_filled(find.center(), 18.0, Color32::from_black_alpha(110));
         ui.painter().text(find.center(), Align2::CENTER_CENTER, ic::MAGNIFYING_GLASS, FontId::proportional(19.0), Color32::WHITE);
         if resp.clicked() {
@@ -617,14 +617,14 @@ impl App {
     }
     /// Ajakan yang berganti tiap beberapa detik.
     fn phone_slide(&mut self, ui: &mut egui::Ui, w: f32) {
-        const S: [(&str, &str, &str); 3] = [("Ucapan di video menjadi teks", "Coba subtitle otomatis", "Subtitle otomatis"), ("Tanpa layar hijau", "Hapus latar video", "Hapus latar"), ("120 efek siap pakai", "Beri suasana baru", "Efek")];
+        const S: [(&str, &str, &str); 3] = [("Giọng nói trong video thành chữ", "Thử phụ đề tự động", "Phụ đề tự động"), ("Không cần phông xanh", "Xóa nền video", "Xóa nền"), ("120 hiệu ứng có sẵn", "Tạo sắc thái mới", "Hiệu ứng")];
         let now = ui.input(|i| i.time);
         let n = (now / 6.0) as usize % S.len();
         ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(6.0 - now % 6.0 + 0.05));
         let (small, big, to) = S[n];
         let (r, _) = ui.allocate_exact_size(vec2(w, 54.0), Sense::hover());
-        let resp = press(ui, r, "Ajakan");
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Ajakan: {big}")));
+        let resp = press(ui, r, "Gợi ý");
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Gợi ý: {big}")));
         let p = ui.painter();
         line(p, r.min, w - 60.0, small, heavy(13.5), Color32::from_white_alpha(215));
         let x = line(p, r.min + vec2(0.0, 21.0), w - 90.0, big, heavy(22.0), Color32::WHITE);
@@ -650,7 +650,7 @@ impl App {
         let v: Vec<_> = self.entries.iter().take(4).cloned().collect();
         for (i, e) in v.iter().enumerate() {
             let r = Rect::from_min_size(r.min + vec2((one + 8.0) * i as f32, 0.0), vec2(one, one));
-            let resp = press(ui, r, &format!("Buka {}", e.name));
+            let resp = press(ui, r, &format!("Mở {}", e.name));
             let cover = self.cover(ui.ctx(), cover_path(&self.data, &e.id));
             let p = ui.painter();
             p.rect_filled(r, 12, c.raised);
@@ -671,7 +671,7 @@ impl App {
             }
         }
         let r = Rect::from_min_size(r.min + vec2((one + 8.0) * v.len() as f32, 0.0), vec2(one, one));
-        let resp = press(ui, r, "Semua proyek");
+        let resp = press(ui, r, "Tất cả dự án");
         ui.painter().rect_filled(r, 12, color(0xA9C2CE));
         ui.painter().text(r.center(), Align2::CENTER_CENTER, ic::CARET_RIGHT, FontId::proportional(20.0), Color32::WHITE);
         if resp.clicked() {
@@ -683,14 +683,14 @@ impl App {
         let c = pal(ui.ctx());
         let all = ui.max_rect();
         ui.painter().hline(all.x_range(), all.top(), egui::Stroke::new(1.0, c.line));
-        let v = [(Shelf::Here, ic::SCISSORS, "Edit"), (Shelf::All, ic::FOLDERS, "Proyek"), (Shelf::Lab, ic::SPARKLE, "Lab AI"), (Shelf::Cloud, ic::CLOUD, "Cloud"), (Shelf::Me, ic::USER, "Saya")];
+        let v = [(Shelf::Here, ic::SCISSORS, "Chỉnh sửa"), (Shelf::All, ic::FOLDERS, "Dự án"), (Shelf::Lab, ic::SPARKLE, "AI Lab"), (Shelf::Cloud, ic::CLOUD, "Đám mây"), (Shelf::Me, ic::USER, "Tôi")];
         let one = all.width() / v.len() as f32;
         for (i, (s, icon, l)) in v.into_iter().enumerate() {
             let r = Rect::from_min_size(all.min + vec2(one * i as f32, 0.0), vec2(one, all.height()));
             let resp = ui.interact(r, egui::Id::unique(("beranda-menu", i)), Sense::click());
             // Sampah dibuka dari halaman Saya.
             let on = self.awan.shelf == s || (s == Shelf::Me && self.awan.shelf == Shelf::Trash);
-            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Rak {l}")));
+            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Mục {l}")));
             ui.painter().text(r.center() - vec2(0.0, 9.0), Align2::CENTER_CENTER, icon, FontId::proportional(23.0), if on { c.accent } else { c.dim });
             ui.painter().text(r.center() + vec2(0.0, 14.0), Align2::CENTER_CENTER, l, heavy(11.5), if on { c.text } else { c.dim });
             if resp.clicked() {
@@ -700,11 +700,11 @@ impl App {
     }
     /// Tombol beranda di kanan atas komputer.
     pub(crate) fn home_icons(&mut self, ui: &mut egui::Ui) {
-        if ui.button(format!("{} Pengaturan", ic::GEAR)).clicked() {
+        if ui.button(format!("{} Cài đặt", ic::GEAR)).clicked() {
             self.show_settings = true;
         }
         let dark = ui.ctx().theme() == egui::Theme::Dark;
-        let l = if dark { "Tema terang" } else { "Tema gelap" };
+        let l = if dark { "Giao diện sáng" } else { "Giao diện tối" };
         let r = ui.button(if dark { ic::SUN } else { ic::MOON });
         r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, l));
         if r.on_hover_text(l).clicked() {
@@ -714,7 +714,7 @@ impl App {
         self.job_status(ui);
     }
     pub(crate) fn gear(&mut self, ui: &mut egui::Ui) {
-        if icon_btn(ui, true, ic::GEAR, "Pengaturan", "") {
+        if icon_btn(ui, true, ic::GEAR, "Cài đặt", "") {
             self.show_settings = true;
         }
     }

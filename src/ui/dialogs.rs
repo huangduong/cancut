@@ -102,7 +102,7 @@ fn produce(p: &Project, lib: &Arc<crate::media::Library>, s: Option<&Settings>, 
     if let Some(f) = captions {
         std::fs::create_dir_all(f.parent().unwrap_or(&f))?;
         crate::takarir::save(p, &f)?;
-        let about = format!("{} subtitle · {}", crate::takarir::count(p), small(f.metadata()?.len()));
+        let about = format!("{} phụ đề · {}", crate::takarir::count(p), small(f.metadata()?.len()));
         done.push(Out { path: crate::sistem::publish(&f)?, about, notes: vec![], video: false });
     }
     if let Some((f, format, kbps)) = sound {
@@ -111,7 +111,7 @@ fn produce(p: &Project, lib: &Arc<crate::media::Library>, s: Option<&Settings>, 
     }
     if let Some(s) = s {
         let r = run(p, lib, s, pr)?;
-        let about = format!("{}x{} · {} frame · {} · {} · {:.0} detik", r.size.0, r.size.1, r.frames, human(r.bytes), r.engine.label(), r.seconds);
+        let about = format!("{}x{} · {} khung hình · {} · {} · {:.0} giây", r.size.0, r.size.1, r.frames, human(r.bytes), r.engine.label(), r.seconds);
         done.push(Out { path: crate::sistem::publish(&r.path)?, about, notes: r.notes, video: true });
     }
     Ok(())
@@ -120,7 +120,7 @@ fn produce(p: &Project, lib: &Arc<crate::media::Library>, s: Option<&Settings>, 
 impl App {
     pub(crate) fn open_export(&mut self) {
         if self.p.duration() == 0 {
-            self.fail("Timeline masih kosong. Tambahkan klip dulu.");
+            self.fail("Timeline đang trống. Hãy thêm clip trước.");
             return;
         }
         self.player.pause();
@@ -150,7 +150,7 @@ impl App {
         let count = crate::takarir::count(&self.p);
         modal(ctx, "ekspor").show(ctx, |ui| {
             super::theme::fit(ui, 480.0);
-            ui.heading("Ekspor");
+            ui.heading("Xuất");
             let x = &mut self.export;
             if let Some(r) = &x.run {
                 let res = r.result.lock().unwrap().clone();
@@ -161,13 +161,13 @@ impl App {
                     let (d, t, e) = (r.progress.done.load(Relaxed), r.progress.total.load(Relaxed), r.started.elapsed().as_secs_f64());
                     if d > 10 && x.video {
                         let left = e / d as f64 * (t - d.min(t)) as f64;
-                        ui.label(RichText::new(format!("{d} dari {t} frame · sisa sekitar {}", if left < 90.0 { format!("{left:.0} detik") } else { format!("{:.0} menit", left / 60.0) })).color(c.dim));
+                        ui.label(RichText::new(format!("{d}/{t} khung hình · còn khoảng {}", if left < 90.0 { format!("{left:.0} giây") } else { format!("{:.0} phút", left / 60.0) })).color(c.dim));
                     }
                     ui.horizontal(|ui| {
-                        if ui.button("Batalkan ekspor").clicked() {
+                        if ui.button("Hủy xuất").clicked() {
                             r.progress.cancel.store(true, Relaxed);
                         }
-                        if ui.button("Sembunyikan").on_hover_text("Ekspor tetap berjalan").clicked() {
+                        if ui.button("Ẩn").on_hover_text("Quá trình xuất vẫn tiếp tục chạy").clicked() {
                             close = true;
                         }
                     });
@@ -175,7 +175,7 @@ impl App {
                     return;
                 };
                 for f in &o.done {
-                    ui.label(bold(format!("{} {} siap", ic::CHECK_CIRCLE, if f.video { "Video" } else { "File" })).color(c.ok).size(16.0));
+                    ui.label(bold(format!("{} {} đã sẵn sàng", ic::CHECK_CIRCLE, if f.video { "Video" } else { "Tệp" })).color(c.ok).size(16.0));
                     ui.label(&f.path);
                     ui.label(RichText::new(&f.about).color(c.dim));
                     for n in &f.notes {
@@ -188,7 +188,7 @@ impl App {
                 let main = o.done.iter().find(|f| f.video).or(o.done.first()).cloned();
                 if let Some(f) = main.as_ref().filter(|f| f.video) {
                     ui.separator();
-                    ui.label(bold("Bagikan ke"));
+                    ui.label(bold("Chia sẻ lên"));
                     ui.horizontal_wrapped(|ui| {
                         for (i, s) in SHARE.iter().enumerate() {
                             if ui.button(s.0).clicked() {
@@ -196,23 +196,23 @@ impl App {
                             }
                         }
                     });
-                    ui.label(RichText::new(if crate::sistem::PONSEL { "Aplikasinya terbuka dengan video ini." } else { "Halaman unggah terbuka di browser dan lokasi video disalin. Tempel di jendela pilih file." }).color(c.dim).small());
+                    ui.label(RichText::new(if crate::sistem::PONSEL { "Ứng dụng sẽ mở cùng video này." } else { "Trang tải lên đã mở trên trình duyệt và đường dẫn video đã được sao chép. Dán vào cửa sổ chọn tệp." }).color(c.dim).small());
                 }
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
                     if let Some(f) = &main {
-                        if ui.add(egui::Button::new(bold(if crate::sistem::PONSEL { "Buka" } else { "Buka folder" }).color(c.on_accent)).fill(c.accent)).clicked() {
+                        if ui.add(egui::Button::new(bold(if crate::sistem::PONSEL { "Mở" } else { "Mở thư mục" }).color(c.on_accent)).fill(c.accent)).clicked() {
                             crate::sistem::reveal(&f.path);
                         }
                         #[cfg(target_os = "android")]
-                        if ui.button("Aplikasi lain").clicked() {
+                        if ui.button("Ứng dụng khác").clicked() {
                             crate::sistem::share(&f.path, "");
                         }
                     }
-                    if o.error.is_some() && ui.button("Atur lagi").clicked() {
+                    if o.error.is_some() && ui.button("Cài đặt lại").clicked() {
                         x.run = None;
                     }
-                    if ui.button("Tutup").clicked() {
+                    if ui.button("Đóng").clicked() {
                         close = true;
                     }
                 });
@@ -226,10 +226,10 @@ impl App {
             let tall = (ui.ctx().content_rect().height() - 230.0).max(120.0);
             egui::ScrollArea::vertical().max_height(tall).show(ui, |ui| {
                 super::theme::reveal(ui);
-                ui.checkbox(&mut x.video, bold("Ekspor video"));
+                ui.checkbox(&mut x.video, bold("Xuất video"));
                 if x.video {
                     egui::Grid::new("atur-ekspor").num_columns(2).spacing([16.0, 10.0]).show(ui, |ui| {
-                        ui.label("Resolusi");
+                        ui.label("Độ phân giải");
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             for (s, l) in SIZES {
@@ -239,7 +239,7 @@ impl App {
                         ui.end_row();
                         ui.label("");
                         let (w, h) = canvas(&self.p, x.short);
-                        ui.label(RichText::new(format!("{w} x {h} piksel{}", if x.short > 2160 { ". 8K perlu waktu lama dan perangkat kuat." } else { "" })).color(c.dim).small());
+                        ui.label(RichText::new(format!("{w} x {h} pixel{}", if x.short > 2160 { ". 8K tốn nhiều thời gian và cần thiết bị mạnh." } else { "" })).color(c.dim).small());
                         ui.end_row();
                         ui.label("FPS");
                         ui.horizontal(|ui| {
@@ -248,11 +248,11 @@ impl App {
                             }
                         });
                         ui.end_row();
-                        ui.label("Format");
+                        ui.label("Định dạng");
                         ui.horizontal(|ui| {
                             let was = x.mov;
-                            ui.selectable_value(&mut x.mov, false, "MP4").on_hover_text("Paling cocok untuk semua perangkat");
-                            ui.selectable_value(&mut x.mov, true, "MOV").on_hover_text("Untuk aplikasi Apple");
+                            ui.selectable_value(&mut x.mov, false, "MP4").on_hover_text("Tương thích tốt nhất với mọi thiết bị");
+                            ui.selectable_value(&mut x.mov, true, "MOV").on_hover_text("Dành cho ứng dụng Apple");
                             if was != x.mov {
                                 x.path = beside(&x.path, x.ext());
                             }
@@ -260,14 +260,14 @@ impl App {
                         ui.end_row();
                         ui.label("Codec");
                         ui.horizontal(|ui| {
-                            ui.selectable_value(&mut x.codec, Codec::H264, "H.264").on_hover_text("Paling cocok untuk semua perangkat");
-                            ui.selectable_value(&mut x.codec, Codec::Hevc, "HEVC (H.265)").on_hover_text("File lebih kecil, butuh perangkat yang lebih baru");
+                            ui.selectable_value(&mut x.codec, Codec::H264, "H.264").on_hover_text("Tương thích tốt nhất với mọi thiết bị");
+                            ui.selectable_value(&mut x.codec, Codec::Hevc, "HEVC (H.265)").on_hover_text("Tệp nhỏ hơn, cần thiết bị mới hơn");
                         });
                         ui.end_row();
-                        ui.label("Pengolah");
+                        ui.label("Bộ xử lý");
                         let found = x.found.lock().unwrap().clone();
-                        egui::ComboBox::from_id_salt("mesin").width(if self.small { 180.0 } else { 240.0 }).selected_text(x.engine.map_or("Otomatis (GPU dulu)", Engine::label)).show_ui(ui, |ui| {
-                            ui.selectable_value(&mut x.engine, None, "Otomatis (GPU dulu)");
+                        egui::ComboBox::from_id_salt("mesin").width(if self.small { 180.0 } else { 240.0 }).selected_text(x.engine.map_or("Tự động (ưu tiên GPU)", Engine::label)).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut x.engine, None, "Tự động (ưu tiên GPU)");
                             if let Some(f) = &found {
                                 for e in &f[(x.codec == Codec::Hevc) as usize] {
                                     ui.selectable_value(&mut x.engine, Some(*e), e.label());
@@ -283,7 +283,7 @@ impl App {
                                 x.kbps = (m * 1000.0) as u32;
                                 x.custom = true;
                             }
-                            if x.custom && ui.button("Sarankan").clicked() {
+                            if x.custom && ui.button("Đề xuất").clicked() {
                                 x.custom = false;
                             }
                         });
@@ -292,7 +292,7 @@ impl App {
                 }
                 ui.separator();
                 let mut on = x.sound.is_some();
-                if ui.checkbox(&mut on, bold("Ekspor suara")).on_hover_text("File suara terpisah, tanpa gambar").changed() {
+                if ui.checkbox(&mut on, bold("Xuất âm thanh")).on_hover_text("Tệp âm thanh riêng, không kèm hình ảnh").changed() {
                     x.sound = on.then_some(Format::Mp3).filter(|f| crate::ubah::usable().contains(f)).or(on.then_some(Format::M4a));
                 }
                 if let Some(f) = &mut x.sound {
@@ -311,28 +311,28 @@ impl App {
                 }
                 ui.separator();
                 let mut on = x.captions.is_some();
-                if ui.add_enabled(count > 0, egui::Checkbox::new(&mut on, bold("Ekspor subtitle"))).on_hover_text("File teks terpisah").on_disabled_hover_text("Belum ada subtitle di proyek ini").changed() {
+                if ui.add_enabled(count > 0, egui::Checkbox::new(&mut on, bold("Xuất phụ đề"))).on_hover_text("Tệp văn bản riêng").on_disabled_hover_text("Dự án này chưa có phụ đề").changed() {
                     x.captions = on.then_some("srt");
                 }
                 if let Some(f) = &mut x.captions {
                     ui.horizontal(|ui| {
                         ui.selectable_value(f, "srt", "SRT");
                         ui.selectable_value(f, "txt", "TXT");
-                        ui.label(RichText::new(format!("{count} baris")).color(c.dim).small());
+                        ui.label(RichText::new(format!("{count} dòng")).color(c.dim).small());
                     });
                 }
                 ui.separator();
                 ui.horizontal(|ui| {
-                    ui.label("Simpan ke");
+                    ui.label("Lưu vào");
                     if !crate::sistem::PONSEL
-                        && ui.button("Pilih lokasi…").clicked()
+                        && ui.button("Chọn vị trí…").clicked()
                         && let Some(f) = crate::sistem::save_as(&x.path.file_name().unwrap_or_default().to_string_lossy(), "Video", x.ext(), x.path.parent())
                     {
                         x.path = f.with_extension(x.ext());
                         self.settings.export_dir = x.path.parent().map(|p| p.display().to_string()).unwrap_or_default();
                         let _ = self.store.save_settings(&self.settings);
                     }
-                    ui.add(egui::Label::new(if crate::sistem::PONSEL { "Galeri dan folder Download/CanCut".into() } else { x.path.display().to_string() }).truncate());
+                    ui.add(egui::Label::new(if crate::sistem::PONSEL { "Thư viện và thư mục Download/CanCut".into() } else { x.path.display().to_string() }).truncate());
                 });
             });
             if !x.custom || before != (x.short, x.fps, x.codec) {
@@ -344,11 +344,11 @@ impl App {
                 let need = estimate_bytes(&x.settings(), secs(self.p.duration()));
                 let free = free_bytes(&x.path);
                 low = free.is_some_and(|f| f < need * if crate::sistem::PONSEL { 215 } else { 115 } / 100 + 50_000_000);
-                ui.label(RichText::new(format!("Perkiraan ukuran {} · ruang kosong {} · tanpa watermark", human(need), free.map_or("tidak diketahui".into(), human))).color(if low { c.danger } else { c.dim }).small());
+                ui.label(RichText::new(format!("Dung lượng ước tính {} · còn trống {} · không có hình mờ", human(need), free.map_or("không rõ".into(), human))).color(if low { c.danger } else { c.dim }).small());
             }
             let any = x.video || x.sound.is_some() || x.captions.is_some();
             ui.horizontal(|ui| {
-                if ui.add_enabled(any && !low, egui::Button::new(bold("Mulai ekspor").color(c.on_accent)).fill(c.accent).min_size(vec2(130.0, 32.0))).clicked() {
+                if ui.add_enabled(any && !low, egui::Button::new(bold("Bắt đầu xuất").color(c.on_accent)).fill(c.accent).min_size(vec2(130.0, 32.0))).clicked() {
                     let (p, lib, s) = (self.p.clone(), self.lib.clone(), x.video.then(|| x.settings()));
                     let sound = x.sound.map(|f| (beside(&x.path, f.ext()), f, x.sound_kbps));
                     let captions = x.captions.map(|e| beside(&x.path, e));
@@ -358,16 +358,16 @@ impl App {
                     std::thread::spawn(move || {
                         crate::sistem::busy(true);
                         let mut done = vec![];
-                        let v = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| produce(&p, &lib, s.as_ref(), sound, captions, &pr, &mut done))).unwrap_or_else(|_| Err(anyhow::anyhow!("Terjadi galat di dalam program")));
+                        let v = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| produce(&p, &lib, s.as_ref(), sound, captions, &pr, &mut done))).unwrap_or_else(|_| Err(anyhow::anyhow!("Đã xảy ra lỗi bên trong chương trình")));
                         crate::sistem::busy(false);
                         *res.lock().unwrap() = Some(Outcome { done, error: v.err().map(|e| format!("{e:#}")) });
                         lib.ping();
                     });
                 }
-                if ui.add(egui::Button::new("Batal").min_size(vec2(70.0, 32.0))).clicked() {
+                if ui.add(egui::Button::new("Hủy").min_size(vec2(70.0, 32.0))).clicked() {
                     close = true;
                 }
-                still = ui.button(format!("{} Gambar", ic::IMAGE)).on_hover_text("Simpan gambar di garis putar, format PNG").clicked();
+                still = ui.button(format!("{} Ảnh", ic::IMAGE)).on_hover_text("Lưu khung hình tại đầu phát thành PNG").clicked();
             });
         });
         if let Some((i, path)) = share {
@@ -391,7 +391,7 @@ impl App {
         let _ = app;
         ctx.copy_text(path.into());
         match crate::sistem::browse(url) {
-            Ok(()) => self.say(format!("{name} dibuka. Lokasi video sudah disalin.")),
+            Ok(()) => self.say(format!("Đã mở {name}. Đã sao chép đường dẫn video.")),
             Err(e) => self.fail(format!("{e:#}")),
         }
     }
@@ -401,11 +401,11 @@ impl App {
         if self.show_licenses {
             let r = modal(ctx, "lisensi").show(ctx, |ui| {
                 super::theme::fit(ui, 640.0);
-                ui.heading("Lisensi komponen");
+                ui.heading("Giấy phép thành phần");
                 egui::ScrollArea::vertical().max_height(420.0).auto_shrink(false).show(ui, |ui| {
                     ui.label(include_str!("../../LISENSI.md"));
                 });
-                ui.button("Tutup").clicked()
+                ui.button("Đóng").clicked()
             });
             if r.inner || r.should_close() {
                 self.show_licenses = false;
@@ -417,32 +417,32 @@ impl App {
         }
         let r = modal(ctx, "pengaturan").show(ctx, |ui| {
             super::theme::fit(ui, 480.0);
-            ui.heading("Pengaturan");
+            ui.heading("Cài đặt");
             // Digulir bila jendelanya pendek.
             let tall = (ctx.content_rect().height() - 150.0).max(200.0);
             egui::ScrollArea::vertical().max_height(tall).show(ui, |ui| {
             super::theme::reveal(ui);
             ui.horizontal(|ui| {
-                ui.label("Tema");
-                for (id, l) in [("dark", "Gelap"), ("light", "Terang"), ("system", if crate::sistem::PONSEL { "Ikuti HP" } else { "Ikuti Windows" })] {
+                ui.label("Giao diện");
+                for (id, l) in [("dark", "Tối"), ("light", "Sáng"), ("system", if crate::sistem::PONSEL { "Theo điện thoại" } else { "Theo Windows" })] {
                     if ui.selectable_label(self.settings.theme == id, l).clicked() {
                         self.set_theme(ctx, id);
                     }
                 }
             });
-            if ui.checkbox(&mut self.settings.moving_cards, "Contoh efek dan filter bergerak").on_hover_text("Matikan untuk menghemat baterai").changed() {
+            if ui.checkbox(&mut self.settings.moving_cards, "Xem trước hiệu ứng và bộ lọc động").on_hover_text("Tắt để tiết kiệm pin").changed() {
                 self.save_settings();
             }
             let mut proxy = self.settings.proxy;
             let idle = self.lib.jobs.lock().unwrap().iter().all(|j| j.finished.load(Relaxed)) && !self.export.running();
-            if ui.add_enabled(idle, egui::Checkbox::new(&mut proxy, "Mode proxy")).on_disabled_hover_text("Tunggu pekerjaan di latar selesai").on_hover_text("Salinan ringan dipakai saat mengedit supaya video 4K tetap lancar. Ekspor selalu memakai file asli.").changed() {
+            if ui.add_enabled(idle, egui::Checkbox::new(&mut proxy, "Chế độ proxy")).on_disabled_hover_text("Chờ tác vụ nền hoàn tất").on_hover_text("Dùng bản sao nhẹ khi chỉnh sửa để video 4K luôn mượt. Khi xuất vẫn dùng tệp gốc.").changed() {
                 self.set_proxy(proxy);
             }
             ui.separator();
-            ui.label(bold("Subtitle otomatis"));
+            ui.label(bold("Phụ đề tự động"));
             self.model_picker(ui);
             ui.separator();
-            ui.label(bold("Penyimpanan"));
+            ui.label(bold("Bộ nhớ"));
             let id = egui::Id::unique("ukuran-cache");
             let (at, size) = ctx.data(|d| d.get_temp::<(f64, u64)>(id)).unwrap_or((-10.0, 0));
             let now = ctx.input(|i| i.time);
@@ -454,21 +454,21 @@ impl App {
                 size
             };
             ui.horizontal(|ui| {
-                ui.label(format!("File pratinjau sementara: {}", human(size)));
+                ui.label(format!("Tệp xem trước tạm thời: {}", human(size)));
                 let idle = !self.in_project;
-                if ui.add_enabled(idle, egui::Button::new("Kosongkan")).on_disabled_hover_text("Tutup proyek dulu").on_hover_text("Dibuat ulang otomatis saat proyek dibuka").clicked() {
+                if ui.add_enabled(idle, egui::Button::new("Dọn dẹp")).on_disabled_hover_text("Hãy đóng dự án trước").on_hover_text("Tự động tạo lại khi mở dự án").clicked() {
                     let mut n = 0;
                     for e in std::fs::read_dir(&self.lib.dir).into_iter().flatten().flatten() {
                         n += std::fs::remove_file(e.path()).is_ok() as u32;
                     }
-                    self.say(format!("{n} file sementara dihapus. Mulai ulang CanCut sebelum membuka proyek."));
+                    self.say(format!("{n} tệp tạm đã bị xóa. Hãy khởi động lại CanCut trước khi mở dự án."));
                 }
             });
             if self.in_project
-                && ui.button("Simpan salinan proyek…").clicked()
+                && ui.button("Lưu bản sao dự án…").clicked()
             {
                 match serde_json::to_vec_pretty(&*self.p) {
-                    Ok(b) => self.save_small(&format!("{}.cancut", self.p.name), "Proyek CanCut", "cancut", &b),
+                    Ok(b) => self.save_small(&format!("{}.cancut", self.p.name), "Dự án CanCut", "cancut", &b),
                     Err(e) => self.fail(format!("{e:#}")),
                 }
             }
@@ -478,9 +478,9 @@ impl App {
             self.update_settings(ui);
             ui.separator();
             if !self.small {
-            ui.label(bold("Tombol cepat"));
+            ui.label(bold("Phím tắt"));
             egui::Grid::new("tombol").num_columns(4).spacing([14.0, 4.0]).show(ui, |ui| {
-                for (i, (k, t)) in [("Spasi", "Putar/jeda"), ("Ctrl+B", "Potong"), ("Ctrl+Shift+B", "Potong semua track"), ("Q / W", "Buang kiri/kanan"), ("Delete", "Hapus"), ("Shift+Delete", "Hapus dan rapatkan"), ("Alt + tarik tepi", "Trim dan rapatkan"), ("Ctrl+Z / Y", "Urungkan/ulangi"), ("← / →", "Satu frame"), ("M", "Penanda"), ("Ctrl+T", "Tambah teks"), ("Ctrl+G", "Klip gabungan"), ("P / N", "Magnet/tempel otomatis"), ("Ctrl+I / E", "Impor/ekspor")].into_iter().enumerate() {
+                for (i, (k, t)) in [("Space", "Phát/tạm dừng"), ("Ctrl+B", "Tách"), ("Ctrl+Shift+B", "Tách tất cả các track"), ("Q / W", "Cắt bỏ trái/phải"), ("Delete", "Xóa"), ("Shift+Delete", "Xóa và dồn"), ("Alt + kéo cạnh", "Cắt bớt và dồn"), ("Ctrl+Z / Y", "Hoàn tác/làm lại"), ("← / →", "Một khung hình"), ("M", "Đặt dấu"), ("Ctrl+T", "Thêm văn bản"), ("Ctrl+G", "Gộp clip"), ("P / N", "Nam châm/tự dính"), ("Ctrl+I / E", "Nhập/xuất")].into_iter().enumerate() {
                     ui.label(RichText::new(k).monospace().color(c.accent));
                     ui.label(t);
                     if i % 2 == 1 {
@@ -492,17 +492,17 @@ impl App {
             }
             ui.horizontal(|ui| {
                 ui.label(RichText::new(format!("CanCut {}", env!("CARGO_PKG_VERSION"))).color(c.dim));
-                if ui.button("Lisensi komponen").clicked() {
+                if ui.button("Giấy phép thành phần").clicked() {
                     self.show_licenses = true;
                 }
                 let log = crate::catatan::berkas(&self.data);
-                if !crate::sistem::PONSEL && log.exists() && ui.button("Lihat log crash").on_hover_text("Hanya ada di komputer ini, tidak pernah dikirim").clicked() {
+                if !crate::sistem::PONSEL && log.exists() && ui.button("Xem nhật ký lỗi").on_hover_text("Chỉ lưu trên máy tính này, không bao giờ gửi đi").clicked() {
                     crate::sistem::reveal(&log.to_string_lossy());
                 }
             });
             });
             ui.add_space(4.0);
-            ui.button("Tutup").clicked()
+            ui.button("Đóng").clicked()
         });
         if r.inner || r.should_close() {
             self.show_settings = false;

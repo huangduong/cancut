@@ -13,16 +13,16 @@ pub fn available() -> bool {
 
 /// Bahasa yang dikenali: kode dan namanya. Yang paling sering dipakai di sini ada di atas.
 pub const LANGUAGES: [(&str, &str); 100] = [
-    ("id", "Indonesia"), ("en", "Inggris"), ("jv", "Jawa"), ("su", "Sunda"), ("ms", "Melayu"), ("ar", "Arab"), ("ja", "Jepang"), ("ko", "Korea"), ("zh", "Mandarin"), ("auto", "Deteksi otomatis"),
-    ("af", "Afrikaans"), ("sq", "Albania"), ("am", "Amhar"), ("hy", "Armenia"), ("as", "Assam"), ("az", "Azerbaijan"), ("ba", "Bashkir"), ("eu", "Basque"), ("be", "Belarus"), ("nl", "Belanda"),
-    ("bn", "Bengali"), ("bs", "Bosnia"), ("br", "Breton"), ("bg", "Bulgaria"), ("my", "Burma"), ("cs", "Ceko"), ("da", "Denmark"), ("et", "Estonia"), ("fo", "Faroe"), ("fi", "Finlandia"),
-    ("gl", "Galisia"), ("ka", "Georgia"), ("gu", "Gujarat"), ("ha", "Hausa"), ("haw", "Hawaii"), ("hi", "Hindi"), ("hu", "Hungaria"), ("he", "Ibrani"), ("is", "Islandia"), ("it", "Italia"),
-    ("de", "Jerman"), ("kn", "Kannada"), ("yue", "Kanton"), ("ca", "Katalan"), ("kk", "Kazakh"), ("km", "Khmer"), ("hr", "Kroasia"), ("ht", "Kreol Haiti"), ("lo", "Lao"), ("la", "Latin"),
-    ("lv", "Latvia"), ("ln", "Lingala"), ("lt", "Lithuania"), ("lb", "Luksemburg"), ("mk", "Makedonia"), ("mg", "Malagasi"), ("ml", "Malayalam"), ("mt", "Malta"), ("mi", "Maori"), ("mr", "Marathi"),
-    ("mn", "Mongolia"), ("ne", "Nepal"), ("no", "Norwegia"), ("nn", "Nynorsk"), ("oc", "Oksitan"), ("ps", "Pashto"), ("fa", "Persia"), ("pl", "Polandia"), ("pt", "Portugis"), ("fr", "Prancis"),
-    ("pa", "Punjabi"), ("ro", "Rumania"), ("ru", "Rusia"), ("sa", "Sanskerta"), ("sr", "Serbia"), ("sn", "Shona"), ("sd", "Sindhi"), ("si", "Sinhala"), ("sk", "Slovakia"), ("sl", "Slovenia"),
-    ("so", "Somalia"), ("es", "Spanyol"), ("sw", "Swahili"), ("sv", "Swedia"), ("tl", "Tagalog"), ("tg", "Tajik"), ("ta", "Tamil"), ("tt", "Tatar"), ("te", "Telugu"), ("th", "Thai"),
-    ("bo", "Tibet"), ("tr", "Turki"), ("tk", "Turkmen"), ("uk", "Ukraina"), ("ur", "Urdu"), ("uz", "Uzbek"), ("vi", "Vietnam"), ("cy", "Wales"), ("yi", "Yiddi"), ("yo", "Yoruba"),
+    ("id", "Tiếng Indonesia"), ("en", "Tiếng Anh"), ("jv", "Tiếng Java"), ("su", "Tiếng Sunda"), ("ms", "Tiếng Mã Lai"), ("ar", "Tiếng Ả Rập"), ("ja", "Tiếng Nhật"), ("ko", "Tiếng Hàn"), ("zh", "Tiếng Trung"), ("auto", "Tự động phát hiện"),
+    ("af", "Tiếng Afrikaans"), ("sq", "Tiếng Albania"), ("am", "Tiếng Amharic"), ("hy", "Tiếng Armenia"), ("as", "Tiếng Assam"), ("az", "Tiếng Azerbaijan"), ("ba", "Tiếng Bashkir"), ("eu", "Tiếng Basque"), ("be", "Tiếng Belarus"), ("nl", "Tiếng Hà Lan"),
+    ("bn", "Tiếng Bengal"), ("bs", "Tiếng Bosnia"), ("br", "Tiếng Breton"), ("bg", "Tiếng Bulgaria"), ("my", "Tiếng Miến Điện"), ("cs", "Tiếng Séc"), ("da", "Tiếng Đan Mạch"), ("et", "Tiếng Estonia"), ("fo", "Tiếng Faroe"), ("fi", "Tiếng Phần Lan"),
+    ("gl", "Tiếng Galicia"), ("ka", "Tiếng Gruzia"), ("gu", "Tiếng Gujarat"), ("ha", "Tiếng Hausa"), ("haw", "Tiếng Hawaii"), ("hi", "Tiếng Hindi"), ("hu", "Tiếng Hungary"), ("he", "Tiếng Do Thái"), ("is", "Tiếng Iceland"), ("it", "Tiếng Ý"),
+    ("de", "Tiếng Đức"), ("kn", "Tiếng Kannada"), ("yue", "Tiếng Quảng Đông"), ("ca", "Tiếng Catalunya"), ("kk", "Tiếng Kazakh"), ("km", "Tiếng Khmer"), ("hr", "Tiếng Croatia"), ("ht", "Tiếng Creole Haiti"), ("lo", "Tiếng Lào"), ("la", "Tiếng Latinh"),
+    ("lv", "Tiếng Latvia"), ("ln", "Tiếng Lingala"), ("lt", "Tiếng Litva"), ("lb", "Tiếng Luxembourg"), ("mk", "Tiếng Macedonia"), ("mg", "Tiếng Malagasy"), ("ml", "Tiếng Malayalam"), ("mt", "Tiếng Malta"), ("mi", "Tiếng Maori"), ("mr", "Tiếng Marathi"),
+    ("mn", "Tiếng Mông Cổ"), ("ne", "Tiếng Nepal"), ("no", "Tiếng Na Uy"), ("nn", "Tiếng Nynorsk"), ("oc", "Tiếng Occitan"), ("ps", "Tiếng Pashto"), ("fa", "Tiếng Ba Tư"), ("pl", "Tiếng Ba Lan"), ("pt", "Tiếng Bồ Đào Nha"), ("fr", "Tiếng Pháp"),
+    ("pa", "Tiếng Punjab"), ("ro", "Tiếng Romania"), ("ru", "Tiếng Nga"), ("sa", "Tiếng Phạn"), ("sr", "Tiếng Serbia"), ("sn", "Tiếng Shona"), ("sd", "Tiếng Sindhi"), ("si", "Tiếng Sinhala"), ("sk", "Tiếng Slovakia"), ("sl", "Tiếng Slovenia"),
+    ("so", "Tiếng Somali"), ("es", "Tiếng Tây Ban Nha"), ("sw", "Tiếng Swahili"), ("sv", "Tiếng Thụy Điển"), ("tl", "Tiếng Tagalog"), ("tg", "Tiếng Tajik"), ("ta", "Tiếng Tamil"), ("tt", "Tiếng Tatar"), ("te", "Tiếng Telugu"), ("th", "Tiếng Thái"),
+    ("bo", "Tiếng Tây Tạng"), ("tr", "Tiếng Thổ Nhĩ Kỳ"), ("tk", "Tiếng Turkmen"), ("uk", "Tiếng Ukraina"), ("ur", "Tiếng Urdu"), ("uz", "Tiếng Uzbek"), ("vi", "Tiếng Việt"), ("cy", "Tiếng Wales"), ("yi", "Tiếng Yiddish"), ("yo", "Tiếng Yoruba"),
 ];
 
 /// Siapkan model suara; diunduh bila pengguna baru pertama memakainya.
@@ -32,11 +32,11 @@ fn model(j: &Job, id: &str) -> Result<std::path::PathBuf> {
     {
         crate::tools::download_model(m.id, &j.cancel, &|p| j.set(p * 0.3))?;
     }
-    crate::tools::speech_model_path(id).ok_or_else(|| anyhow!("Model suara belum ada"))
+    crate::tools::speech_model_path(id).ok_or_else(|| anyhow!("Chưa có mô hình giọng nói"))
 }
 /// Dengarkan sebuah WAV 16 kHz; hasilnya JSON dari whisper.cpp.
 fn listen(l: &Library, wav: &Path, mp: &Path, lang: &str, extra: &[&str], length: f64, j: &Job) -> Result<String> {
-    let exe = crate::tools::program("whisper", "whisper-cli").ok_or_else(|| anyhow!("Mesin subtitle tidak ditemukan. Pasang ulang CanCut."))?;
+    let exe = crate::tools::program("whisper", "whisper-cli").ok_or_else(|| anyhow!("Không tìm thấy công cụ phụ đề. Hãy cài đặt lại CanCut."))?;
     let base = l.dir.join(format!("dengar-{}", crate::store::new_id()));
     let threads = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).max(2));
     let mut c = Command::new(&exe);
@@ -51,7 +51,7 @@ fn listen(l: &Library, wav: &Path, mp: &Path, lang: &str, extra: &[&str], length
         if j.cancelled() {
             let _ = r.child.kill();
             let _ = r.child.wait();
-            bail!("Dibatalkan");
+            bail!("Đã hủy");
         }
         let k = start.elapsed().as_secs_f64() / (length.max(1.0) * 0.4 + 5.0);
         j.set(0.3 + 0.7 * (1.0 - (-k).exp()) as f32);
@@ -60,10 +60,10 @@ fn listen(l: &Library, wav: &Path, mp: &Path, lang: &str, extra: &[&str], length
     let _ = t.join();
     let (ok, msg) = r.wait()?;
     if !ok {
-        bail!("Transkrip gagal: {}", tail(&msg));
+        bail!("Tạo bản chép lời thất bại: {}", tail(&msg));
     }
     let json = l.dir.join(format!("{}.json", base.file_name().unwrap().to_string_lossy()));
-    let b = std::fs::read(&json).context("Hasil transkrip tidak terbaca")?;
+    let b = std::fs::read(&json).context("Không thể đọc kết quả chép lời")?;
     let _ = std::fs::remove_file(&json);
     Ok(String::from_utf8_lossy(&b).into_owned())
 }
@@ -79,7 +79,7 @@ fn voice(l: &Library, a: &Asset, name: &str) -> Result<std::path::PathBuf> {
 
 pub fn transcribe(lib: &Arc<Library>, a: &Arc<Asset>, id: &str, lang: &str) {
     let (id, lang) = (id.to_string(), lang.to_string());
-    lib.job(a, "transcript", format!("Transkrip {}", a.media.name), move |l, a, j| {
+    lib.job(a, "transcript", format!("Chép lời {}", a.media.name), move |l, a, j| {
         let mp = model(j, &id)?;
         l.wait_ready(a, &j.cancel)?;
         let wav = voice(l, a, "speech.wav")?;
@@ -98,7 +98,7 @@ pub fn transcribe(lib: &Arc<Library>, a: &Arc<Asset>, id: &str, lang: &str) {
 /// Dengarkan kata demi kata, termasuk bunyi ragu seperti "eee" dan "um".
 pub fn words(lib: &Arc<Library>, a: &Arc<Asset>, id: &str, lang: &str) {
     let (id, lang) = (id.to_string(), lang.to_string());
-    lib.job(a, "words", format!("Mencari kata pengisi di {}", a.media.name), move |l, a, j| {
+    lib.job(a, "words", format!("Đang tìm từ đệm trong {}", a.media.name), move |l, a, j| {
         let mp = model(j, &id)?;
         l.wait_ready(a, &j.cancel)?;
         let wav = voice(l, a, "words.wav")?;
@@ -119,7 +119,7 @@ pub fn lyrics(l: &Arc<Library>, m: &Media, range: (Ticks, Ticks), id: &str, lang
     let a = l.asset(m);
     let mp = model(j, id)?;
     l.wait_ready(&a, &j.cancel)?;
-    let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Klip ini tidak punya suara"))?;
+    let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Clip này không có âm thanh"))?;
     let mut d: Vec<[f32; 2]> = (range.0 / TICKS_PER_SAMPLE..range.1 / TICKS_PER_SAMPLE).map(|i| pcm.get(i)).collect();
     // Hanya lagu stereo yang vokalnya bisa ditonjolkan; rekaman mono didengarkan apa adanya.
     let side = d.iter().step_by(7).map(|v| (v[0] - v[1]).abs()).sum::<f32>() / d.iter().step_by(7).map(|v| v[0].abs() + v[1].abs()).sum::<f32>().max(1e-6);
@@ -140,7 +140,7 @@ pub fn lyrics(l: &Arc<Library>, m: &Media, range: (Ticks, Ticks), id: &str, lang
     let _ = std::fs::remove_file(&wav);
     let v: Vec<_> = parse(&r?)?;
     if v.is_empty() {
-        bail!("Tidak ada kata yang terdengar jelas di lagu ini");
+        bail!("Không nghe rõ lời nào trong bài hát này");
     }
     Ok(v)
 }
@@ -148,7 +148,7 @@ pub fn lyrics(l: &Arc<Library>, m: &Media, range: (Ticks, Ticks), id: &str, lang
 /// Baca keluaran JSON whisper.cpp; buang penanda bunyi seperti [MUSIC].
 pub fn parse(s: &str) -> Result<Vec<(Ticks, Ticks, String)>> {
     let j: serde_json::Value = serde_json::from_str(s)?;
-    let items = j["transcription"].as_array().ok_or_else(|| anyhow!("Format transkrip tidak dikenal"))?;
+    let items = j["transcription"].as_array().ok_or_else(|| anyhow!("Định dạng bản chép lời không xác định"))?;
     Ok(items
         .iter()
         .filter_map(|i| {

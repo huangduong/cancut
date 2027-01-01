@@ -104,7 +104,7 @@ pub struct Job {
 
 /// Nama hasil di samping `dir`, tidak pernah menimpa file lain.
 pub fn target(input: &Path, dir: &Path, f: Format) -> PathBuf {
-    let stem = input.file_stem().map_or("Hasil".into(), |s| s.to_string_lossy().into_owned());
+    let stem = input.file_stem().map_or("Kết quả".into(), |s| s.to_string_lossy().into_owned());
     let mut i = 1;
     loop {
         let p = dir.join(format!("{stem}{}.{}", if i == 1 && input.extension().is_none_or(|e| !e.eq_ignore_ascii_case(f.ext())) { String::new() } else { format!(" ({i})") }, f.ext()));
@@ -128,21 +128,21 @@ fn fit_short(m: &Media, kbps: f64) -> u32 {
 pub fn convert(input: &Path, out: &Path, j: &Job, pr: &Progress) -> Result<PathBuf> {
     let m = probe(input)?;
     if m.kind == MediaKind::Image {
-        bail!("Pilih file video atau suara");
+        bail!("Hãy chọn tệp video hoặc âm thanh");
     }
     let f = j.format;
     if f.picture() && m.kind != MediaKind::Video {
-        bail!("File ini hanya berisi suara. Pilih MP3, AAC, WAV, atau FLAC.");
+        bail!("Tệp này chỉ chứa âm thanh. Hãy chọn MP3, AAC, WAV hoặc FLAC.");
     }
     if !f.picture() && !m.has_audio {
-        bail!("File ini tidak punya suara");
+        bail!("Tệp này không có âm thanh");
     }
     if out == input {
-        bail!("Nama hasil sama dengan file asli");
+        bail!("Tên tệp kết quả trùng với tệp gốc");
     }
     let need = j.limit.unwrap_or(m.size.max(20_000_000)) + 50_000_000;
     if free_bytes(out).is_some_and(|b| b < need) {
-        bail!("Ruang disk kurang: butuh sekitar {}", human(need));
+        bail!("Dung lượng ổ đĩa không đủ: cần khoảng {}", human(need));
     }
     let part = out.with_extension(format!("part.{}", f.ext()));
     let log = std::env::temp_dir().join(format!("cancut-{}", crate::store::new_id()));
@@ -154,7 +154,7 @@ pub fn convert(input: &Path, out: &Path, j: &Job, pr: &Progress) -> Result<PathB
         let _ = std::fs::remove_file(&part);
         return Err(e);
     }
-    std::fs::rename(&part, out).context("Hasilnya tidak bisa disimpan")?;
+    std::fs::rename(&part, out).context("Không thể lưu kết quả")?;
     Ok(out.to_path_buf())
 }
 
@@ -162,13 +162,13 @@ fn attempts(input: &Path, m: &Media, part: &Path, log: &Path, j: &Job, pr: &Prog
     let sec = secs(m.duration).max(0.1);
     let Some(limit) = j.limit else { return once(input, m, part, log, j, None, pr) };
     if matches!(j.format, Format::Wav | Format::Flac | Format::Gif) {
-        bail!("Batas ukuran hanya untuk format yang dimampatkan, misalnya MP4 atau MP3");
+        bail!("Giới hạn dung lượng chỉ áp dụng cho định dạng nén, chẳng hạn MP4 hoặc MP3");
     }
     let mut goal = limit as f64 * 0.965;
     for _ in 0..4 {
         let total = goal * 8.0 / sec / 1000.0;
         if total < if j.format.picture() { 48.0 } else { 16.0 } {
-            bail!("Batas {} terlalu kecil untuk {:.0} detik. Pilih ukuran lebih besar.", human(limit), sec);
+            bail!("Giới hạn {} quá nhỏ cho {:.0} giây. Hãy chọn dung lượng lớn hơn.", human(limit), sec);
         }
         once(input, m, part, log, j, Some(total), pr)?;
         let got = std::fs::metadata(part)?.len();
@@ -178,7 +178,7 @@ fn attempts(input: &Path, m: &Media, part: &Path, log: &Path, j: &Job, pr: &Prog
         // Masih lewat sedikit: turunkan sesuai kelebihannya.
         goal *= limit as f64 / got as f64 * 0.97;
     }
-    bail!("File ini tidak bisa dibuat sekecil {}", human(limit))
+    bail!("Không thể nén tệp này nhỏ đến {}", human(limit))
 }
 
 /// Satu kali pengodean; `total` = laju data semuanya (kbps).
@@ -281,13 +281,13 @@ fn once(input: &Path, m: &Media, part: &Path, log: &Path, j: &Job, total: Option
 fn watch(c: Command, m: &Media, pr: &Progress, from: f64, part: f64) -> Result<()> {
     pr.total.store(1000, Relaxed);
     let mut r = spawn(c, false, true)?;
-    let o = r.output.take().context("FFmpeg tidak bisa dipantau")?;
+    let o = r.output.take().context("Không thể theo dõi FFmpeg")?;
     let total = secs(m.duration).max(0.1) * 1e6;
     for l in BufReader::new(o).lines().map_while(|l| l.ok()) {
         if pr.cancel.load(Relaxed) {
             let _ = r.child.kill();
             let _ = r.child.wait();
-            bail!("Dibatalkan");
+            bail!("Đã hủy");
         }
         if let Some(t) = l.strip_prefix("out_time_us=").and_then(|v| v.parse::<f64>().ok()) {
             pr.done.store(((from + part * (t / total).clamp(0.0, 1.0)) * 1000.0) as u64, Relaxed);
@@ -295,7 +295,7 @@ fn watch(c: Command, m: &Media, pr: &Progress, from: f64, part: f64) -> Result<(
     }
     let (ok, msg) = r.wait()?;
     if !ok {
-        bail!("File ini tidak bisa diubah: {}", tail(&msg));
+        bail!("Không thể chuyển đổi tệp này: {}", tail(&msg));
     }
     Ok(())
 }

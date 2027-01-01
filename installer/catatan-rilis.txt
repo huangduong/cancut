@@ -1,8 +1,8 @@
-- Memperbaiki CanCut yang langsung tertutup saat dibuka di sebagian HP dan komputer dengan kartu grafis lama.
-- Video yang baru direkam ditunggu sampai kamera selesai menyimpannya. Bila video tidak bisa dibaca, alasannya kini ditampilkan.
-- Windows: CanCut tidak lagi membutuhkan Visual C++ yang terpasang terpisah.
-- Windows: bila CanCut berhenti mendadak, muncul pesan beserta lokasi log crash. Log hanya ada di komputer Anda.
-- Windows: timeline yang diperbesar bisa digeser dengan menarik bilah di bawahnya.
-- Agent AI: teks subtitle hanya dikirim bila Anda mengizinkan teks ucapan.
-- Server AI lokal: API key perlu diisi ulang sekali. Untuk server di luar komputer ini, alamatnya harus https://.
-- Kode sumber FFmpeg (GPL) yang dipakai CanCut: https://github.com/thumanggors/cancut/releases/tag/sumber-ffmpeg-n8.1.4-9.1
+- Khắc phục lỗi CanCut tự đóng ngay khi mở trên một số điện thoại và máy tính có card đồ họa cũ.
+- Chờ camera lưu xong đối với video vừa quay. Nếu không thể đọc video, lý do sẽ được hiển thị.
+- Windows: CanCut không còn cần cài đặt riêng Visual C++.
+- Windows: khi CanCut dừng đột ngột, sẽ hiển thị thông báo kèm vị trí tệp nhật ký lỗi. Nhật ký chỉ lưu trên máy tính của bạn.
+- Windows: khi phóng to timeline, có thể kéo thanh trượt bên dưới để cuộn.
+- AI Agent: nội dung phụ đề chỉ được gửi đi khi bạn cho phép gửi văn bản lời thoại.
+- Máy chủ AI cục bộ: cần nhập lại API key một lần. Với máy chủ ngoài máy tính này, địa chỉ phải bắt đầu bằng https://.
+- Mã nguồn FFmpeg (GPL) được CanCut sử dụng: https://github.com/thumanggors/cancut/releases/tag/sumber-ffmpeg-n8.1.4-9.1

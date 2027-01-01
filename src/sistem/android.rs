@@ -15,8 +15,8 @@ use std::sync::{Mutex, OnceLock};
 use winit::platform::android::activity::AndroidApp;
 
 pub const NAMA: &str = "Android";
-pub const PERANGKAT: &str = "HP";
-pub const IZIN_MIK: &str = "Periksa izin mikrofon CanCut di Setelan HP.";
+pub const PERANGKAT: &str = "điện thoại";
+pub const IZIN_MIK: &str = "Hãy kiểm tra quyền micrô của CanCut trong Cài đặt điện thoại.";
 
 // ---------- Jembatan ke Java ----------
 
@@ -38,14 +38,14 @@ fn kabar<'l>(_: &mut Env<'l>, _: JClass<'l>, jenis: JString<'l>, isi: JString<'l
 }
 /// Jawaban yang diawali "!" adalah pesan kesalahan dari Java.
 fn minta(perintah: &str, a: &str, b: &str) -> Result<String> {
-    let vm = JavaVM::singleton().context("Android belum siap")?;
-    let kelas = KELAS.get().context("Android belum siap")?;
+    let vm = JavaVM::singleton().context("Android chưa sẵn sàng")?;
+    let kelas = KELAS.get().context("Android chưa sẵn sàng")?;
     let r: Result<String, jni::errors::Error> = vm.attach_current_thread(|env| {
         let (p, a, b) = (JString::from_str(env, perintah)?, JString::from_str(env, a)?, JString::from_str(env, b)?);
         let r = env.call_static_method(kelas, jni_str!("minta"), jni_sig!((JString, JString, JString) -> JString), &[(&p).into(), (&a).into(), (&b).into()])?.l()?;
         Ok(env.cast_local::<JString>(r)?.to_string())
     });
-    let r = r.with_context(|| format!("Android menolak permintaan ({perintah})"))?;
+    let r = r.with_context(|| format!("Android đã từ chối yêu cầu ({perintah})"))?;
     match r.strip_prefix('!') {
         Some(e) => bail!("{e}"),
         None => Ok(r),
@@ -70,7 +70,7 @@ pub fn start(app: &AndroidApp) -> Result<()> {
             std::fs::create_dir_all(&dir)?;
             for n in [c"yunet.onnx", c"wajah.onnx", c"modnet.onnx"] {
                 let name = n.to_string_lossy();
-                let mut a = app.asset_manager().open(n).with_context(|| format!("{name} tidak ada di APK"))?;
+                let mut a = app.asset_manager().open(n).with_context(|| format!("{name} không có trong APK"))?;
                 let out = dir.join(&*name);
                 if out.metadata().is_ok_and(|m| m.len() == a.length() as u64) {
                     continue;
@@ -341,7 +341,7 @@ pub fn speak(out: &Path, text: &str, voice: &str, rate: f32) -> Result<()> {
     let tmp = out.with_extension("tmp");
     minta("ucap", &format!("{}\n{voice}\n{rate}", tmp.display()), text)?;
     if tmp.metadata().map_or(0, |m| m.len()) < 1000 {
-        bail!("Suara ini tidak menghasilkan ucapan. Coba suara lain.");
+        bail!("Giọng đọc này không tạo ra âm thanh. Hãy thử giọng khác.");
     }
     std::fs::rename(&tmp, out)?;
     Ok(())
@@ -372,7 +372,7 @@ fn android_main(app: AndroidApp) {
     });
     if let Err(e) = r {
         log(&format!("{e:#}"));
-        let _ = minta("gagal", &format!("CanCut tidak bisa dibuka.\n{e:#}"), "");
+        let _ = minta("gagal", &format!("Không thể mở CanCut.\n{e:#}"), "");
     }
 }
 pub fn log(s: &str) {

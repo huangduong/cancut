@@ -281,7 +281,7 @@ impl Motion {
 pub fn measure_motion(reel: &Reel, tick: &(dyn Fn(usize) -> bool + Sync)) -> Result<Motion> {
     let n = reel.len();
     if n < 2 {
-        bail!("Video terlalu pendek");
+        bail!("Video quá ngắn");
     }
     const CHUNK: usize = 24;
     let done = AtomicUsize::new(0);
@@ -317,7 +317,7 @@ pub fn measure_motion(reel: &Reel, tick: &(dyn Fn(usize) -> bool + Sync)) -> Res
                 });
                 prev = cur;
                 if !tick(done.fetch_add(1, Relaxed)) {
-                    bail!("Dibatalkan");
+                    bail!("Đã hủy");
                 }
             }
             Ok(v)
@@ -341,7 +341,7 @@ pub fn stabilize(lib: &Arc<Library>, a: &Arc<Asset>) {
     if a.media.kind != MediaKind::Video || a.motion.read().unwrap().is_some() {
         return;
     }
-    lib.job(a, "motion", format!("Stabilisasi {}", a.media.name), |l, a, j| {
+    lib.job(a, "motion", format!("Ổn định video {}", a.media.name), |l, a, j| {
         let r = l.wait_proxy(a, &j.cancel)?;
         let n = r.len() as f32;
         let m = measure_motion(&r, &|i| {
@@ -380,7 +380,7 @@ fn follow(reel: &Reel, start: usize, end: usize, bx: [f32; 4], tick: &dyn Fn() -
     let mut i = start;
     while i != end {
         if !tick() {
-            bail!("Dibatalkan");
+            bail!("Đã hủy");
         }
         i = if end > start { i + 1 } else { i - 1 };
         let cur = Pyramid::new(&reel.decode(i)?);
@@ -440,7 +440,7 @@ fn follow(reel: &Reel, start: usize, end: usize, bx: [f32; 4], tick: &dyn Fn() -
 pub fn track(reel: &Reel, at: Ticks, range: (Ticks, Ticks), bx: [f32; 4], tick: &dyn Fn() -> bool) -> Result<Vec<TrackSample>> {
     let n = reel.len();
     if n < 2 {
-        bail!("Video terlalu pendek");
+        bail!("Video quá ngắn");
     }
     let i = reel.index(at).min(n - 1);
     let (a, b) = (reel.index(range.0).min(i), reel.index(range.1).min(n - 1).max(i));
@@ -449,7 +449,7 @@ pub fn track(reel: &Reel, at: Ticks, range: (Ticks, Ticks), bx: [f32; 4], tick: 
     v.push(TrackSample { t: reel.time(i), x: bx[0], y: bx[1], scale: 1.0 });
     v.extend(follow(reel, i, b, bx, tick)?);
     if v.len() < 2 {
-        bail!("Objek tidak bisa dilacak. Pilih bagian dengan detail yang lebih jelas.");
+        bail!("Không thể theo dõi đối tượng. Hãy chọn vùng có chi tiết rõ hơn.");
     }
     Ok(v)
 }
@@ -461,7 +461,7 @@ pub fn scenes(lib: &Arc<Library>, a: &Arc<Asset>) {
     if a.media.kind != MediaKind::Video || a.scenes.read().unwrap().is_some() {
         return;
     }
-    lib.job(a, "scenes", format!("Mencari adegan di {}", a.media.name), |l, a, j| {
+    lib.job(a, "scenes", format!("Đang tìm cảnh trong {}", a.media.name), |l, a, j| {
         let r = l.wait_proxy(a, &j.cancel)?;
         let n = r.len();
         let done = AtomicUsize::new(0);
@@ -470,7 +470,7 @@ pub fn scenes(lib: &Arc<Library>, a: &Arc<Asset>) {
             .into_par_iter()
             .map(|i| {
                 if j.cancelled() {
-                    bail!("Dibatalkan");
+                    bail!("Đã hủy");
                 }
                 let f = r.decode(i)?;
                 j.set(done.fetch_add(1, Relaxed) as f32 / n as f32);

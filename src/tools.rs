@@ -29,10 +29,10 @@ pub struct SpeechModel {
     pub sha256: &'static str,
 }
 pub const SPEECH_MODELS: [SpeechModel; 4] = [
-    SpeechModel { id: "tiny", label: "Kecil (78 MB, paling cepat)", bytes: 77_691_713, sha256: "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21" },
-    SpeechModel { id: "base", label: "Dasar (148 MB)", bytes: 147_951_465, sha256: "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe" },
-    SpeechModel { id: "small", label: "Bagus (488 MB, disarankan untuk Bahasa Indonesia)", bytes: 487_601_967, sha256: "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b" },
-    SpeechModel { id: "large-v3-turbo-q5_0", label: "Terbaik (574 MB, lebih lambat)", bytes: 574_041_195, sha256: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2" },
+    SpeechModel { id: "tiny", label: "Nhỏ (78 MB, nhanh nhất)", bytes: 77_691_713, sha256: "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21" },
+    SpeechModel { id: "base", label: "Cơ bản (148 MB)", bytes: 147_951_465, sha256: "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe" },
+    SpeechModel { id: "small", label: "Tốt (488 MB, khuyên dùng cho tiếng Indonesia)", bytes: 487_601_967, sha256: "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b" },
+    SpeechModel { id: "large-v3-turbo-q5_0", label: "Tốt nhất (574 MB, chậm hơn)", bytes: 574_041_195, sha256: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2" },
 ];
 const MODEL_URL: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1";
 
@@ -45,11 +45,11 @@ pub fn speech_model_path(id: &str) -> Option<PathBuf> {
 
 /// Unduh model dan cek sidik SHA-256 sebelum dipakai.
 pub fn download_model(id: &str, cancel: &AtomicBool, progress: &dyn Fn(f32)) -> Result<PathBuf> {
-    let Some(m) = speech_model(id) else { bail!("Model tidak dikenal") };
+    let Some(m) = speech_model(id) else { bail!("Mô hình không xác định") };
     let dir = crate::store::data_dir().join("models");
     std::fs::create_dir_all(&dir)?;
     let (out, tmp) = (dir.join(format!("ggml-{id}.bin")), dir.join(format!("ggml-{id}.part")));
-    let r = ureq::get(format!("{MODEL_URL}/ggml-{id}.bin")).call().context("Model tidak bisa diunduh. Periksa internet.")?;
+    let r = ureq::get(format!("{MODEL_URL}/ggml-{id}.bin")).call().context("Không thể tải xuống mô hình. Hãy kiểm tra kết nối mạng.")?;
     let mut body = r.into_body().into_reader();
     let mut f = std::fs::File::create(&tmp)?;
     let mut h = Sha256::new();
@@ -58,9 +58,9 @@ pub fn download_model(id: &str, cancel: &AtomicBool, progress: &dyn Fn(f32)) -> 
         if cancel.load(Relaxed) {
             drop(f);
             let _ = std::fs::remove_file(&tmp);
-            bail!("Dibatalkan");
+            bail!("Đã hủy");
         }
-        let k = body.read(&mut buf).context("Unduhan terputus")?;
+        let k = body.read(&mut buf).context("Quá trình tải xuống bị gián đoạn")?;
         if k == 0 {
             break;
         }
@@ -74,7 +74,7 @@ pub fn download_model(id: &str, cancel: &AtomicBool, progress: &dyn Fn(f32)) -> 
     let got: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
     if got != m.sha256 {
         let _ = std::fs::remove_file(&tmp);
-        bail!("Unduhan rusak (sidik file tidak cocok). Coba lagi.");
+        bail!("Tệp tải xuống bị hỏng (mã kiểm tra không khớp). Vui lòng thử lại.");
     }
     std::fs::rename(&tmp, &out)?;
     Ok(out)

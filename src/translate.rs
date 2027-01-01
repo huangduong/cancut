@@ -4,8 +4,8 @@ use anyhow::{Result, anyhow, bail};
 use std::sync::atomic::AtomicBool;
 
 pub const LANGUAGES: [&str; 36] = [
-    "Inggris", "Indonesia", "Melayu", "Jawa", "Sunda", "Arab", "Jepang", "Korea", "Mandarin", "Spanyol", "Prancis", "Jerman", "Belanda", "Bengali", "Burma", "Ceko", "Denmark", "Filipina",
-    "Finlandia", "Hindi", "Hungaria", "Ibrani", "Italia", "Khmer", "Norwegia", "Persia", "Polandia", "Portugis", "Rumania", "Rusia", "Swedia", "Tamil", "Thai", "Turki", "Ukraina", "Vietnam",
+    "Tiếng Anh", "Tiếng Indonesia", "Tiếng Mã Lai", "Tiếng Java", "Tiếng Sunda", "Tiếng Ả Rập", "Tiếng Nhật", "Tiếng Hàn", "Tiếng Trung", "Tiếng Tây Ban Nha", "Tiếng Pháp", "Tiếng Đức", "Tiếng Hà Lan", "Tiếng Bengal", "Tiếng Miến Điện", "Tiếng Séc", "Tiếng Đan Mạch", "Tiếng Philippines",
+    "Tiếng Phần Lan", "Tiếng Hindi", "Tiếng Hungary", "Tiếng Do Thái", "Tiếng Ý", "Tiếng Khmer", "Tiếng Na Uy", "Tiếng Ba Tư", "Tiếng Ba Lan", "Tiếng Bồ Đào Nha", "Tiếng Romania", "Tiếng Nga", "Tiếng Thụy Điển", "Tiếng Tamil", "Tiếng Thái", "Tiếng Thổ Nhĩ Kỳ", "Tiếng Ukraina", "Tiếng Việt",
 ];
 /// Baris per permintaan.
 const PART: usize = 50;
@@ -34,10 +34,10 @@ pub fn translate(cl: &Client, lines: &[String], to: &str, cancel: &AtomicBool, p
 }
 
 fn parse(s: &str, n: usize) -> Result<Vec<String>> {
-    let (a, b) = s.find('[').zip(s.rfind(']')).filter(|(a, b)| a < b).ok_or_else(|| anyhow!("Jawaban AI tidak bisa dibaca"))?;
-    let v: Vec<String> = serde_json::from_str(&s[a..=b]).map_err(|_| anyhow!("Jawaban AI tidak bisa dibaca"))?;
+    let (a, b) = s.find('[').zip(s.rfind(']')).filter(|(a, b)| a < b).ok_or_else(|| anyhow!("Không thể đọc phản hồi từ AI"))?;
+    let v: Vec<String> = serde_json::from_str(&s[a..=b]).map_err(|_| anyhow!("Không thể đọc phản hồi từ AI"))?;
     if v.len() != n {
-        bail!("AI mengembalikan {} baris, seharusnya {n}", v.len());
+        bail!("AI trả về {} dòng, lẽ ra phải là {n}", v.len());
     }
     Ok(v)
 }

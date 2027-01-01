@@ -20,10 +20,10 @@ pub enum Kind {
 impl Kind {
     pub fn label(self) -> &'static str {
         match self {
-            Kind::Reverse => "dibalik",
-            Kind::Smooth(_) => "gerak halus",
-            Kind::Deflicker => "tanpa kedip",
-            Kind::Song(_) => "jadi lagu",
+            Kind::Reverse => "đảo ngược",
+            Kind::Smooth(_) => "chuyển động mượt",
+            Kind::Deflicker => "khử nhấp nháy",
+            Kind::Song(_) => "thành bài hát",
         }
     }
 }
@@ -42,7 +42,7 @@ fn stem(m: &Media) -> &str {
 /// Olah rentang sumber satu klip. `progress` menerima 0..1.
 pub fn make(lib: &Arc<Library>, dir: &Path, m: &Media, kind: Kind, range: (Ticks, Ticks), cancel: &AtomicBool, progress: &(dyn Fn(f32) + Sync)) -> Result<Media> {
     if !Path::new(&m.path).exists() {
-        bail!("File media hilang: {}", m.path);
+        bail!("Thiếu tệp phương tiện: {}", m.path);
     }
     std::fs::create_dir_all(dir)?;
     let title = format!("{} ({})", stem(m), kind.label());
@@ -66,13 +66,13 @@ fn build(lib: &Arc<Library>, tmp: &Path, out: &Path, m: &Media, kind: Kind, (a, 
     if m.has_audio {
         let asset = lib.asset(m);
         lib.wait_ready(&asset, cancel)?;
-        let pcm = asset.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Audio {} belum siap", m.name))?;
+        let pcm = asset.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Âm thanh {} chưa sẵn sàng", m.name))?;
         let (s, e) = (a / TICKS_PER_SAMPLE, b / TICKS_PER_SAMPLE);
         let f = tmp.join("suara.wav");
         if let Kind::Song(mood) = kind {
             let d: Vec<[f32; 2]> = (s..e).map(|i| pcm.get(i)).collect();
             if d.len() > SAMPLE_RATE as usize * 300 {
-                bail!("Paling lama 5 menit untuk dijadikan lagu. Potong dulu klipnya.");
+                bail!("Tối đa 5 phút để chuyển thành bài hát. Hãy cắt ngắn clip trước.");
             }
             progress(0.2);
             let v = crate::sound::song(&d, mood);
@@ -87,7 +87,7 @@ fn build(lib: &Arc<Library>, tmp: &Path, out: &Path, m: &Media, kind: Kind, (a, 
     }
     let part = tmp.join(out.file_name().unwrap());
     if m.kind != MediaKind::Video {
-        std::fs::rename(sound.ok_or_else(|| anyhow!("Klip ini tidak punya suara"))?, out)?;
+        std::fs::rename(sound.ok_or_else(|| anyhow!("Clip này không có âm thanh"))?, out)?;
         return Ok(());
     }
     let src_fps = m.fps.clamp(1.0, 120.0);
@@ -133,7 +133,7 @@ fn build(lib: &Arc<Library>, tmp: &Path, out: &Path, m: &Media, kind: Kind, (a, 
             progress(done.fetch_add(1, Relaxed) as f32 / n as f32 * 0.95);
         }
     };
-    std::thread::scope(|s| (0..workers.min(n)).map(|_| s.spawn(work)).collect::<Vec<_>>().into_iter().try_for_each(|h| h.join().unwrap_or_else(|_| Err(anyhow!("Terjadi galat di dalam program")))))?;
+    std::thread::scope(|s| (0..workers.min(n)).map(|_| s.spawn(work)).collect::<Vec<_>>().into_iter().try_for_each(|h| h.join().unwrap_or_else(|_| Err(anyhow!("Đã xảy ra lỗi bên trong chương trình")))))?;
     let order: Vec<usize> = if kind == Kind::Reverse { (0..n).rev().collect() } else { (0..n).collect() };
     let list: String = order.iter().map(|i| format!("file '{i:05}.mp4'\n")).collect();
     std::fs::write(tmp.join("daftar.txt"), list)?;
@@ -187,7 +187,7 @@ pub fn sound(dir: &Path, id: &str, title: &str, make: impl FnOnce() -> Vec<[f32;
 /// Simpan satu frame asli sebagai gambar untuk "gambar diam".
 pub fn freeze(dir: &Path, m: &Media, at: Ticks) -> Result<Media> {
     std::fs::create_dir_all(dir)?;
-    let title = format!("{} (gambar diam)", stem(m));
+    let title = format!("{} (ảnh tĩnh)", stem(m));
     let out: PathBuf = dir.join(name(m, "diam", (at, at), "png"));
     if !out.exists() {
         let fps = m.fps.clamp(1.0, 240.0);

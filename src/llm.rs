@@ -40,13 +40,13 @@ impl Provider {
     }
     pub fn label(self) -> &'static str {
         match self {
-            ClaudeCli => "Claude Code (langganan)",
-            CodexCli => "Codex (langganan)",
+            ClaudeCli => "Claude Code (gói đăng ký)",
+            CodexCli => "Codex (gói đăng ký)",
             Anthropic => "Anthropic (API key)",
             OpenAi => "OpenAI (API key)",
             Gemini => "Gemini (API key)",
             OpenRouter => "OpenRouter (API key)",
-            Local => "Server lokal",
+            Local => "Máy chủ cục bộ",
         }
     }
     pub fn is_cli(self) -> bool {
@@ -60,8 +60,8 @@ impl Provider {
             ClaudeCli | Anthropic => "Anthropic",
             CodexCli | OpenAi => "OpenAI",
             Gemini => "Google",
-            OpenRouter => "OpenRouter dan penyedia model yang dipilih",
-            Local => "server lokal Anda",
+            OpenRouter => "OpenRouter và nhà cung cấp mô hình đã chọn",
+            Local => "máy chủ cục bộ của bạn",
         }
     }
     pub fn default_model(self) -> &'static str {
@@ -143,7 +143,7 @@ fn send(url: &str, headers: &[(&str, String)], body: Option<&Value>) -> Result<V
             q.call()
         }
     };
-    let mut r = r.map_err(|e| anyhow!("Tidak bisa terhubung: {e}"))?;
+    let mut r = r.map_err(|e| anyhow!("Không thể kết nối: {e}"))?;
     let st = r.status().as_u16();
     let txt = r.body_mut().with_config().limit(50 << 20).read_to_string().unwrap_or_default();
     let v: Value = serde_json::from_str(&txt).unwrap_or(Value::Null);
@@ -152,19 +152,19 @@ fn send(url: &str, headers: &[(&str, String)], body: Option<&Value>) -> Result<V
         bail!(
             "{}{}",
             match st {
-                401 | 403 => "API key ditolak. Periksa lagi kuncinya.",
-                404 => "Model atau alamat tidak ditemukan.",
-                402 => "Saldo tidak cukup.",
-                429 => "Batas pemakaian tercapai. Coba lagi nanti.",
-                300..=399 => "Server mengalihkan ke alamat lain. Isi langsung alamat tujuannya.",
-                500.. => "Layanan AI sedang bermasalah.",
-                _ => "Permintaan ditolak.",
+                401 | 403 => "API key bị từ chối. Hãy kiểm tra lại khóa.",
+                404 => "Không tìm thấy mô hình hoặc địa chỉ.",
+                402 => "Số dư không đủ.",
+                429 => "Đã đạt giới hạn sử dụng. Vui lòng thử lại sau.",
+                300..=399 => "Máy chủ chuyển hướng sang địa chỉ khác. Hãy nhập trực tiếp địa chỉ đích.",
+                500.. => "Dịch vụ AI đang gặp sự cố.",
+                _ => "Yêu cầu bị từ chối.",
             },
             if e.is_empty() { format!(" ({st})") } else { format!(" ({st}: {e})") }
         );
     }
     if v.is_null() {
-        bail!("Jawaban server tidak bisa dibaca");
+        bail!("Không thể đọc phản hồi từ máy chủ");
     }
     Ok(v)
 }
@@ -193,23 +193,23 @@ impl Client {
         if self.provider != Local {
             return secrets::save(self.provider.id(), key);
         }
-        let (at, here) = origin(&self.local_url).context("Alamat server tidak valid")?;
+        let (at, here) = origin(&self.local_url).context("Địa chỉ máy chủ không hợp lệ")?;
         if !here && !at.starts_with("https://") {
-            bail!("API key hanya bisa dipakai lewat https://, kecuali servernya di perangkat ini");
+            bail!("API key chỉ dùng được qua https://, trừ khi máy chủ nằm trên thiết bị này");
         }
         secrets::save(self.provider.id(), &format!("{at} {}", key.trim()))
     }
     /// Siapa yang menerima data, untuk ditampilkan saat meminta izin.
     pub fn receiver(&self) -> String {
         match origin(&self.local_url) {
-            Some((at, false)) if self.provider == Local => format!("server {at}"),
+            Some((at, false)) if self.provider == Local => format!("máy chủ {at}"),
             _ => self.provider.receiver().into(),
         }
     }
     fn headers(&self) -> Result<Vec<(&'static str, String)>> {
         let key = self.key();
         if self.provider.needs_key() && key.is_none() {
-            bail!("API key {} belum diisi", self.provider.label());
+            bail!("Chưa nhập API key cho {}", self.provider.label());
         }
         Ok(match (self.provider, key) {
             (Anthropic, Some(k)) => vec![("x-api-key", k), ("anthropic-version", "2023-06-01".into())],
@@ -232,7 +232,7 @@ impl Client {
             return self.cli(system, msgs, cancel);
         }
         if self.model.is_empty() {
-            bail!("Pilih model dulu");
+            bail!("Hãy chọn mô hình trước");
         }
         let base = self.provider.base(&self.local_url);
         let role = |m: &Message| if m.user { "user" } else { "assistant" };
@@ -249,7 +249,7 @@ impl Client {
             let t: String = v["content"].as_array().into_iter().flatten().filter_map(|c| c["text"].as_str()).collect();
             let u = Usage { input: v["usage"]["input_tokens"].as_u64().unwrap_or(0), output: v["usage"]["output_tokens"].as_u64().unwrap_or(0) };
             if t.is_empty() {
-                bail!("AI tidak memberi jawaban ({})", v["stop_reason"].as_str().unwrap_or("kosong"));
+                bail!("AI không phản hồi ({})", v["stop_reason"].as_str().unwrap_or("trống"));
             }
             return Ok((t, u));
         }
@@ -265,14 +265,14 @@ impl Client {
         let v = send(&format!("{base}/chat/completions"), &self.headers()?, Some(&json!({"model": self.model, "messages": m, "stream": false})))?;
         let t = v.pointer("/choices/0/message/content").and_then(|c| c.as_str()).unwrap_or("").to_string();
         if t.is_empty() {
-            bail!("AI tidak memberi jawaban");
+            bail!("AI không phản hồi");
         }
         Ok((t, Usage { input: v["usage"]["prompt_tokens"].as_u64().unwrap_or(0), output: v["usage"]["completion_tokens"].as_u64().unwrap_or(0) }))
     }
 
     /// Lewat program resmi yang sudah login. CanCut tidak pernah membuka file login-nya.
     fn cli(&self, system: &str, msgs: &[Message], cancel: &AtomicBool) -> Result<(String, Usage)> {
-        let exe = cli_path(self.provider).ok_or_else(|| anyhow!("{} belum terpasang di komputer ini", self.provider.label()))?;
+        let exe = cli_path(self.provider).ok_or_else(|| anyhow!("{} chưa được cài đặt trên máy tính này", self.provider.label()))?;
         // Folder kosong: CLI tidak punya file proyek apa pun untuk dibaca.
         let dir = crate::store::data_dir().join("agent");
         std::fs::create_dir_all(&dir)?;
@@ -310,7 +310,7 @@ impl Client {
             if cancel.load(Relaxed) || t.elapsed() > Duration::from_secs(900) {
                 let _ = r.child.kill();
                 let _ = r.child.wait();
-                bail!(if cancel.load(Relaxed) { "Dibatalkan" } else { "AI terlalu lama menjawab" });
+                bail!(if cancel.load(Relaxed) { "Đã hủy" } else { "AI phản hồi quá lâu" });
             }
             std::thread::sleep(Duration::from_millis(80));
         }
@@ -320,11 +320,11 @@ impl Client {
             let a = std::fs::read_to_string(&out).unwrap_or_default();
             let _ = std::fs::remove_file(&out);
             if !ok || a.trim().is_empty() {
-                bail!("Codex gagal menjawab. Pastikan sudah login dengan perintah \"codex login\". {}", tail(&err));
+                bail!("Codex không phản hồi. Hãy đảm bảo đã đăng nhập bằng lệnh \"codex login\". {}", tail(&err));
             }
             return Ok((a, Usage::default()));
         }
-        let v: Value = serde_json::from_str(text.trim()).map_err(|_| anyhow!("Claude Code gagal menjawab. Pastikan sudah login. {}", tail(&format!("{err}\n{text}"))))?;
+        let v: Value = serde_json::from_str(text.trim()).map_err(|_| anyhow!("Claude Code không phản hồi. Hãy đảm bảo đã đăng nhập. {}", tail(&format!("{err}\n{text}"))))?;
         let a = v["result"].as_str().unwrap_or("").to_string();
         if !ok || v["is_error"].as_bool() == Some(true) || a.is_empty() {
             bail!("Claude Code: {}", if a.is_empty() { tail(&err) } else { a });
@@ -355,7 +355,7 @@ pub fn cli_path(p: Provider) -> Option<PathBuf> {
 }
 /// Tanya CLI-nya sendiri apakah sudah login. Hanya jawaban ya/tidak yang dipakai.
 pub fn cli_logged_in(p: Provider) -> Result<bool> {
-    let exe = cli_path(p).context("Belum terpasang")?;
+    let exe = cli_path(p).context("Chưa cài đặt")?;
     let mut c = cli_command(&exe);
     c.args(if p == ClaudeCli { ["auth", "status"] } else { ["login", "status"] });
     let mut r = spawn(c, false, true)?;
@@ -409,11 +409,11 @@ impl Client {
     pub fn cost_text(&self, u: Usage) -> String {
         let tok = format!("±{} token", thousands(u.input + u.output));
         match self.provider {
-            ClaudeCli | CodexCli => format!("{tok}, memakai kuota langganan (tanpa biaya API)"),
-            Local => format!("{tok}, gratis (server lokal)"),
+            ClaudeCli | CodexCli => format!("{tok}, dùng hạn mức gói đăng ký (không tốn phí API)"),
+            Local => format!("{tok}, miễn phí (máy chủ cục bộ)"),
             _ => match self.price() {
-                Some((a, b)) => format!("{tok}, sekitar US${:.3}", (u.input as f64 * a + u.output as f64 * b).max(0.001)),
-                None => format!("{tok}, harga model ini tidak diketahui"),
+                Some((a, b)) => format!("{tok}, khoảng US${:.3}", (u.input as f64 * a + u.output as f64 * b).max(0.001)),
+                None => format!("{tok}, chưa rõ giá của mô hình này"),
             },
         }
     }

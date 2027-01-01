@@ -223,7 +223,7 @@ pub fn extract_json(s: &str) -> Result<Value> {
             return Ok(v);
         }
     }
-    bail!("Jawaban AI bukan JSON yang bisa dibaca")
+    bail!("Phản hồi của AI không phải định dạng JSON hợp lệ")
 }
 
 /// Perkiraan pemakaian token sebelum mulai (rencana + pengerjaan).
@@ -315,7 +315,7 @@ impl Agent {
     fn ask(&self, t: &Task, system: &str, msgs: &mut Vec<Message>) -> Result<Value> {
         for attempt in 0..3 {
             if self.cancel.load(Relaxed) {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             let (text, u) = t.client.chat(system, msgs, &self.cancel)?;
             {
@@ -324,7 +324,7 @@ impl Agent {
                 s.usage.output += u.output;
             }
             if self.cancel.load(Relaxed) {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             msgs.push(Message { user: false, text: text.clone(), images: vec![] });
             match extract_json(&text) {
@@ -355,14 +355,14 @@ impl Agent {
             if a.transcript.read().unwrap().is_some() {
                 continue;
             }
-            self.log(true, format!("Membuat transkrip {} di komputer ini", m.name));
+            self.log(true, format!("Đang tạo bản chép lời cho {} trên máy tính này", m.name));
             crate::speech::transcribe(&self.lib, &a, &t.speech_model, &t.language);
             while a.transcript.read().unwrap().is_none() {
                 if self.cancel.load(Relaxed) {
-                    bail!("Dibatalkan");
+                    bail!("Đã hủy");
                 }
                 if !self.lib.is_running(&a, "transcript") && a.transcript.read().unwrap().is_none() {
-                    bail!("Transkrip {} gagal dibuat", m.name);
+                    bail!("Không thể tạo bản chép lời cho {}", m.name);
                 }
                 std::thread::sleep(std::time::Duration::from_millis(60));
             }
@@ -373,7 +373,7 @@ impl Agent {
     fn plan(&self, t: &Task) -> Result<Plan> {
         let p = self.project();
         if p.media.is_empty() {
-            bail!("Impor video, foto, atau musik dulu supaya agent punya bahan");
+            bail!("Hãy nhập video, ảnh hoặc nhạc trước để AI có dữ liệu làm việc");
         }
         for m in &p.media {
             self.lib.wait_ready(&self.lib.asset(m), &self.cancel)?;
@@ -382,12 +382,12 @@ impl Agent {
             let v: Vec<u64> = p.media.iter().filter(|m| m.kind == MediaKind::Video).map(|m| m.id).collect();
             self.transcripts(t, &v)?;
         }
-        self.log(true, "Menyusun naskah dan rencana");
+        self.log(true, "Đang soạn kịch bản và kế hoạch");
         let mut msgs = vec![self.context(t, "")];
         let v = self.ask(t, &plan_prompt(), &mut msgs)?;
-        let plan: Plan = serde_json::from_value(v).map_err(|e| anyhow!("Rencana dari AI tidak lengkap: {e}"))?;
+        let plan: Plan = serde_json::from_value(v).map_err(|e| anyhow!("Kế hoạch từ AI chưa đầy đủ: {e}"))?;
         if plan.script.trim().is_empty() && plan.steps.is_empty() {
-            bail!("AI tidak memberi rencana. Coba jelaskan idenya lebih rinci.");
+            bail!("AI không đưa ra kế hoạch. Hãy mô tả ý tưởng chi tiết hơn.");
         }
         Ok(plan)
     }
@@ -405,9 +405,9 @@ impl Agent {
             let results = self.execute(t, &cmds)?;
             if v["done"].as_bool() == Some(true) && results.iter().all(|r| r["ok"] == true) {
                 if self.project().duration() == 0 {
-                    bail!("Agent selesai, tetapi timeline masih kosong");
+                    bail!("AI đã hoàn tất nhưng timeline vẫn trống");
                 }
-                return Ok(if say.is_empty() { "Video siap diekspor.".into() } else { say });
+                return Ok(if say.is_empty() { "Video đã sẵn sàng để xuất.".into() } else { say });
             }
             let text = if cmds.is_empty() && v["done"].as_bool() != Some(true) {
                 "Kamu belum mengirim perintah. Lanjutkan pekerjaan atau kirim done:true.".to_string()
@@ -416,7 +416,7 @@ impl Agent {
             };
             msgs.push(Message { user: true, text, images: vec![] });
         }
-        bail!("Agent berhenti setelah {MAX_ROUNDS} putaran. Hasil sejauh ini tetap ada di timeline.")
+        bail!("AI đã dừng sau {MAX_ROUNDS} lượt. Kết quả hiện tại vẫn được giữ trên timeline.")
     }
 
     /// Jalankan perintah satu per satu; tiap perintah menjadi satu langkah undo.
@@ -425,7 +425,7 @@ impl Agent {
         let mut out = vec![];
         for c in cmds.iter().take(200) {
             if self.cancel.load(Relaxed) {
-                bail!("Dihentikan. Hasil sejauh ini tetap ada di timeline.");
+                bail!("Đã dừng. Kết quả hiện tại vẫn được giữ trên timeline.");
             }
             let r = parse_agent_command(c).and_then(|cmd| {
                 if let Command::AutoSubtitle { clips, .. } = &cmd {

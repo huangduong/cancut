@@ -98,32 +98,32 @@ impl App {
         };
         let btn = |ui: &mut egui::Ui, on: bool, icon: &str, name: &str, tip: &str| super::theme::icon_btn(ui, on, icon, name, tip);
         ui.spacing_mut().item_spacing.x = 3.0;
-        if btn(ui, u.is_some(), ic::ARROW_U_UP_LEFT, "Urungkan", &format!("{}, Ctrl+Z", u.as_deref().unwrap_or("tidak ada"))) {
+        if btn(ui, u.is_some(), ic::ARROW_U_UP_LEFT, "Hoàn tác", &format!("{}, Ctrl+Z", u.as_deref().unwrap_or("không có"))) {
             self.undo();
         }
-        if btn(ui, r.is_some(), ic::ARROW_U_UP_RIGHT, "Ulangi", &format!("{}, Ctrl+Y", r.as_deref().unwrap_or("tidak ada"))) {
+        if btn(ui, r.is_some(), ic::ARROW_U_UP_RIGHT, "Làm lại", &format!("{}, Ctrl+Y", r.as_deref().unwrap_or("không có"))) {
             self.redo();
         }
         ui.separator();
         let any = self.p.clips().next().is_some();
         let sel = !self.selection.is_empty();
-        if btn(ui, any, ic::SCISSORS, "Potong", "S") {
+        if btn(ui, any, ic::SCISSORS, "Tách", "S") {
             self.split();
         }
-        if btn(ui, any, ic::ARROW_LINE_RIGHT, "Buang bagian kiri", "Q") {
+        if btn(ui, any, ic::ARROW_LINE_RIGHT, "Cắt bỏ phần trái", "Q") {
             self.trim_to_playhead(Edge::Start);
         }
-        if btn(ui, any, ic::ARROW_LINE_LEFT, "Buang bagian kanan", "W") {
+        if btn(ui, any, ic::ARROW_LINE_LEFT, "Cắt bỏ phần phải", "W") {
             self.trim_to_playhead(Edge::End);
         }
-        if btn(ui, sel, ic::TRASH, "Hapus", "Delete") {
+        if btn(ui, sel, ic::TRASH, "Xóa", "Delete") {
             self.delete(false);
         }
-        if btn(ui, sel, ic::ARROWS_IN_LINE_HORIZONTAL, "Hapus dan rapatkan", "Shift+Delete") {
+        if btn(ui, sel, ic::ARROWS_IN_LINE_HORIZONTAL, "Xóa và dồn sát", "Shift+Delete") {
             self.delete(true);
         }
         ui.separator();
-        if btn(ui, any, ic::BOOKMARK_SIMPLE, "Penanda", "M") {
+        if btn(ui, any, ic::BOOKMARK_SIMPLE, "Đánh dấu", "M") {
             self.toggle_marker();
         }
         let one = self.selection.first().and_then(|id| self.p.find(*id)).filter(|(t, _)| !t.locked).map(|(t, c)| (t.kind, c.clone()));
@@ -131,44 +131,44 @@ impl App {
         let seen = one.as_ref().is_some_and(|(t, _)| *t != TrackKind::Audio);
         let video = seen && kind == Some(MediaKind::Video);
         let id = one.as_ref().map_or(0, |(_, c)| c.id);
-        if btn(ui, video, ic::SNOWFLAKE, "Gambar diam", "sisipkan 3 detik di garis putar") {
+        if btn(ui, video, ic::SNOWFLAKE, "Đóng băng khung hình", "chèn 3 giây tại đầu phát") {
             self.freeze(id);
         }
-        if btn(ui, matches!(kind, Some(MediaKind::Video | MediaKind::Audio)), ic::REWIND, "Putar mundur", "") {
+        if btn(ui, matches!(kind, Some(MediaKind::Video | MediaKind::Audio)), ic::REWIND, "Đảo ngược", "") {
             self.derive(id, crate::derive::Kind::Reverse);
         }
-        if btn(ui, seen, ic::FLIP_HORIZONTAL, "Cerminkan", "") {
+        if btn(ui, seen, ic::FLIP_HORIZONTAL, "Lật ngang", "") {
             let v = !one.as_ref().unwrap().1.transform.flip_h;
             self.run(Command::SetClip { clip: id, set: ClipPatch { flip_h: Some(v), ..Default::default() } });
         }
-        if btn(ui, seen, ic::FLIP_VERTICAL, "Balik atas bawah", "") {
+        if btn(ui, seen, ic::FLIP_VERTICAL, "Lật dọc", "") {
             let v = !one.as_ref().unwrap().1.transform.flip_v;
             self.run(Command::SetClip { clip: id, set: ClipPatch { flip_v: Some(v), ..Default::default() } });
         }
-        if btn(ui, seen, ic::ARROW_CLOCKWISE, "Putar 90 derajat", "") {
+        if btn(ui, seen, ic::ARROW_CLOCKWISE, "Xoay 90 độ", "") {
             self.turn(id);
         }
-        if btn(ui, video, ic::FILM_SLATE, "Potong per adegan", "") {
+        if btn(ui, video, ic::FILM_SLATE, "Tách theo cảnh", "") {
             self.split_scenes(id);
         }
         let many = ui.add_enabled_ui(sel, |ui| ui.menu_button(RichText::new(ic::STACK).size(17.0), |ui| self.join_menu(ui)).response).inner;
-        many.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, sel, "Gabungkan klip"));
-        many.on_hover_text("Gabung klip, klip gabungan, dan layar terbagi");
+        many.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, sel, "Gộp clip"));
+        many.on_hover_text("Gộp clip, clip ghép và chia đôi màn hình");
         // Di HP semua alat berderet ke samping dan bisa digulir.
         ui.with_layout(if self.small { egui::Layout::left_to_right(egui::Align::Center) } else { egui::Layout::right_to_left(egui::Align::Center) }, |ui| {
-            if ui.button("Paskan").on_hover_text("Tampilkan seluruh proyek").clicked() {
+            if ui.button("Vừa khít").on_hover_text("Hiển thị toàn bộ dự án").clicked() {
                 self.tl.fit = true;
             }
             let old = self.tl.zoom;
-            if btn(ui, true, ic::MAGNIFYING_GLASS_PLUS, "Perbesar", "Ctrl + roda mouse") {
+            if btn(ui, true, ic::MAGNIFYING_GLASS_PLUS, "Phóng to", "Ctrl + con lăn chuột") {
                 self.tl.zoom = (self.tl.zoom * 1.4).min(800.0);
             }
             if !self.small {
                 ui.spacing_mut().slider_width = 110.0;
                 let r = ui.add(egui::Slider::new(&mut self.tl.zoom, 2.0..=800.0).logarithmic(true).show_value(false));
-                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Perbesar timeline"));
+                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Phóng to timeline"));
             }
-            if btn(ui, true, ic::MAGNIFYING_GLASS_MINUS, "Perkecil", "") {
+            if btn(ui, true, ic::MAGNIFYING_GLASS_MINUS, "Thu nhỏ", "") {
                 self.tl.zoom = (self.tl.zoom / 1.4).max(2.0);
             }
             if self.tl.zoom != old {
@@ -178,7 +178,7 @@ impl App {
             }
             ui.separator();
             ui.menu_button(RichText::new(ic::PLUS).size(16.0), |ui| {
-                for (k, l) in [(TrackKind::Video, "Video"), (TrackKind::Audio, "Audio"), (TrackKind::Text, "Teks")] {
+                for (k, l) in [(TrackKind::Video, "Video"), (TrackKind::Audio, "Âm thanh"), (TrackKind::Text, "Văn bản")] {
                     if ui.button(format!("Track {l}")).clicked() {
                         self.run(Command::AddTrack { kind: k });
                         ui.close();
@@ -186,22 +186,22 @@ impl App {
                 }
             })
             .response
-            .on_hover_text("Tambah track");
+            .on_hover_text("Thêm track");
             let toggle = |ui: &mut egui::Ui, on: bool, icon: &str, name: &str, tip: &str| {
                 let r = ui.add(egui::Button::new(RichText::new(icon).size(17.0).color(if on { c.accent } else { c.dim })).fill(Color32::TRANSPARENT).min_size(super::theme::finger(ui)));
                 r.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, name));
                 r.on_hover_text(tip).clicked()
             };
-            if toggle(ui, self.settings.snap, ic::MAGNET, "Snap", "Snap: menempel ke tepi klip, penanda, dan garis putar (N)") {
+            if toggle(ui, self.settings.snap, ic::MAGNET, "Bắt dính", "Bắt dính: hút vào mép clip, dấu và đầu phát (N)") {
                 self.toggle_snap();
             }
-            if toggle(ui, self.settings.pack, ic::MAGNET_STRAIGHT, "Magnet track utama", "Magnet track utama: klip video utama selalu rapat tanpa celah (P)") {
+            if toggle(ui, self.settings.pack, ic::MAGNET_STRAIGHT, "Nam châm track chính", "Nam châm track chính: các clip video chính luôn xếp sát không khe hở (P)") {
                 self.toggle_pack();
             }
             let rec = self.recorder.is_some();
             let m = ui.add(egui::Button::new(RichText::new(if rec { ic::STOP_CIRCLE } else { ic::MICROPHONE }).size(17.0).color(if rec { c.danger } else { c.text })).fill(Color32::TRANSPARENT).min_size(super::theme::finger(ui)));
-            m.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, if rec { "Berhenti merekam" } else { "Rekam suara" }));
-            if m.on_hover_text(if rec { "Berhenti dan simpan rekaman" } else { "Rekam suara dari mikrofon di garis putar" }).clicked() {
+            m.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, if rec { "Dừng ghi âm" } else { "Ghi âm" }));
+            if m.on_hover_text(if rec { "Dừng và lưu bản ghi" } else { "Ghi âm từ micro tại đầu phát" }).clicked() {
                 self.toggle_record();
             }
         });
@@ -212,16 +212,16 @@ impl App {
         let many = self.selection.len() > 1;
         let group = self.selection.iter().any(|c| self.p.clip(*c).is_some_and(|c| matches!(c.content, Content::Group(_))));
         if !many && !group {
-            ui.label("Pilih beberapa klip dulu dengan Ctrl + klik.");
+            ui.label("Hãy chọn nhiều clip trước bằng Ctrl + nhấp.");
         }
-        for (on, l, key, f) in [(many, "Gabung klip", "", App::merge as fn(&mut App)), (many, "Klip gabungan", "Ctrl+G", App::group), (group, "Urai klip gabungan", "Ctrl+Shift+G", App::ungroup)] {
+        for (on, l, key, f) in [(many, "Gộp clip", "", App::merge as fn(&mut App)), (many, "Clip ghép", "Ctrl+G", App::group), (group, "Tách clip ghép", "Ctrl+Shift+G", App::ungroup)] {
             if ui.add_enabled(on, egui::Button::new(l).shortcut_text(key)).clicked() {
                 f(self);
                 ui.close();
             }
         }
         ui.add_enabled_ui(many, |ui| {
-            ui.menu_button("Layar terbagi", |ui| {
+            ui.menu_button("Chia đôi màn hình", |ui| {
                 ui.set_max_width(230.0);
                 ui.horizontal_wrapped(|ui| {
                     for l in Layout::ALL {
@@ -248,7 +248,7 @@ impl App {
         let w = (r.width() as f64 * view / (far + view)).max(32.0) as f32;
         let knob = |s: f64| Rect::from_min_size(pos2(r.left() + (s / far).min(1.0) as f32 * (r.width() - w), r.top()), vec2(w, r.height()));
         let resp = ui.interact(r, ui.scope_id().with("geser"), Sense::drag());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ScrollBar, true, "Geser timeline"));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ScrollBar, true, "Thanh cuộn timeline"));
         match resp.interact_pointer_pos().filter(|_| resp.dragged()) {
             Some(q) => {
                 let k = knob(self.tl.scroll);
@@ -331,7 +331,7 @@ impl App {
         // Penggaris
         let ruler = Rect::from_min_size(lane.min, vec2(lane.width(), RULER));
         let rr = ui.interact(ruler, ui.scope_id().with("penggaris"), Sense::click_and_drag());
-        rr.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Penggaris waktu"));
+        rr.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Thước thời gian"));
         if (rr.clicked() || rr.dragged() && !hp)
             && let Some(q) = rr.interact_pointer_pos()
         {
@@ -436,13 +436,13 @@ impl App {
                     self.clip(ui, &p, t, cl, r, lr, c, &mut cmds);
                 }
                 if hp && Some(t.id) == p.tracks.iter().find(|t| t.kind == TrackKind::Video).map(|t| t.id) {
-                    if t.clips.is_empty() && prompt(ui, row, x_of(0), ic::PLUS, "Tambahkan video atau foto", c) {
+                    if t.clips.is_empty() && prompt(ui, row, x_of(0), ic::PLUS, "Thêm video hoặc ảnh", c) {
                         add = Some(Lack::Media);
                     }
                     // Tombol + putih selalu di tepi kanan track utama.
                     let b = Rect::from_center_size(pos2(row.right() - 26.0, row.center().y), vec2(34.0, 34.0));
                     let r = ui.interact(b, egui::Id::unique("tambah-klip"), Sense::click());
-                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Tambah klip"));
+                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Thêm clip"));
                     ui.painter().rect_filled(b, 7, Color32::WHITE);
                     ui.painter().text(b.center(), Align2::CENTER_CENTER, ic::PLUS, FontId::proportional(20.0), Color32::from_gray(20));
                     if r.clicked() {
@@ -451,7 +451,7 @@ impl App {
                 }
             }
             if hp {
-                for (k, icon, l, what) in [(TrackKind::Audio, ic::MUSIC_NOTE, "Tambahkan audio", Lack::Audio), (TrackKind::Text, ic::TEXT_T, "Tambahkan teks", Lack::Text)] {
+                for (k, icon, l, what) in [(TrackKind::Audio, ic::MUSIC_NOTE, "Thêm âm thanh", Lack::Audio), (TrackKind::Text, ic::TEXT_T, "Thêm văn bản", Lack::Text)] {
                     if empty(k) {
                         let (row, _) = ui.allocate_exact_size(vec2(body.width(), 32.0), Sense::hover());
                         if prompt(ui, row, x_of(0), icon, l, c) {
@@ -591,7 +591,7 @@ impl App {
                     }
                     let (a, b) = if e == Edge::Start { (x.min(cl.end() - fr), cl.end()) } else { (cl.start, x.max(cl.start + fr)) };
                     lp.rect(Rect::from_min_max(pos2(x_of(a), own.top() + 1.0), pos2(x_of(b), own.bottom() - 1.0)), 5, c.accent.gamma_multiply(0.2), Stroke::new(2.0, c.accent), StrokeKind::Inside);
-                    lp.text(pos2(x_of(if e == Edge::Start { a } else { b }), own.top() - 3.0), Align2::CENTER_BOTTOM, format!("{:.2} dtk{}", secs(b - a), if ripple { " · rapatkan" } else { "" }), FontId::proportional(12.0), c.text);
+                    lp.text(pos2(x_of(if e == Edge::Start { a } else { b }), own.top() - 3.0), Align2::CENTER_BOTTOM, format!("{:.2} giây{}", secs(b - a), if ripple { " · dồn sát" } else { "" }), FontId::proportional(12.0), c.text);
                     if up {
                         let old = if e == Edge::Start { cl.start } else { cl.end() };
                         if x != old {
@@ -645,15 +645,15 @@ impl App {
                     }
                 };
                 let set = |muted, hidden, locked| Command::SetTrack { track: t.id, name: None, muted, hidden, locked };
-                act(ui, if t.locked { "Buka kunci" } else { "Kunci" }, set(None, None, Some(!t.locked)));
+                act(ui, if t.locked { "Mở khóa" } else { "Khóa" }, set(None, None, Some(!t.locked)));
                 if t.kind != TrackKind::Text {
-                    act(ui, if t.muted { "Bunyikan" } else { "Bisukan" }, set(Some(!t.muted), None, None));
+                    act(ui, if t.muted { "Bật tiếng" } else { "Tắt tiếng" }, set(Some(!t.muted), None, None));
                 }
                 if t.kind != TrackKind::Audio {
-                    act(ui, if t.hidden { "Tampilkan" } else { "Sembunyikan" }, set(None, Some(!t.hidden), None));
+                    act(ui, if t.hidden { "Hiện" } else { "Ẩn" }, set(None, Some(!t.hidden), None));
                 }
-                act(ui, "Rapatkan celah", Command::CloseGaps { track: t.id });
-                act(ui, "Hapus track", Command::DeleteTrack { track: t.id });
+                act(ui, "Xóa khoảng trống", Command::CloseGaps { track: t.id });
+                act(ui, "Xóa track", Command::DeleteTrack { track: t.id });
             });
         } else {
             h.label(RichText::new(icon).color(c.dim)).on_hover_text(&t.name);
@@ -669,22 +669,22 @@ impl App {
                 r.on_hover_text(format!("{tip} {}", t.name)).clicked()
             };
             ui.menu_button(RichText::new(ic::DOTS_THREE_VERTICAL).color(c.dim), |ui| {
-                if ui.button("Rapatkan celah").clicked() {
+                if ui.button("Xóa khoảng trống").clicked() {
                     cmds.push(Command::CloseGaps { track: t.id });
                     ui.close();
                 }
-                if ui.button(RichText::new("Hapus track").color(c.danger)).clicked() {
+                if ui.button(RichText::new("Xóa track").color(c.danger)).clicked() {
                     cmds.push(Command::DeleteTrack { track: t.id });
                     ui.close();
                 }
             });
-            if b(ui, if t.locked { ic::LOCK_SIMPLE } else { ic::LOCK_SIMPLE_OPEN }, t.locked, if t.locked { "Buka kunci" } else { "Kunci" }) {
+            if b(ui, if t.locked { ic::LOCK_SIMPLE } else { ic::LOCK_SIMPLE_OPEN }, t.locked, if t.locked { "Mở khóa" } else { "Khóa" }) {
                 cmds.push(set(None, None, Some(!t.locked)));
             }
-            if t.kind != TrackKind::Text && b(ui, if t.muted { ic::SPEAKER_SLASH } else { ic::SPEAKER_HIGH }, t.muted, if t.muted { "Bunyikan" } else { "Bisukan" }) {
+            if t.kind != TrackKind::Text && b(ui, if t.muted { ic::SPEAKER_SLASH } else { ic::SPEAKER_HIGH }, t.muted, if t.muted { "Bật tiếng" } else { "Tắt tiếng" }) {
                 cmds.push(set(Some(!t.muted), None, None));
             }
-            if t.kind != TrackKind::Audio && b(ui, if t.hidden { ic::EYE_SLASH } else { ic::EYE }, t.hidden, if t.hidden { "Tampilkan" } else { "Sembunyikan" }) {
+            if t.kind != TrackKind::Audio && b(ui, if t.hidden { ic::EYE_SLASH } else { ic::EYE }, t.hidden, if t.hidden { "Hiện" } else { "Ẩn" }) {
                 cmds.push(set(None, Some(!t.hidden), None));
             }
         });
@@ -705,7 +705,7 @@ impl App {
         let selected = self.selection.contains(&cl.id);
         let id = ui.scope_id().with(("klip", cl.id));
         let resp = ui.interact(vis, id, if t.locked || (self.small && !selected) { Sense::click() } else { Sense::click_and_drag() });
-        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, format!("Klip {name}")));
+        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, format!("Clip {name}")));
         let dim = t.hidden || (t.kind == TrackKind::Audio && t.muted);
         paint.rect_filled(r, 5, if dim { base.gamma_multiply(0.4) } else { base });
 
@@ -788,7 +788,7 @@ impl App {
             label.clear();
         }
         if bare && selected {
-            paint.text(r.right_top() + vec2(-20.0, 4.0), Align2::RIGHT_TOP, format!("{:.1} dtk", secs(cl.duration())), FontId::proportional(11.0), Color32::WHITE);
+            paint.text(r.right_top() + vec2(-20.0, 4.0), Align2::RIGHT_TOP, format!("{:.1} giây", secs(cl.duration())), FontId::proportional(11.0), Color32::WHITE);
         }
         let ty = if t.kind == TrackKind::Text || cl.content == Content::Adjust { r.center().y - 7.0 } else { r.top() + 2.0 };
         paint.text(pos2(r.left().max(lane.left()) + 8.0, ty), Align2::LEFT_TOP, label, FontId::proportional(11.5), c.text);
@@ -829,19 +829,19 @@ impl App {
                     ui.close();
                 }
             };
-            act(ui, "Potong di garis putar", Command::SplitClip { clip: Some(cl.id), at: secs(self.playhead) });
-            act(ui, "Potong semua track (Ctrl+Shift+B)", Command::SplitClip { clip: None, at: secs(self.playhead) });
-            act(ui, "Gandakan", Command::DuplicateClip { clip: cl.id });
+            act(ui, "Tách tại đầu phát", Command::SplitClip { clip: Some(cl.id), at: secs(self.playhead) });
+            act(ui, "Tách tất cả track (Ctrl+Shift+B)", Command::SplitClip { clip: None, at: secs(self.playhead) });
+            act(ui, "Nhân đôi", Command::DuplicateClip { clip: cl.id });
             if media.is_some_and(|m| m.has_audio) {
                 if media.is_some_and(|m| m.kind == MediaKind::Video) {
-                    act(ui, "Pisahkan audio", Command::DetachAudio { clip: cl.id });
+                    act(ui, "Tách âm thanh", Command::DetachAudio { clip: cl.id });
                 }
-                act(ui, "Cari ketukan musik", Command::AddBeats { clip: cl.id });
-                act(ui, "Buang bagian hening", Command::RemoveSilence { clip: cl.id, threshold_db: -38.0, min_silence: 0.6, padding: 0.12 });
+                act(ui, "Tìm nhịp nhạc", Command::AddBeats { clip: cl.id });
+                act(ui, "Xóa khoảng lặng", Command::RemoveSilence { clip: cl.id, threshold_db: -38.0, min_silence: 0.6, padding: 0.12 });
             }
             ui.separator();
-            act(ui, "Hapus", Command::DeleteClips { clips: vec![cl.id], ripple: false });
-            act(ui, "Hapus dan rapatkan", Command::DeleteClips { clips: vec![cl.id], ripple: true });
+            act(ui, "Xóa", Command::DeleteClips { clips: vec![cl.id], ripple: false });
+            act(ui, "Xóa và dồn sát", Command::DeleteClips { clips: vec![cl.id], ripple: true });
             if self.selection.len() > 1 || matches!(cl.content, Content::Group(_)) {
                 ui.separator();
                 self.join_menu(ui);

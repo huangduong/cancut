@@ -78,12 +78,12 @@ impl App {
         self.sounds.now = Some((key.into(), None));
         let (dir, mixer, k) = (self.made_dir(), self.sounds.mixer.clone(), key.to_string());
         self.background(
-            "Menyiapkan contoh suara".into(),
+            "Đang chuẩn bị bản nghe thử".into(),
             move |l, j| {
                 let m = make(&dir, j)?;
                 l.wait_ready(&l.asset(&m), &j.cancel)?;
                 let mut e = Editor::new(Project::new("contoh", "contoh"));
-                let id = e.apply(&Command::AddMedia { media: m }, &NoServices)?["media"].as_u64().ok_or_else(|| anyhow!("Suaranya tidak bisa diputar"))?;
+                let id = e.apply(&Command::AddMedia { media: m }, &NoServices)?["media"].as_u64().ok_or_else(|| anyhow!("Không thể phát âm thanh này"))?;
                 e.apply(&Command::AddClip { media: id, track: None, start: Some(0.0), src_in: None, src_out: None }, &NoServices)?;
                 Ok((Arc::new(mixer.build(e.project(), l, true)?), e.project().duration()))
             },
@@ -120,7 +120,7 @@ impl App {
     fn place(&mut self, name: &str, make: Make) {
         self.hush();
         let (at, dir) = (self.playhead, self.made_dir());
-        self.background(format!("Menyiapkan {name}"), move |_, j| Ok(vec![(at, make(&dir, j)?)]), Msg::Spoken);
+        self.background(format!("Đang chuẩn bị {name}"), move |_, j| Ok(vec![(at, make(&dir, j)?)]), Msg::Spoken);
     }
     /// Satu baris suara: putar contoh, nama, keterangan, dan tombol tambah.
     fn sound_row(&mut self, ui: &mut egui::Ui, key: &str, name: &str, about: &str, tip: &str, make: impl Fn() -> Make) {
@@ -133,13 +133,13 @@ impl App {
                         ui.add_sized(super::theme::finger(ui), egui::Spinner::new().size(16.0));
                     }
                     _ => {
-                        if icon_btn(ui, true, if now.is_some() { ic::STOP } else { ic::PLAY }, &format!("{} {name}", if now.is_some() { "Hentikan" } else { "Dengar" }), "") {
+                        if icon_btn(ui, true, if now.is_some() { ic::STOP } else { ic::PLAY }, &format!("{} {name}", if now.is_some() { "Dừng" } else { "Nghe thử" }), "") {
                             self.sample(key, make());
                         }
                     }
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if icon_btn(ui, true, ic::PLUS, &format!("Pakai {name}"), "taruh di garis putar") {
+                    if icon_btn(ui, true, ic::PLUS, &format!("Dùng {name}"), "đặt tại con trỏ phát") {
                         self.place(name, make());
                     }
                     ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
@@ -160,14 +160,14 @@ impl App {
         });
     }
     fn search_box(&mut self, ui: &mut egui::Ui) -> String {
-        let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(format!("{} Cari", ic::MAGNIFYING_GLASS)).desired_width(ui.available_width() - 8.0));
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Cari"));
+        let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(format!("{} Tìm kiếm", ic::MAGNIFYING_GLASS)).desired_width(ui.available_width() - 8.0));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tìm kiếm"));
         self.search.trim().to_lowercase()
     }
 
     pub(super) fn music_library(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(RichText::new("Musik buatan CanCut sendiri: bebas dipakai di video apa pun, tanpa menyebut pembuat.").color(c.dim).small());
+        ui.label(RichText::new("Nhạc do CanCut tự tạo: thoải mái dùng cho mọi video, không cần ghi nguồn.").color(c.dim).small());
         let q = self.search_box(ui);
         if q.is_empty() {
             Self::chips(ui, &Mood::ALL.map(Mood::label), &mut self.sounds.mood);
@@ -175,7 +175,7 @@ impl App {
         let mood = Mood::ALL[self.sounds.mood];
         egui::ScrollArea::vertical().id_salt(("musik", self.sounds.mood)).auto_shrink(false).show(ui, |ui| {
             for s in Song::all().into_iter().filter(|s| if q.is_empty() { s.mood == mood } else { format!("{} {}", s.name(), s.mood.label()).to_lowercase().contains(&q) }) {
-                self.sound_row(ui, &s.id(), s.name(), &format!("{} · {:.0} BPM · {}", s.mood.label(), s.bpm(), clock(ticks(s.seconds() as f64))), "Musik buatan CanCut", || song(s));
+                self.sound_row(ui, &s.id(), s.name(), &format!("{} · {:.0} BPM · {}", s.mood.label(), s.bpm(), clock(ticks(s.seconds() as f64))), "Nhạc do CanCut tạo", || song(s));
             }
         });
     }
@@ -187,7 +187,7 @@ impl App {
         let g = self.sounds.group;
         egui::ScrollArea::vertical().id_salt(("efek-suara", g)).auto_shrink(false).show(ui, |ui| {
             for (i, x) in SFX.iter().enumerate().filter(|(_, x)| if q.is_empty() { x.group == g } else { format!("{} {}", x.name, SFX_GROUPS[x.group]).to_lowercase().contains(&q) }) {
-                self.sound_row(ui, &format!("efek{i}"), x.name, &format!("{} · {:.1} dtk", SFX_GROUPS[x.group], x.seconds()), "Efek suara buatan CanCut", || effect(i));
+                self.sound_row(ui, &format!("efek{i}"), x.name, &format!("{} · {:.1} giây", SFX_GROUPS[x.group], x.seconds()), "Hiệu ứng âm thanh do CanCut tạo", || effect(i));
             }
         });
     }
@@ -197,7 +197,7 @@ impl App {
     fn search_online(&mut self, page: u32) {
         let (q, music) = (self.sounds.query.clone(), !self.sounds.effects);
         (self.sounds.busy, self.sounds.page) = (true, page);
-        self.background("Mencari suara".into(), move |_, _| crate::pustaka::search(&q, music, page), Msg::Hits);
+        self.background("Đang tìm âm thanh".into(), move |_, _| crate::pustaka::search(&q, music, page), Msg::Hits);
     }
     pub(crate) fn hits(&mut self, r: Result<(Vec<Hit>, u64), String>) {
         let s = &mut self.sounds;
@@ -215,18 +215,18 @@ impl App {
     }
     pub(super) fn sound_online(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(RichText::new("Ratusan ribu suara berlisensi bebas dari Openverse. Hanya kata yang dicari yang dikirim.").color(c.dim).small());
+        ui.label(RichText::new("Hàng trăm nghìn âm thanh miễn phí bản quyền từ Openverse. Chỉ từ khóa tìm kiếm được gửi đi.").color(c.dim).small());
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.sounds.effects, false, "Lagu");
-            ui.selectable_value(&mut self.sounds.effects, true, "Efek");
+            ui.selectable_value(&mut self.sounds.effects, false, "Bài hát");
+            ui.selectable_value(&mut self.sounds.effects, true, "Hiệu ứng");
         });
         let mut go = false;
         ui.horizontal(|ui| {
             let w = ui.available_width() - 66.0;
-            let r = ui.add(egui::TextEdit::singleline(&mut self.sounds.query).hint_text("Misalnya: happy guitar").desired_width(w));
-            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Cari suara daring"));
+            let r = ui.add(egui::TextEdit::singleline(&mut self.sounds.query).hint_text("Ví dụ: happy guitar").desired_width(w));
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tìm âm thanh trực tuyến"));
             go = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            go |= ui.add_enabled(!self.sounds.busy, egui::Button::new("Cari")).clicked();
+            go |= ui.add_enabled(!self.sounds.busy, egui::Button::new("Tìm")).clicked();
         });
         if go && !self.sounds.busy && !self.sounds.query.trim().is_empty() {
             self.search_online(1);
@@ -234,14 +234,14 @@ impl App {
         if self.sounds.busy {
             ui.spinner();
         } else if self.sounds.asked && self.sounds.hits.is_empty() {
-            ui.label(RichText::new("Tidak ketemu. Coba kata lain dalam bahasa Inggris.").color(c.dim));
+            ui.label(RichText::new("Không tìm thấy. Hãy thử từ khóa khác bằng tiếng Anh.").color(c.dim));
         }
         let hits = self.sounds.hits.clone();
         egui::ScrollArea::vertical().id_salt("daring").auto_shrink(false).show(ui, |ui| {
             for h in &hits {
                 self.sound_row(ui, &h.url, &h.title, &format!("{} · {} · {}", h.creator, h.license, clock(ticks(h.seconds as f64))), &h.credit, || online(h.clone()));
             }
-            if !hits.is_empty() && (hits.len() as u64) < self.sounds.total && !self.sounds.busy && ui.button("Tampilkan lagi").clicked() {
+            if !hits.is_empty() && (hits.len() as u64) < self.sounds.total && !self.sounds.busy && ui.button("Hiển thị thêm").clicked() {
                 self.search_online(self.sounds.page + 1);
             }
         });
@@ -258,25 +258,25 @@ impl App {
     }
     pub(super) fn copyright(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(RichText::new("Memeriksa lisensi dan keterangan di dalam tiap file suara proyek ini, di perangkat ini.").color(c.dim));
-        if wide(ui, !self.sounds.checking, if self.sounds.checking { "Memeriksa…" } else { "Periksa hak cipta" }) {
+        ui.label(RichText::new("Kiểm tra giấy phép và thông tin trong từng tệp âm thanh của dự án ngay trên thiết bị này.").color(c.dim));
+        if wide(ui, !self.sounds.checking, if self.sounds.checking { "Đang kiểm tra…" } else { "Kiểm tra bản quyền" }) {
             let used: std::collections::BTreeSet<u64> = self.p.all_clips().iter().filter(|c| !c.muted).filter_map(|c| c.media_id()).collect();
             let v: Vec<Media> = self.p.media.iter().filter(|m| m.has_audio && used.contains(&m.id)).cloned().collect();
             let dir = self.made_dir();
             self.sounds.checking = true;
-            self.background("Memeriksa hak cipta".into(), move |_, _| Ok(v.iter().map(|m| crate::pustaka::rights(m, &[&dir])).zip(&v).map(|((r, s), m)| (m.name.clone(), r, s)).collect()), Msg::Rights);
+            self.background("Đang kiểm tra bản quyền".into(), move |_, _| Ok(v.iter().map(|m| crate::pustaka::rights(m, &[&dir])).zip(&v).map(|((r, s), m)| (m.name.clone(), r, s)).collect()), Msg::Rights);
         }
         let Some(v) = self.sounds.rights.clone() else { return };
         if v.is_empty() {
-            ui.label("Tidak ada suara di timeline.");
+            ui.label("Không có âm thanh nào trên timeline.");
         }
         egui::ScrollArea::vertical().id_salt("hak").auto_shrink([false, true]).show(ui, |ui| {
             for (n, r, s) in &v {
                 let (icon, col, l) = match r {
-                    Rights::Own => (ic::CHECK_CIRCLE, c.ok, "Aman dipakai"),
-                    Rights::Credit => (ic::INFO, c.accent, "Boleh dipakai, sebutkan pembuatnya"),
-                    Rights::Unknown => (ic::QUESTION, c.dim, "Belum diketahui"),
-                    Rights::Risk => (ic::WARNING, c.danger, "Kemungkinan lagu berhak cipta"),
+                    Rights::Own => (ic::CHECK_CIRCLE, c.ok, "An toàn để sử dụng"),
+                    Rights::Credit => (ic::INFO, c.accent, "Được phép dùng, cần ghi tên tác giả"),
+                    Rights::Unknown => (ic::QUESTION, c.dim, "Chưa rõ"),
+                    Rights::Risk => (ic::WARNING, c.danger, "Có thể là nhạc có bản quyền"),
                 };
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(icon).color(col).size(17.0));
@@ -289,11 +289,11 @@ impl App {
                 });
             }
             let credit: Vec<&str> = v.iter().filter(|x| x.1 == Rights::Credit).map(|x| x.2.as_str()).collect();
-            if !credit.is_empty() && ui.button(format!("{} Salin daftar kredit", ic::COPY)).on_hover_text("Tempel di keterangan video saat mengunggah").clicked() {
+            if !credit.is_empty() && ui.button(format!("{} Sao chép danh sách ghi nguồn", ic::COPY)).on_hover_text("Dán vào phần mô tả video khi tải lên").clicked() {
                 ui.ctx().copy_text(credit.join("\n"));
-                self.say("Daftar kredit disalin");
+                self.say("Đã sao chép danh sách ghi nguồn");
             }
-            ui.label(RichText::new("Ini bukan pemindai lagu milik TikTok atau YouTube. Kedua situs itu tetap memeriksa sendiri saat video diunggah.").color(c.dim).small());
+            ui.label(RichText::new("Đây không phải công cụ quét nhạc của TikTok hay YouTube. Các nền tảng đó vẫn tự kiểm tra riêng khi bạn đăng video.").color(c.dim).small());
         });
     }
 
@@ -301,33 +301,33 @@ impl App {
 
     pub(super) fn record_tab(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(RichText::new("Suara mikrofon disimpan di perangkat ini dan masuk ke timeline di garis putar. Video ikut berputar saat merekam; pakai earphone supaya suaranya tidak ikut terekam.").color(c.dim));
+        ui.label(RichText::new("Âm thanh micro được lưu trên thiết bị này và đưa vào timeline tại con trỏ phát. Video sẽ phát cùng lúc khi ghi âm; hãy đeo tai nghe để tránh lọt tiếng.").color(c.dim));
         let now = self.recorder.as_ref().map(|r| (r.1.seconds(), r.1.level()));
         if let Some((s, l)) = now {
-            ui.label(bold(format!("{} {:.1} dtk", ic::RECORD, s)).color(c.danger).size(16.0));
+            ui.label(bold(format!("{} {:.1} giây", ic::RECORD, s)).color(c.danger).size(16.0));
             ui.add(egui::ProgressBar::new(l.min(1.0)).desired_height(6.0));
             ui.ctx().request_repaint();
         }
-        if wide(ui, true, if now.is_some() { "Berhenti dan simpan" } else { "Mulai merekam" }) {
+        if wide(ui, true, if now.is_some() { "Dừng và lưu" } else { "Bắt đầu ghi âm" }) {
             self.prompter.trial = None;
             self.toggle_record();
         }
         ui.separator();
-        ui.label(bold("Teleprompter"));
-        let r = ui.add(egui::TextEdit::multiline(&mut self.prompter.text).desired_rows(5).desired_width(f32::INFINITY).hint_text("Tempel naskah di sini. Saat merekam, naskahnya bergulir di atas pratinjau."));
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Naskah"));
+        ui.label(bold("Máy nhắc chữ"));
+        let r = ui.add(egui::TextEdit::multiline(&mut self.prompter.text).desired_rows(5).desired_width(f32::INFINITY).hint_text("Dán kịch bản vào đây. Khi ghi âm, kịch bản sẽ tự cuộn phía trên bản xem trước."));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Kịch bản"));
         ui.horizontal(|ui| {
-            ui.label("Laju baca");
+            ui.label("Tốc độ đọc");
             ui.spacing_mut().slider_width = (ui.available_width() - 110.0).max(50.0);
-            ui.add(egui::Slider::new(&mut self.prompter.speed, 60.0..=260.0).fixed_decimals(0).suffix(" kata/mnt"));
+            ui.add(egui::Slider::new(&mut self.prompter.speed, 60.0..=260.0).fixed_decimals(0).suffix(" từ/phút"));
         });
         ui.horizontal(|ui| {
-            ui.label("Besar huruf");
+            ui.label("Cỡ chữ");
             ui.spacing_mut().slider_width = (ui.available_width() - 60.0).max(50.0);
             ui.add(egui::Slider::new(&mut self.prompter.size, 14.0..=48.0).fixed_decimals(0));
         });
         let on = self.prompter.trial.is_some();
-        if ui.add_enabled(!self.prompter.text.trim().is_empty() && now.is_none(), egui::Button::new(if on { "Berhenti mencoba" } else { "Coba gulirannya" })).clicked() {
+        if ui.add_enabled(!self.prompter.text.trim().is_empty() && now.is_none(), egui::Button::new(if on { "Dừng thử" } else { "Chạy thử" })).clicked() {
             self.prompter.trial = (!on).then(|| ui.input(|i| i.time));
         }
     }

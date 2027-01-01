@@ -60,23 +60,23 @@ type Item = (&'static str, &'static str, Do);
 
 /// Deretan utama, urutannya seperti di aplikasi asli.
 const ROOT: [Item; 17] = [
-    (ic::SCISSORS, "Edit", Do::Edit),
-    (ic::MUSIC_NOTE, "Audio", Do::Tab(Tab::Audio)),
-    (ic::TEXT_T, "Teks", Do::Tab(Tab::Text)),
-    (ic::SHOOTING_STAR, "Efek", Do::Tab(Tab::Effect)),
-    (ic::PICTURE_IN_PICTURE, "Overlay", Do::Overlay),
-    (ic::CLOSED_CAPTIONING, "Keterangan", Do::Tab(Tab::Subtitle)),
-    (ic::SPARKLE, "Asisten AI", Do::Tab(Tab::Agent)),
-    (ic::CIRCLE_HALF, "Filter", Do::Tab(Tab::Filter)),
-    (ic::SLIDERS_HORIZONTAL, "Penyesuaian", Do::Tab(Tab::Adjust)),
-    (ic::ARROWS_LEFT_RIGHT, "Transisi", Do::Tab(Tab::Transition)),
-    (ic::STICKER, "Stiker", Do::Tab(Tab::Sticker)),
-    (ic::FRAME_CORNERS, "Rasio aspek", Do::Ratio),
-    (ic::PAINT_BUCKET, "Latar", Do::Canvas),
-    (ic::FILM_STRIP, "Media", Do::Tab(Tab::Media)),
-    (ic::MICROPHONE, "Rekam suara", Do::Record),
-    (ic::BOOKMARK_SIMPLE, "Penanda", Do::Marker),
-    (ic::SPLIT_VERTICAL, "Potong semua", Do::SplitAll),
+    (ic::SCISSORS, "Chỉnh sửa", Do::Edit),
+    (ic::MUSIC_NOTE, "Âm thanh", Do::Tab(Tab::Audio)),
+    (ic::TEXT_T, "Văn bản", Do::Tab(Tab::Text)),
+    (ic::SHOOTING_STAR, "Hiệu ứng", Do::Tab(Tab::Effect)),
+    (ic::PICTURE_IN_PICTURE, "Lớp phủ", Do::Overlay),
+    (ic::CLOSED_CAPTIONING, "Phụ đề", Do::Tab(Tab::Subtitle)),
+    (ic::SPARKLE, "Trợ lý AI", Do::Tab(Tab::Agent)),
+    (ic::CIRCLE_HALF, "Bộ lọc", Do::Tab(Tab::Filter)),
+    (ic::SLIDERS_HORIZONTAL, "Điều chỉnh", Do::Tab(Tab::Adjust)),
+    (ic::ARROWS_LEFT_RIGHT, "Chuyển cảnh", Do::Tab(Tab::Transition)),
+    (ic::STICKER, "Nhãn dán", Do::Tab(Tab::Sticker)),
+    (ic::FRAME_CORNERS, "Tỉ lệ khung hình", Do::Ratio),
+    (ic::PAINT_BUCKET, "Nền", Do::Canvas),
+    (ic::FILM_STRIP, "Phương tiện", Do::Tab(Tab::Media)),
+    (ic::MICROPHONE, "Ghi âm", Do::Record),
+    (ic::BOOKMARK_SIMPLE, "Đánh dấu", Do::Marker),
+    (ic::SPLIT_VERTICAL, "Cắt tất cả", Do::SplitAll),
 ];
 
 impl App {
@@ -138,29 +138,29 @@ impl App {
     fn phone_bar(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         ui.horizontal_centered(|ui| {
-            if icon_btn(ui, true, ic::X, "Daftar proyek", "") {
+            if icon_btn(ui, true, ic::X, "Danh sách dự án", "") {
                 self.close_project();
                 return;
             }
-            if icon_btn(ui, true, ic::MAGNIFYING_GLASS, "Cari alat", "") {
+            if icon_btn(ui, true, ic::MAGNIFYING_GLASS, "Tìm công cụ", "") {
                 self.search.clear();
                 self.sheet = if self.sheet == Some(Sheet::Search) { None } else { Some(Sheet::Search) };
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.add(egui::Button::new(bold("Ekspor").size(15.0).color(c.on_accent)).fill(c.accent).corner_radius(8).min_size(vec2(70.0, 34.0))).clicked() {
+                if ui.add(egui::Button::new(bold("Xuất").size(15.0).color(c.on_accent)).fill(c.accent).corner_radius(8).min_size(vec2(70.0, 34.0))).clicked() {
                     self.open_export();
                 }
                 let now = SIZES.iter().find(|s| s.0 == self.export.short).map_or("1080p", |s| s.1);
                 let m = ui.menu_button(bold(format!("{now} {}", ic::CARET_DOWN)), |ui| {
                     ui.set_min_width(250.0);
-                    ui.label(RichText::new("Resolusi").color(c.dim).small());
+                    ui.label(RichText::new("Độ phân giải").color(c.dim).small());
                     ui.horizontal_wrapped(|ui| {
                         ui.spacing_mut().item_spacing = vec2(4.0, 4.0);
                         for (s, l) in SIZES {
                             ui.selectable_value(&mut self.export.short, s, l);
                         }
                     });
-                    ui.label(RichText::new("Gambar per detik").color(c.dim).small());
+                    ui.label(RichText::new("Khung hình/giây").color(c.dim).small());
                     ui.horizontal(|ui| {
                         for f in FPS {
                             if ui.selectable_label(self.p.fps == f, f.to_string()).clicked() {
@@ -168,19 +168,19 @@ impl App {
                             }
                         }
                     });
-                    ui.label(RichText::new("Nama proyek").color(c.dim).small());
+                    ui.label(RichText::new("Tên dự án").color(c.dim).small());
                     self.name_edit(ui, Align2::LEFT_CENTER);
                     ui.separator();
-                    if ui.button(format!("{} Pengaturan", ic::GEAR)).clicked() {
+                    if ui.button(format!("{} Cài đặt", ic::GEAR)).clicked() {
                         self.show_settings = true;
                         ui.close();
                     }
-                    if ui.button(format!("{} Simpan gambar ini", ic::IMAGE)).clicked() {
+                    if ui.button(format!("{} Lưu ảnh này", ic::IMAGE)).clicked() {
                         self.save_still();
                         ui.close();
                     }
                 });
-                m.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Resolusi dan pengaturan"));
+                m.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Độ phân giải và cài đặt"));
                 self.update_pill(ui);
                 self.job_status(ui);
             });
@@ -193,7 +193,7 @@ impl App {
         let bar = ui.max_rect();
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            if icon_btn(ui, true, ic::CORNERS_OUT, "Layar penuh", "") {
+            if icon_btn(ui, true, ic::CORNERS_OUT, "Toàn màn hình", "") {
                 self.set_full(ui.ctx(), true);
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -201,15 +201,15 @@ impl App {
                     let e = self.editor.lock().unwrap();
                     (e.undo_label().is_some(), e.redo_label().is_some())
                 };
-                if icon_btn(ui, r, ic::ARROW_U_UP_RIGHT, "Ulangi", "") {
+                if icon_btn(ui, r, ic::ARROW_U_UP_RIGHT, "Làm lại", "") {
                     self.redo();
                 }
-                if icon_btn(ui, u, ic::ARROW_U_UP_LEFT, "Urungkan", "") {
+                if icon_btn(ui, u, ic::ARROW_U_UP_LEFT, "Hoàn tác", "") {
                     self.undo();
                 }
                 let on = self.settings.pack;
                 let (r, resp) = ui.allocate_exact_size(vec2(46.0, 36.0), Sense::click());
-                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, "Magnet track utama"));
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, on, "Nam châm rãnh chính"));
                 ui.painter().text(r.center() - vec2(7.0, 0.0), Align2::CENTER_CENTER, ic::MAGNET_STRAIGHT, FontId::proportional(19.0), if on { c.accent } else { c.text });
                 ui.painter().text(r.center() + vec2(12.0, 6.0), Align2::CENTER_CENTER, if on { "ON" } else { "OFF" }, FontId::new(9.0, FontFamily::Name("bold".into())), if on { c.accent } else { c.dim });
                 if resp.clicked() {
@@ -220,7 +220,7 @@ impl App {
         let play = self.player.playing();
         let b = egui::Button::new(RichText::new(if play { ic::PAUSE } else { ic::PLAY }).size(23.0)).fill(Color32::TRANSPARENT);
         let r = ui.place(Rect::from_center_size(bar.center(), vec2(56.0, 38.0)), b);
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, if play { "Jeda" } else { "Putar" }));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, if play { "Tạm dừng" } else { "Phát" }));
         if r.clicked() {
             self.toggle_play();
         }
@@ -234,7 +234,7 @@ impl App {
         }
         let r = Rect::from_center_size(all.left_bottom() + vec2(32.0, -32.0), vec2(44.0, 44.0));
         let resp = ui.interact(r, egui::Id::unique("asisten"), Sense::click());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Buka Agent AI"));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Mở AI Agent"));
         ui.painter().circle(r.center(), 21.0, c.raised, egui::Stroke::new(1.0, c.line));
         ui.painter().text(r.center(), Align2::CENTER_CENTER, ic::SPARKLE, FontId::proportional(22.0), c.accent);
         if resp.clicked() {
@@ -254,57 +254,57 @@ impl App {
         let group = matches!(cl.content, Content::Group(_));
         let mut v: Vec<Item> = vec![];
         if self.multi || self.selection.len() > 1 {
-            v.extend([(ic::CHECKS, "Pilih banyak", Do::Multi), (ic::ARROWS_MERGE, "Gabung klip", Do::Merge), (ic::STACK, "Klip gabungan", Do::Group), (ic::SQUARES_FOUR, "Layar terbagi", Do::Screens), (ic::TRASH, "Hapus", Do::Delete), (ic::ARROWS_IN_LINE_HORIZONTAL, "Hapus dan rapatkan", Do::Ripple)]);
+            v.extend([(ic::CHECKS, "Chọn nhiều", Do::Multi), (ic::ARROWS_MERGE, "Gộp clip", Do::Merge), (ic::STACK, "Clip ghép", Do::Group), (ic::SQUARES_FOUR, "Chia màn hình", Do::Screens), (ic::TRASH, "Xóa", Do::Delete), (ic::ARROWS_IN_LINE_HORIZONTAL, "Xóa và thu gọn", Do::Ripple)]);
             return v;
         }
         if cl.text().is_some() {
-            v.push((ic::PENCIL_SIMPLE, "Atur klip", Do::Side(Side::Picture, 0)));
+            v.push((ic::PENCIL_SIMPLE, "Chỉnh clip", Do::Side(Side::Picture, 0)));
         }
-        v.push((ic::SCISSORS, "Potong", Do::Split));
+        v.push((ic::SCISSORS, "Cắt", Do::Split));
         if kind.is_some_and(|k| k != MediaKind::Image) || group {
-            v.push((ic::GAUGE, "Kecepatan", Do::Side(Side::Speed, 0)));
+            v.push((ic::GAUGE, "Tốc độ", Do::Side(Side::Speed, 0)));
         }
         if sound || group {
-            v.push((ic::SPEAKER_HIGH, "Volume", Do::Side(Side::Audio, 0)));
+            v.push((ic::SPEAKER_HIGH, "Âm lượng", Do::Side(Side::Audio, 0)));
         }
         let seen = t.kind != TrackKind::Audio;
         if seen && cl.content != Content::Adjust {
-            v.push((ic::PLAY_CIRCLE, "Animasi", Do::Side(Side::Anim, 0)));
+            v.push((ic::PLAY_CIRCLE, "Hoạt ảnh", Do::Side(Side::Anim, 0)));
         }
         if seen {
-            v.push((ic::SHOOTING_STAR, "Efek", Do::Tab(Tab::Effect)));
+            v.push((ic::SHOOTING_STAR, "Hiệu ứng", Do::Tab(Tab::Effect)));
         }
-        v.push((ic::TRASH, "Hapus", Do::Delete));
+        v.push((ic::TRASH, "Xóa", Do::Delete));
         let visual = seen && media.is_some();
         if visual {
-            v.extend([(ic::USER_FOCUS, "Potong latar", Do::Side(Side::Picture, 1)), (ic::SMILEY, "Retouch", Do::Side(Side::Picture, 3)), (ic::PERSON, "Tubuh", Do::Side(Side::Picture, 4))]);
+            v.extend([(ic::USER_FOCUS, "Xóa nền", Do::Side(Side::Picture, 1)), (ic::SMILEY, "Làm đẹp", Do::Side(Side::Picture, 3)), (ic::PERSON, "Cơ thể", Do::Side(Side::Picture, 4))]);
         }
         if t.kind == TrackKind::Video {
-            v.extend([(ic::CIRCLE_HALF, "Filter", Do::Tab(Tab::Filter)), (ic::SLIDERS_HORIZONTAL, "Warna", Do::Side(Side::Color, 0)), (ic::ARROWS_LEFT_RIGHT, "Transisi", Do::Tab(Tab::Transition))]);
+            v.extend([(ic::CIRCLE_HALF, "Bộ lọc", Do::Tab(Tab::Filter)), (ic::SLIDERS_HORIZONTAL, "Màu sắc", Do::Side(Side::Color, 0)), (ic::ARROWS_LEFT_RIGHT, "Chuyển cảnh", Do::Tab(Tab::Transition))]);
         }
         if visual || group {
-            v.extend([(ic::CROP, "Posisi dan crop", Do::Side(Side::Picture, 0)), (ic::CIRCLE_DASHED, "Masker", Do::Side(Side::Picture, 2))]);
+            v.extend([(ic::CROP, "Vị trí và cắt khung", Do::Side(Side::Picture, 0)), (ic::CIRCLE_DASHED, "Mặt nạ", Do::Side(Side::Picture, 2))]);
         }
-        v.push((ic::COPY, "Gandakan", Do::Copy));
+        v.push((ic::COPY, "Nhân đôi", Do::Copy));
         if visual {
-            v.extend([(ic::FLIP_HORIZONTAL, "Cerminkan", Do::Flip), (ic::FLIP_VERTICAL, "Balik tegak", Do::FlipV), (ic::ARROW_CLOCKWISE, "Putar", Do::Turn)]);
+            v.extend([(ic::FLIP_HORIZONTAL, "Lật ngang", Do::Flip), (ic::FLIP_VERTICAL, "Lật dọc", Do::FlipV), (ic::ARROW_CLOCKWISE, "Xoay", Do::Turn)]);
         }
         if visual && kind == Some(MediaKind::Video) {
-            v.extend([(ic::SNOWFLAKE, "Gambar diam", Do::Freeze), (ic::FILM_SLATE, "Per adegan", Do::Scenes)]);
+            v.extend([(ic::SNOWFLAKE, "Đóng băng", Do::Freeze), (ic::FILM_SLATE, "Theo cảnh", Do::Scenes)]);
         }
         if kind.is_some_and(|k| k != MediaKind::Image) {
-            v.push((ic::REWIND, "Putar mundur", Do::Reverse));
+            v.push((ic::REWIND, "Đảo ngược", Do::Reverse));
         }
         if sound {
-            v.push((ic::MICROPHONE_STAGE, "Pengubah suara", Do::Side(Side::Audio, 1)));
-            if seen { v.push((ic::WAVEFORM, "Pisahkan audio", Do::Detach)) } else { v.push((ic::METRONOME, "Ketukan", Do::Beats)) }
+            v.push((ic::MICROPHONE_STAGE, "Đổi giọng", Do::Side(Side::Audio, 1)));
+            if seen { v.push((ic::WAVEFORM, "Tách âm thanh", Do::Detach)) } else { v.push((ic::METRONOME, "Nhịp", Do::Beats)) }
         }
-        v.extend([(ic::ARROW_LINE_RIGHT, "Buang kiri", Do::Left), (ic::ARROW_LINE_LEFT, "Buang kanan", Do::Right), (ic::ARROWS_IN_LINE_HORIZONTAL, "Hapus dan rapatkan", Do::Ripple), (ic::CHECKS, "Pilih banyak", Do::Multi)]);
+        v.extend([(ic::ARROW_LINE_RIGHT, "Cắt trái", Do::Left), (ic::ARROW_LINE_LEFT, "Cắt phải", Do::Right), (ic::ARROWS_IN_LINE_HORIZONTAL, "Xóa và thu gọn", Do::Ripple), (ic::CHECKS, "Chọn nhiều", Do::Multi)]);
         if group {
-            v.push((ic::ARROWS_OUT, "Urai gabungan", Do::Ungroup));
+            v.push((ic::ARROWS_OUT, "Tách nhóm", Do::Ungroup));
         }
         if cl.text().is_none() {
-            v.push((ic::FADERS, "Atur klip", if seen && cl.content != Content::Adjust { Do::Side(Side::Picture, 0) } else if seen { Do::Side(Side::Color, 0) } else { Do::Side(Side::Audio, 0) }));
+            v.push((ic::FADERS, "Chỉnh clip", if seen && cl.content != Content::Adjust { Do::Side(Side::Picture, 0) } else if seen { Do::Side(Side::Color, 0) } else { Do::Side(Side::Audio, 0) }));
         }
         v
     }
@@ -322,7 +322,7 @@ impl App {
             ui.spacing_mut().item_spacing.x = 0.0;
             if own {
                 let (r, resp) = ui.allocate_exact_size(vec2(38.0, h), Sense::click());
-                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Kembali ke alat utama"));
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Quay lại công cụ chính"));
                 ui.painter().rect_filled(Rect::from_center_size(r.center(), vec2(26.0, 44.0)), 8, c.raised);
                 ui.painter().text(r.center(), Align2::CENTER_CENTER, ic::CARET_LEFT, FontId::proportional(18.0), c.text);
                 if resp.clicked() {
@@ -339,7 +339,7 @@ impl App {
                         let (r, resp) = ui.allocate_exact_size(vec2((w + 16.0).max(62.0), h), Sense::click());
                         let on = match act {
                             Do::Tab(t) => self.sheet == Some(Sheet::Tools) && self.tab == t,
-                            Do::Side(s, n) => self.sheet == Some(Sheet::Clip) && self.side == s && self.page.get(&s).copied().unwrap_or(0) == n && label != "Atur klip",
+                            Do::Side(s, n) => self.sheet == Some(Sheet::Clip) && self.side == s && self.page.get(&s).copied().unwrap_or(0) == n && label != "Chỉnh clip",
                             Do::Ratio => self.sheet == Some(Sheet::Ratio),
                             Do::Screens => self.sheet == Some(Sheet::Screens),
                             Do::Canvas => self.sheet == Some(Sheet::Clip) && self.selection.is_empty(),
@@ -401,7 +401,7 @@ impl App {
                         self.selection = vec![id];
                         self.sheet = None;
                     }
-                    None => self.fail("Belum ada klip. Tekan + di timeline untuk menambah video atau foto."),
+                    None => self.fail("Chưa có clip nào. Nhấn + trên timeline để thêm video hoặc ảnh."),
                 }
             }
             Do::Overlay => self.ask(Want::Place(true)),
@@ -444,7 +444,7 @@ impl App {
             Do::Multi => {
                 self.multi = !self.multi;
                 if self.multi {
-                    self.say("Ketuk klip lain untuk menambah pilihan");
+                    self.say("Chạm vào clip khác để thêm vào lựa chọn");
                 } else {
                     self.selection.truncate(1);
                 }
@@ -468,7 +468,7 @@ impl App {
     }
     fn screens_sheet(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(RichText::new("Klip terpilih tampil bersamaan. Pilih susunannya.").color(c.dim).small());
+        ui.label(RichText::new("Các clip đã chọn sẽ hiển thị cùng lúc. Chọn bố cục.").color(c.dim).small());
         ui.horizontal_wrapped(|ui| {
             for l in Layout::ALL {
                 if layout_tile(ui, *l) {
@@ -480,8 +480,8 @@ impl App {
     }
     fn search_sheet(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Nama alat, misalnya rasio atau kecepatan").desired_width(ui.available_width() - 6.0));
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Nama alat"));
+        let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Tên công cụ, ví dụ: tỉ lệ hoặc tốc độ").desired_width(ui.available_width() - 6.0));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tên công cụ"));
         let q = self.search.trim().to_lowercase();
         let mut v: Vec<Item> = self.clip_tools();
         v.extend(ROOT);
@@ -493,14 +493,14 @@ impl App {
                     continue;
                 }
                 let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::click());
-                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Alat {label}")));
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Công cụ {label}")));
                 ui.painter().text(r.left_center() + vec2(18.0, 0.0), Align2::CENTER_CENTER, icon, FontId::proportional(20.0), c.text);
                 ui.painter().text(r.left_center() + vec2(42.0, 0.0), Align2::LEFT_CENTER, *label, FontId::proportional(14.0), c.text);
                 if resp.clicked() {
                     hit = Some(*act);
                 }
             }
-            if ui.button("Cari kata di dalam ucapan dan teks").clicked() {
+            if ui.button("Tìm từ trong lời nói và văn bản").clicked() {
                 (self.tab, self.sheet) = (Tab::Subtitle, Some(Sheet::Tools));
                 self.sub.insert(Tab::Subtitle, super::panels::FIND);
             }
@@ -515,16 +515,16 @@ impl App {
         ui.horizontal(|ui| {
             let t = match s {
                 Sheet::Tools => super::panels::TABS.iter().find(|t| t.0 == self.tab).map_or("", |t| t.2),
-                Sheet::Clip if self.selection.is_empty() => "Kanvas dan latar",
-                Sheet::Clip => "Atur klip",
-                Sheet::Ratio => "Rasio aspek",
-                Sheet::Screens => "Layar terbagi",
-                Sheet::Search => "Cari alat",
+                Sheet::Clip if self.selection.is_empty() => "Khung vẽ và nền",
+                Sheet::Clip => "Chỉnh clip",
+                Sheet::Ratio => "Tỉ lệ khung hình",
+                Sheet::Screens => "Chia màn hình",
+                Sheet::Search => "Tìm công cụ",
             };
             ui.add_space(4.0);
             ui.label(bold(t).size(15.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if icon_btn(ui, true, ic::CHECK, "Kembali ke timeline", "") {
+                if icon_btn(ui, true, ic::CHECK, "Quay lại timeline", "") {
                     self.sheet = None;
                     self.pick = super::Pick::None;
                 }
@@ -589,7 +589,7 @@ impl App {
 pub(super) fn layout_tile(ui: &mut egui::Ui, l: Layout) -> bool {
     let c = pal(ui.ctx());
     let (r, resp) = ui.allocate_exact_size(vec2(66.0, 58.0), Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Layar {}", l.label())));
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Màn hình {}", l.label())));
     let hot = resp.hovered() || resp.has_focus();
     let b = Rect::from_min_size(r.min + vec2(9.0, 4.0), vec2(48.0, 32.0));
     for [x, y, w, h] in l.cells() {

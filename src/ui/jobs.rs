@@ -36,7 +36,7 @@ impl App {
         let job = self.lib.track_job(label);
         let (lib, tx) = (self.lib.clone(), self.tx.clone());
         std::thread::spawn(move || {
-            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&lib, &job))).unwrap_or_else(|_| Err(anyhow::anyhow!("Terjadi galat di dalam program")));
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&lib, &job))).unwrap_or_else(|_| Err(anyhow::anyhow!("Đã xảy ra lỗi trong chương trình")));
             job.finished.store(true, Release);
             let _ = tx.send(done(r.map_err(|e| format!("{e:#}"))));
             lib.ping();
@@ -52,10 +52,10 @@ impl App {
         let Some((origin, m)) = self.origin(clip) else { return };
         let dir = self.made_dir();
         let what = match kind {
-            Kind::Reverse => "Membalik",
-            Kind::Smooth(_) => "Menghaluskan gerak",
-            Kind::Deflicker => "Menghilangkan kedip",
-            Kind::Song(_) => "Membuat lagu dari",
+            Kind::Reverse => "Đang đảo ngược",
+            Kind::Smooth(_) => "Đang làm mượt chuyển động",
+            Kind::Deflicker => "Đang khử nhấp nháy",
+            Kind::Song(_) => "Đang tạo nhạc từ",
         };
         self.background(format!("{what} {}", m.name), move |l, j| derive::make(l, &dir, &m, kind, (origin.1, origin.2), &j.cancel, &|p| j.set(p)), move |r| Msg::Derived { clip, kind, origin, r });
     }
@@ -65,14 +65,14 @@ impl App {
             Err(e) => return self.fail(e),
         };
         if self.origin(clip).map(|o| o.0) != Some(origin) {
-            return self.fail("Klip sudah berubah selama diolah, jadi hasilnya tidak dipasang. Coba lagi.");
+            return self.fail("Clip đã thay đổi trong lúc xử lý nên kết quả không được áp dụng. Vui lòng thử lại.");
         }
         if matches!(kind, Kind::Song(_)) {
             return self.place_song(clip, media);
         }
         self.lib.asset(&media);
         if self.run(Command::ReplaceSource { clip, media, reversed: kind == Kind::Reverse }).is_some() {
-            self.say(format!("Klip selesai diolah: {}", kind.label()));
+            self.say(format!("Đã xử lý xong clip: {}", kind.label()));
         }
     }
     /// Lagunya menjadi klip suara baru; ucapan aslinya dibisukan, tidak dihapus.
@@ -83,9 +83,9 @@ impl App {
         let Some(id) = self.run_merged(Command::AddMedia { media }, key.clone()).and_then(|v| v["media"].as_u64()) else { return };
         self.run_merged(Command::AddClip { media: id, track: None, start: Some(secs(at)), src_in: None, src_out: None }, key.clone());
         self.run_merged(Command::SetClip { clip, set: ClipPatch { muted: Some(true), ..Default::default() } }, key);
-        self.editor.lock().unwrap().relabel("Ucapan jadi lagu");
+        self.editor.lock().unwrap().relabel("Chuyển giọng nói thành nhạc");
         self.seal();
-        self.say("Lagunya ada di track audio. Ucapan aslinya dibisukan.");
+        self.say("Nhạc đã được thêm vào rãnh âm thanh. Giọng nói gốc đã được tắt tiếng.");
     }
     /// Laju frame yang dibutuhkan supaya klip ini mulus pada kecepatannya sekarang.
     pub(crate) fn smooth_need(&self, c: &Clip) -> Option<u32> {
@@ -103,14 +103,14 @@ impl App {
         let c = self.p.clip(clip).unwrap();
         let at = self.playhead.clamp(c.start, c.end() - 1);
         let (src, dir) = (c.source_time(at).clamp(0, (m.duration - 1).max(0)), self.made_dir());
-        self.background(format!("Mengambil gambar dari {}", m.name), move |_, _| derive::freeze(&dir, &m, src), move |r| Msg::Frozen { clip, at, r });
+        self.background(format!("Đang lấy ảnh tĩnh từ {}", m.name), move |_, _| derive::freeze(&dir, &m, src), move |r| Msg::Frozen { clip, at, r });
     }
 
     /// Kamera virtual yang mengikuti orang atau objek di kanvas dengan rasio lain.
     pub(crate) fn reframe(&mut self, clip: u64) {
         let Some((origin, m)) = self.origin(clip) else { return };
         self.background(
-            format!("Bingkai otomatis {}", m.name),
+            format!("Tự động căn khung {}", m.name),
             move |l, j| {
                 let a = l.asset(&m);
                 crate::matte::subject(l, &a, (origin.1, origin.2), &j.cancel, &|p| j.set(p))
@@ -124,14 +124,14 @@ impl App {
             Err(e) => return self.fail(e),
         };
         if self.origin(clip).map(|o| o.0) != Some(origin) {
-            return self.fail("Klip sudah berubah selama dianalisis. Coba lagi.");
+            return self.fail("Clip đã thay đổi trong lúc phân tích. Vui lòng thử lại.");
         }
         let p = self.p.clone();
         let Some((scale, x, y)) = crate::scene::reframe(&p, p.clip(clip).unwrap(), &path) else { return };
         let keys = |prop, keys| Command::SetKeys { clip, prop, keys, ease: Ease::Linear };
         let commands = vec![Command::RemoveKeyframe { clip, prop: Prop::Scale, at: None }, Command::SetClip { clip, set: ClipPatch { scale: Some(scale), rotation: Some(0.0), ..Default::default() } }, keys(Prop::X, x), keys(Prop::Y, y)];
-        if self.run(Command::Batch { label: "Bingkai otomatis".into(), commands, atomic: true }).is_some() {
-            self.say("Bingkai mengikuti objek utama. Posisinya bisa diubah lewat keyframe.");
+        if self.run(Command::Batch { label: "Tự động căn khung".into(), commands, atomic: true }).is_some() {
+            self.say("Khung hình đã bám theo đối tượng chính. Bạn có thể chỉnh vị trí bằng keyframe.");
         }
     }
 
@@ -142,7 +142,7 @@ impl App {
         let c = pal(ui.ctx());
         let v = self.speech.voices.get_or_insert_with(crate::tts::voices).clone();
         if v.is_empty() {
-            ui.label(egui::RichText::new(format!("{} di {} ini tidak punya suara pembaca.", crate::sistem::NAMA, crate::sistem::PERANGKAT)).color(c.danger));
+            ui.label(egui::RichText::new(format!("{} trên {} này không có giọng đọc.", crate::sistem::NAMA, crate::sistem::PERANGKAT)).color(c.danger));
             return false;
         }
         if !v.iter().any(|x| x.id == self.speech.voice) {
@@ -156,12 +156,12 @@ impl App {
             }
         });
         ui.horizontal(|ui| {
-            ui.label("Tempo bicara");
+            ui.label("Tốc độ đọc");
             ui.spacing_mut().slider_width = (ui.available_width() - 70.0).max(50.0);
             ui.add(egui::Slider::new(&mut self.speech.rate, 0.5..=2.0).fixed_decimals(2).suffix("x"));
         });
         if !v.iter().any(|x| x.language.starts_with("id")) {
-            ui.label(egui::RichText::new(if crate::sistem::PONSEL { "Suara Indonesia belum ada di HP ini. Tambahkan lewat Setelan HP, Text-to-speech, lalu buka ulang CanCut." } else { "Suara Indonesia belum ada di Windows ini. Tambahkan lewat Setelan Windows, Waktu & bahasa, Ucapan, lalu buka ulang CanCut." }).color(c.dim).small());
+            ui.label(egui::RichText::new(if crate::sistem::PONSEL { "Chưa có giọng đọc tiếng Indonesia trên điện thoại này. Thêm trong Cài đặt điện thoại → Text-to-speech, rồi mở lại CanCut." } else { "Chưa có giọng đọc tiếng Indonesia trên Windows này. Thêm trong Cài đặt Windows → Thời gian & ngôn ngữ → Giọng nói, rồi mở lại CanCut." }).color(c.dim).small());
         }
         true
     }
@@ -169,13 +169,13 @@ impl App {
     pub(crate) fn speak(&mut self, items: Vec<(Ticks, Option<Ticks>, String)>) {
         let (dir, voice, rate) = (self.made_dir(), self.speech.voice.clone(), self.speech.rate);
         self.background(
-            "Membuat suara dari teks".into(),
+            "Đang tạo giọng đọc từ văn bản".into(),
             move |_, j| {
                 let n = items.len();
                 let mut out = vec![];
                 for (i, (at, room, text)) in items.into_iter().enumerate() {
                     if j.cancelled() {
-                        anyhow::bail!("Dibatalkan");
+                        anyhow::bail!("Đã hủy");
                     }
                     let mut m = crate::tts::speak(&dir, &text, &voice, rate)?;
                     // Kalau lebih panjang dari baris subtitle-nya, dipercepat secukupnya.
@@ -201,7 +201,7 @@ impl App {
             ids.extend(self.run_merged(Command::AddClip { media: id, track: None, start: Some(secs(at)), src_in: None, src_out: None }, key.clone()).and_then(|v| v["clip"].as_u64()));
         }
         if !ids.is_empty() {
-            self.editor.lock().unwrap().relabel("Tambah suara");
+            self.editor.lock().unwrap().relabel("Thêm âm thanh");
         }
         self.seal();
         if !ids.is_empty() {
@@ -250,19 +250,19 @@ impl App {
         let subs = self.subtitles();
         modal(ctx, "izin-terjemah").show(ctx, |ui| {
             super::theme::fit(ui, 420.0);
-            ui.heading("Izinkan pengiriman?");
-            ui.label(format!("Teks dari {} baris subtitle dikirim ke {} untuk diterjemahkan ke bahasa {}.", subs.len(), cl.receiver(), self.translate_to));
-            ui.label("Video, suara, dan nama file tidak ikut dikirim.");
+            ui.heading("Cho phép gửi dữ liệu?");
+            ui.label(format!("Văn bản từ {} dòng phụ đề sẽ được gửi tới {} để dịch sang tiếng {}.", subs.len(), cl.receiver(), self.translate_to));
+            ui.label("Video, âm thanh và tên tệp sẽ không được gửi đi.");
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let c = pal(ui.ctx());
-                if ui.add(egui::Button::new(bold("Izinkan dan terjemahkan").color(c.on_accent)).fill(c.accent)).clicked() {
+                if ui.add(egui::Button::new(bold("Cho phép và dịch").color(c.on_accent)).fill(c.accent)).clicked() {
                     self.ask_translate = false;
                     let (to, two) = (self.translate_to.clone(), self.translate_two);
                     // Untuk dua bahasa, hanya baris pertama yang diterjemahkan ulang.
                     let ids: Vec<(u64, String)> = subs.iter().map(|s| (s.0, if two { s.3.lines().next().unwrap_or("").to_string() } else { s.3.clone() })).collect();
                     self.background(
-                        format!("Menerjemahkan ke {to}"),
+                        format!("Đang dịch sang {to}"),
                         move |_, j| {
                             let lines: Vec<String> = ids.iter().map(|x| x.1.clone()).collect();
                             let v = crate::translate::translate(&cl, &lines, &to, &j.cancel, &|p| j.set(p))?;
@@ -271,7 +271,7 @@ impl App {
                         Msg::Translated,
                     );
                 }
-                if ui.button("Batal").clicked() {
+                if ui.button("Hủy").clicked() {
                     self.ask_translate = false;
                 }
             });
@@ -282,8 +282,8 @@ impl App {
             Ok(v) => {
                 let commands: Vec<Command> = v.into_iter().filter(|(id, _)| self.p.clip(*id).is_some()).map(|(clip, t)| Command::SetText { clip, set: TextPatch { text: Some(t), ..Default::default() } }).collect();
                 let n = commands.len();
-                if n > 0 && self.run(Command::Batch { label: "Terjemahkan subtitle".into(), commands, atomic: true }).is_some() {
-                    self.say(format!("{n} baris diterjemahkan"));
+                if n > 0 && self.run(Command::Batch { label: "Dịch phụ đề".into(), commands, atomic: true }).is_some() {
+                    self.say(format!("Đã dịch {n} dòng"));
                 }
             }
             Err(e) => self.fail(e),
@@ -309,8 +309,8 @@ impl App {
             self.want_scenes = None;
             if let Some(v) = self.run(Command::SplitScenes { clip }) {
                 match v["parts"].as_u64().unwrap_or(1) {
-                    1 => self.say("Tidak ada pergantian adegan di klip ini"),
-                    n => self.say(format!("Dipotong menjadi {n} adegan")),
+                    1 => self.say("Không có chuyển cảnh nào trong clip này"),
+                    n => self.say(format!("Đã cắt thành {n} cảnh")),
                 }
             }
         } else if !self.lib.is_running(&a, "scenes") {
@@ -322,21 +322,21 @@ impl App {
 
     pub(crate) fn save_still(&mut self) {
         if self.p.duration() == 0 {
-            return self.fail("Timeline masih kosong");
+            return self.fail("Timeline đang trống");
         }
         let name = super::dialogs::safe_name(&format!("{} {}.png", self.p.name, super::clock(self.playhead).replace(':', ".")));
-        let Some(f) = crate::sistem::save_as(&name, "Gambar PNG", "png", None) else { return };
+        let Some(f) = crate::sistem::save_as(&name, "Ảnh PNG", "png", None) else { return };
         self.save_still_to(f);
     }
     pub fn save_still_to(&mut self, f: PathBuf) {
         let (p, at) = (self.p.clone(), self.playhead.min(self.p.duration() - 1));
         self.background(
-            "Menyimpan gambar".into(),
+            "Đang lưu ảnh".into(),
             move |l, j| {
                 crate::export::ensure_effects(&p, l, &j.cancel)?;
                 let (w, h) = crate::export::canvas(&p, 1080);
                 let b = crate::export::Renderer::new(&p, l, w, h)?.still(at)?;
-                image::RgbaImage::from_raw(w, h, b).ok_or_else(|| anyhow::anyhow!("Gambar kosong"))?.save(&f)?;
+                image::RgbaImage::from_raw(w, h, b).ok_or_else(|| anyhow::anyhow!("Ảnh trống"))?.save(&f)?;
                 crate::sistem::publish(&f)?;
                 Ok(())
             },

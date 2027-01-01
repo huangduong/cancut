@@ -7,19 +7,19 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::Ordering::Relaxed;
 
-const HELP: &str = "CanCut - editor video
+const HELP: &str = "CanCut - trình chỉnh sửa video
 
-Pemakaian:
-  cancut [FILE...]                    buka editor, impor FILE bila ada
-  cancut info FILE                    tampilkan info media (JSON)
-  cancut encoder                      daftar encoder yang berfungsi di komputer ini
-  cancut ekspor PROYEK HASIL.mp4 [opsi]
-      --ukuran 720|1080|1440|2160     sisi pendek (bawaan 1080)
-      --fps 24|30|60                  (bawaan: fps proyek)
-      --hevc                          pakai HEVC, bukan H.264
-      --bitrate KBPS                  (bawaan: sesuai ukuran)
-      --mesin nvenc|amf|cpu           (bawaan: otomatis)
-  cancut hapus-kunci                  hapus semua API key dan login Google CanCut dari komputer ini
+Cách dùng:
+  cancut [TỆP...]                     mở trình chỉnh sửa, nhập TỆP nếu có
+  cancut info TỆP                     hiển thị thông tin phương tiện (JSON)
+  cancut encoder                      danh sách bộ mã hóa hoạt động trên máy tính này
+  cancut ekspor DU_AN KET_QUA.mp4 [tùy chọn]
+      --ukuran 720|1080|1440|2160     cạnh ngắn (mặc định 1080)
+      --fps 24|30|60                  (mặc định: fps dự án)
+      --hevc                          dùng HEVC thay vì H.264
+      --bitrate KBPS                  (mặc định: theo kích thước)
+      --mesin nvenc|amf|cpu           (mặc định: tự động)
+  cancut hapus-kunci                  xóa tất cả API key và đăng nhập Google CanCut khỏi máy tính này
   cancut --help | --version
 ";
 
@@ -29,7 +29,7 @@ fn cli(a: &[String]) -> anyhow::Result<()> {
         "--help" | "-h" => print!("{HELP}"),
         "--version" | "-V" => println!("cancut {}", env!("CARGO_PKG_VERSION")),
         "info" => {
-            let f = a.get(1).ok_or_else(|| anyhow::anyhow!("Sebutkan nama file"))?;
+            let f = a.get(1).ok_or_else(|| anyhow::anyhow!("Vui lòng chỉ định tên tệp"))?;
             println!("{}", serde_json::to_string_pretty(&media::probe(f.as_ref())?)?);
         }
         "encoder" => {
@@ -43,23 +43,23 @@ fn cli(a: &[String]) -> anyhow::Result<()> {
                 cancut::secrets::delete(p.id())?;
             }
             cancut::akun::Account::new().forget()?;
-            println!("Semua API key dan login Google CanCut dihapus dari Windows Credential Manager");
+            println!("Đã xóa tất cả API key và thông tin đăng nhập Google CanCut khỏi Windows Credential Manager");
         }
         "ekspor" => {
-            let (Some(p), Some(o)) = (a.get(1), a.get(2)) else { anyhow::bail!("Sebutkan file proyek dan file hasil") };
+            let (Some(p), Some(o)) = (a.get(1), a.get(2)) else { anyhow::bail!("Vui lòng chỉ định tệp dự án và tệp đầu ra") };
             let p = store::load_file(p.as_ref())?;
-            let num = |k: &str, d: u32| val(k).map_or(Ok(d), |v| v.parse().map_err(|_| anyhow::anyhow!("Nilai {k} tidak valid: {v}")));
+            let num = |k: &str, d: u32| val(k).map_or(Ok(d), |v| v.parse().map_err(|_| anyhow::anyhow!("Giá trị {k} không hợp lệ: {v}")));
             let short = num("--ukuran", 1080)?;
-            anyhow::ensure!(cancut::export::SIZES.iter().any(|s| s.0 == short), "Ukuran harus 480, 720, 1080, 1440, 2160, atau 4320");
+            anyhow::ensure!(cancut::export::SIZES.iter().any(|s| s.0 == short), "Kích thước phải là 480, 720, 1080, 1440, 2160 hoặc 4320");
             let fps = num("--fps", p.fps)?;
-            anyhow::ensure!(cancut::model::FPS.contains(&fps), "FPS harus 24, 25, 30, 50, atau 60");
+            anyhow::ensure!(cancut::model::FPS.contains(&fps), "FPS phải là 24, 25, 30, 50 hoặc 60");
             let codec = if a.iter().any(|x| x == "--hevc") { Codec::Hevc } else { Codec::H264 };
             let engine = match val("--mesin").as_deref() {
                 None => None,
                 Some("nvenc") => Some(Engine::Nvenc),
                 Some("amf") => Some(Engine::Amf),
                 Some("cpu") => Some(Engine::Cpu),
-                Some(x) => anyhow::bail!("Mesin tidak dikenal: {x}"),
+                Some(x) => anyhow::bail!("Bộ mã hóa không xác định: {x}"),
             };
             let s = Settings { path: std::path::absolute(o)?, short, fps, codec, video_kbps: num("--bitrate", recommended_kbps(short, fps, codec))?, audio_kbps: 256, engine };
             let lib = media::Library::new(store::cache_dir())?;
@@ -72,12 +72,12 @@ fn cli(a: &[String]) -> anyhow::Result<()> {
                     let n = (q.fraction() * 100.0) as u32;
                     if n >= last + 10 {
                         last = n / 10 * 10;
-                        eprintln!("{last}% ({} frame)", q.done.load(Relaxed));
+                        eprintln!("{last}% ({} khung hình)", q.done.load(Relaxed));
                     }
                 }
             });
             let r = cancut::export::run(&p, &lib, &s, &pr)?;
-            println!("Selesai: {} ({}x{}, {} frame, {}, {:.1} detik)", r.path.display(), r.size.0, r.size.1, r.frames, r.engine.label(), r.seconds);
+            println!("Xong: {} ({}x{}, {} khung hình, {}, {:.1} giây)", r.path.display(), r.size.0, r.size.1, r.frames, r.engine.label(), r.seconds);
             for n in r.notes {
                 eprintln!("{n}");
             }
@@ -89,10 +89,10 @@ fn cli(a: &[String]) -> anyhow::Result<()> {
 
 /// Tampilkan galat yang menghentikan CanCut, beserta tempat lognya.
 fn stopped(text: &str) -> ExitCode {
-    let text = format!("{text}\n\nLog: {}\nLog ini hanya ada di komputer ini.", cancut::catatan::berkas(&store::data_dir()).display());
+    let text = format!("{text}\n\nNhật ký: {}\nNhật ký này chỉ lưu trên máy tính này.", cancut::catatan::berkas(&store::data_dir()).display());
     #[cfg(windows)]
     rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("CanCut").set_description(&text).show();
-    eprintln!("Galat: {text}");
+    eprintln!("Lỗi: {text}");
     ExitCode::FAILURE
 }
 
@@ -109,13 +109,13 @@ fn main() -> ExitCode {
         return match cli(&a) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
-                eprintln!("Galat: {e:#}");
+                eprintln!("Lỗi: {e:#}");
                 ExitCode::FAILURE
             }
         };
     }
     if let Some(x) = a.iter().find(|x| x.starts_with('-')) {
-        eprintln!("Opsi tidak dikenal: {x}\n\n{HELP}");
+        eprintln!("Tùy chọn không xác định: {x}\n\n{HELP}");
         return ExitCode::from(2);
     }
     let o = cancut::ui::Options { open: a.into_iter().map(PathBuf::from).collect(), ..Default::default() };
@@ -125,9 +125,9 @@ fn main() -> ExitCode {
             // Galat dari persiapan CanCut sendiri bisa menyebut nama file proyek; galat lainnya soal jendela dan kartu grafis.
             let why = if matches!(e, eframe::Error::AppCreation(_)) { "persiapan gagal, rincian tidak dicatat".into() } else { e.to_string() };
             cancut::catatan::catat(&format!("tidak bisa dibuka: {why}"));
-            stopped(&format!("CanCut tidak bisa dibuka.\n{e}\n\nCoba mulai ulang komputer dan perbarui driver kartu grafis."))
+            stopped(&format!("Không thể mở CanCut.\n{e}\n\nHãy thử khởi động lại máy tính và cập nhật trình điều khiển card đồ họa."))
         }
         // Rinciannya sudah dicatat saat panik terjadi.
-        Err(_) => stopped("CanCut berhenti mendadak karena galat di dalam program.\n\nProyek disimpan otomatis. Buka CanCut lagi untuk melanjutkan."),
+        Err(_) => stopped("CanCut đã dừng đột ngột do lỗi trong chương trình.\n\nDự án được lưu tự động. Hãy mở lại CanCut để tiếp tục."),
     }
 }

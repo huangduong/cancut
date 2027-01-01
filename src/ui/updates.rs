@@ -59,7 +59,7 @@ impl App {
                     return Ok(None);
                 };
                 let _ = tx.send(Msg::Updating(r.version.clone()));
-                let job = lib.track_job(format!("Mengunduh CanCut {}", r.version));
+                let job = lib.track_job(format!("Đang tải xuống CanCut {}", r.version));
                 lib.ping();
                 let f = u.fetch(&r, &|| job.cancelled(), &|p| job.set(p));
                 job.finished.store(true, Done);
@@ -92,7 +92,7 @@ impl App {
     pub(crate) fn update_pill(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         if let Stage::Ready(r, _) = &self.updates.stage {
-            let t = if self.small { format!("{} {}", ic::DOWNLOAD_SIMPLE, r.version) } else { format!("{} Versi {} siap", ic::DOWNLOAD_SIMPLE, r.version) };
+            let t = if self.small { format!("{} {}", ic::DOWNLOAD_SIMPLE, r.version) } else { format!("{} Phiên bản {} đã sẵn sàng", ic::DOWNLOAD_SIMPLE, r.version) };
             if ui.add(egui::Button::new(RichText::new(t).color(c.accent)).stroke(egui::Stroke::new(1.0, c.accent))).clicked() {
                 self.updates.open = true;
             }
@@ -100,13 +100,13 @@ impl App {
     }
     pub(crate) fn update_settings(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(bold("Pembaruan"));
+        ui.label(bold("Cập nhật"));
         let busy = matches!(self.updates.stage, Stage::Checking | Stage::Downloading(_));
         ui.horizontal_wrapped(|ui| {
-            ui.label("Alamat");
+            ui.label("Địa chỉ");
             let hint = if update::default_address().is_empty() { "https://github.com/NAMA/PROYEK" } else { update::default_address() };
             let r = ui.add(egui::TextEdit::singleline(&mut self.settings.update_url).desired_width(270f32.min(ui.available_width() - 12.0)).hint_text(hint));
-            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Alamat pembaruan"));
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Địa chỉ cập nhật"));
             if r.changed() && matches!(self.updates.stage, Stage::Failed(_) | Stage::Latest) {
                 self.updates.stage = Stage::Idle;
             }
@@ -114,25 +114,25 @@ impl App {
                 self.save_settings();
             }
             let can = !self.update_address().is_empty();
-            if ui.add_enabled(!busy && can, egui::Button::new("Cek sekarang")).on_disabled_hover_text(if busy { "Sedang berjalan" } else { "Isi alamat pembaruan dulu" }).clicked() {
+            if ui.add_enabled(!busy && can, egui::Button::new("Kiểm tra ngay")).on_disabled_hover_text(if busy { "Đang chạy" } else { "Nhập địa chỉ cập nhật trước" }).clicked() {
                 self.save_settings();
                 self.check_update();
             }
         });
-        if ui.checkbox(&mut self.settings.auto_update, if PONSEL { "Cek dan unduh versi baru otomatis" } else { "Perbarui otomatis (dipasang saat CanCut ditutup)" }).changed() {
+        if ui.checkbox(&mut self.settings.auto_update, if PONSEL { "Tự động kiểm tra và tải xuống phiên bản mới" } else { "Tự động cập nhật (cài đặt khi đóng CanCut)" }).changed() {
             self.save_settings();
         }
         let (t, col) = match &self.updates.stage {
-            _ if self.update_address().is_empty() => ("Belum aktif: isi alamat tempat versi baru CanCut disimpan.".into(), c.dim),
-            Stage::Idle => ("Belum dicek.".into(), c.dim),
-            Stage::Checking => ("Mengecek versi baru…".into(), c.dim),
-            Stage::Downloading(v) => (format!("Mengunduh versi {v}…"), c.dim),
-            Stage::Latest => (format!("CanCut {VERSION} adalah versi terbaru."), c.ok),
+            _ if self.update_address().is_empty() => ("Chưa kích hoạt: hãy nhập địa chỉ lưu phiên bản mới của CanCut.".into(), c.dim),
+            Stage::Idle => ("Chưa kiểm tra.".into(), c.dim),
+            Stage::Checking => ("Đang kiểm tra phiên bản mới…".into(), c.dim),
+            Stage::Downloading(v) => (format!("Đang tải xuống phiên bản {v}…"), c.dim),
+            Stage::Latest => (format!("CanCut {VERSION} là phiên bản mới nhất."), c.ok),
             Stage::Failed(e) => (e.clone(), c.danger),
-            Stage::Ready(r, _) => (format!("Versi {} sudah diunduh.", r.version), c.ok),
+            Stage::Ready(r, _) => (format!("Đã tải xuống phiên bản {}.", r.version), c.ok),
         };
         ui.horizontal(|ui| {
-            if matches!(self.updates.stage, Stage::Ready(..)) && ui.button("Lihat").clicked() {
+            if matches!(self.updates.stage, Stage::Ready(..)) && ui.button("Xem").clicked() {
                 self.updates.open = true;
                 self.show_settings = false;
             }
@@ -148,19 +148,19 @@ impl App {
         let mut go = false;
         let m = modal(ctx, "pembaruan").show(ctx, |ui| {
             fit(ui, 440.0);
-            ui.heading(format!("CanCut {} siap dipasang", r.version));
-            ui.label(RichText::new(format!("Versi sekarang {VERSION}. Proyek dan pengaturan tetap tersimpan.")).color(c.dim));
+            ui.heading(format!("CanCut {} đã sẵn sàng cài đặt", r.version));
+            ui.label(RichText::new(format!("Phiên bản hiện tại: {VERSION}. Dự án và cài đặt vẫn được giữ nguyên.")).color(c.dim));
             if !r.notes.is_empty() {
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| ui.label(&r.notes));
             }
             if !PONSEL && self.settings.auto_update {
-                ui.label(RichText::new("Bila memilih Nanti, versi ini dipasang saat CanCut ditutup.").color(c.dim).small());
+                ui.label(RichText::new("Nếu chọn Để sau, phiên bản này sẽ được cài đặt khi đóng CanCut.").color(c.dim).small());
             }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                go = ui.add(egui::Button::new(bold(if PONSEL { "Pasang" } else { "Pasang dan buka ulang" }).color(c.on_accent)).fill(c.accent)).clicked();
-                ui.button("Nanti").clicked()
+                go = ui.add(egui::Button::new(bold(if PONSEL { "Cài đặt" } else { "Cài đặt và mở lại" }).color(c.on_accent)).fill(c.accent)).clicked();
+                ui.button("Để sau").clicked()
             })
             .inner
         });
@@ -168,7 +168,7 @@ impl App {
             self.updates.open = false;
         }
         if go && self.export.running() {
-            self.fail("Ekspor masih berjalan. Tunggu selesai, lalu pasang pembaruan.");
+            self.fail("Quá trình xuất đang chạy. Hãy đợi hoàn tất rồi cài đặt bản cập nhật.");
         } else if go {
             self.updates.open = false;
             // Android mengganti aplikasinya tanpa menunggu, jadi proyek disimpan lebih dulu.
@@ -181,7 +181,7 @@ impl App {
                     self.updates.stage = Stage::Idle;
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
-                Ok(false) => self.say(if PONSEL { "CanCut menutup sebentar saat versi baru dipasang, lalu bisa dibuka lagi. Bila Android bertanya, setujui pemasangannya." } else { "Installer dibuka. Ikuti langkahnya untuk memasang versi baru." }),
+                Ok(false) => self.say(if PONSEL { "CanCut sẽ đóng tạm trong lúc cài phiên bản mới, sau đó bạn có thể mở lại. Nếu Android hỏi, hãy cho phép cài đặt." } else { "Trình cài đặt đã mở. Làm theo hướng dẫn để cài phiên bản mới." }),
                 Err(e) => {
                     if !path.exists() {
                         self.updates.stage = Stage::Idle;

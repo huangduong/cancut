@@ -105,13 +105,13 @@ impl Lut3d {
             let rest: Vec<f32> = w.filter_map(|x| x.parse().ok()).collect();
             match head {
                 "LUT_3D_SIZE" => size = rest.first().map_or(0, |v| *v as u32),
-                "LUT_1D_SIZE" => bail!("LUT 1D belum didukung; pakai file .cube 3D"),
-                "DOMAIN_MIN" if rest != [0.0; 3] => bail!("LUT dengan rentang masukan khusus belum didukung"),
-                "DOMAIN_MAX" if rest != [1.0; 3] => bail!("LUT dengan rentang masukan khusus belum didukung"),
+                "LUT_1D_SIZE" => bail!("Chưa hỗ trợ LUT 1D; hãy dùng tệp .cube 3D"),
+                "DOMAIN_MIN" if rest != [0.0; 3] => bail!("Chưa hỗ trợ LUT có dải đầu vào tùy chỉnh"),
+                "DOMAIN_MAX" if rest != [1.0; 3] => bail!("Chưa hỗ trợ LUT có dải đầu vào tùy chỉnh"),
                 _ => {
                     if let Ok(r) = head.parse::<f32>() {
                         if rest.len() < 2 {
-                            bail!("Baris LUT tidak lengkap");
+                            bail!("Dòng LUT không đầy đủ");
                         }
                         data.push([r, rest[0], rest[1]]);
                     }
@@ -119,7 +119,7 @@ impl Lut3d {
             }
         }
         if !(2..=129).contains(&size) || data.len() != (size * size * size) as usize {
-            bail!("File LUT tidak valid (ukuran {size}, {} baris)", data.len());
+            bail!("Tệp LUT không hợp lệ (kích thước {size}, {} dòng)", data.len());
         }
         Ok(Lut3d { id: Frame::new(0, 0, vec![]).id, size, data })
     }
@@ -284,7 +284,7 @@ impl Compositor {
             let o = wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, force_fallback_adapter: fallback, ..Default::default() };
             pollster::block_on(inst.request_adapter(&o))
         };
-        let a = ask(false).or_else(|_| ask(true)).map_err(|e| anyhow!("Tidak ada GPU yang bisa dipakai: {e}"))?;
+        let a = ask(false).or_else(|_| ask(true)).map_err(|e| anyhow!("Không tìm thấy GPU khả dụng: {e}"))?;
         let (d, q) = pollster::block_on(a.request_device(&wgpu::DeviceDescriptor { required_limits: a.limits(), ..Default::default() }))?;
         let mut c = Self::new(d, q);
         c.wait = true;

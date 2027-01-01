@@ -61,11 +61,11 @@ impl Mixer {
                     let clean = if c.denoise_audio { a.clean.read().unwrap().clone() } else { None };
                     let is_clean = clean.is_some();
                     if wait && c.denoise_audio && !is_clean {
-                        bail!("Audio bersih untuk {} belum siap", m.name);
+                        bail!("Âm thanh đã lọc ồn cho {} chưa sẵn sàng", m.name);
                     }
                     let Some(pcm) = clean.or_else(|| a.pcm.read().unwrap().clone()) else {
                         if wait {
-                            bail!("Audio {} belum siap", m.name);
+                            bail!("Âm thanh {} chưa sẵn sàng", m.name);
                         }
                         continue;
                     };
@@ -335,9 +335,9 @@ pub fn denoise(lib: &Arc<Library>, a: &Arc<crate::media::Asset>) {
     if a.clean.read().unwrap().is_some() || !a.media.has_audio {
         return;
     }
-    lib.job(a, "clean", format!("Bersihkan suara {}", a.media.name), |l, a, j| {
+    lib.job(a, "clean", format!("Lọc ồn âm thanh {}", a.media.name), |l, a, j| {
         l.wait_ready(a, &j.cancel)?;
-        let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Audio belum siap"))?;
+        let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Âm thanh chưa sẵn sàng"))?;
         const N: usize = nnnoiseless::DenoiseState::FRAME_SIZE;
         let mut st = [nnnoiseless::DenoiseState::new(), nnnoiseless::DenoiseState::new()];
         let (tmp, out) = (l.file(&a.key, "clean.part"), l.file(&a.key, "clean.pcm"));
@@ -348,7 +348,7 @@ pub fn denoise(lib: &Arc<Library>, a: &Arc<crate::media::Asset>) {
         for i in 0..=frames {
             if i % 200 == 0 {
                 if j.cancelled() {
-                    bail!("Dibatalkan");
+                    bail!("Đã hủy");
                 }
                 j.set(i as f32 / frames as f32);
             }
@@ -476,10 +476,10 @@ impl Drop for Player {
 
 fn open(s: Arc<Shared>) -> Result<cpal::Stream> {
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-    let dev = cpal::default_host().default_output_device().ok_or_else(|| anyhow!("Tidak ada perangkat suara"))?;
+    let dev = cpal::default_host().default_output_device().ok_or_else(|| anyhow!("Không có thiết bị âm thanh"))?;
     let cfg = dev.default_output_config()?;
     if cfg.sample_format() != cpal::SampleFormat::F32 {
-        bail!("Format suara perangkat tidak didukung");
+        bail!("Định dạng âm thanh của thiết bị không được hỗ trợ");
     }
     let (rate, ch) = (cfg.sample_rate() as f64, cfg.channels() as usize);
     let step = SAMPLE_RATE as f64 / rate;

@@ -17,7 +17,7 @@ pub fn voices() -> Vec<VoiceInfo> {
 pub fn speak(dir: &Path, text: &str, voice: &str, rate: f32) -> Result<Media> {
     let text = text.trim();
     if text.is_empty() {
-        bail!("Tulis dulu kalimatnya");
+        bail!("Hãy nhập câu văn trước");
     }
     std::fs::create_dir_all(dir)?;
     let h = Sha256::digest(format!("v1|{voice}|{rate:.2}|{text}"));
@@ -27,6 +27,6 @@ pub fn speak(dir: &Path, text: &str, voice: &str, rate: f32) -> Result<Media> {
     }
     let mut m = probe(&out)?;
     let short: String = text.chars().take(28).collect();
-    m.name = format!("Suara: {short}{}", if text.chars().count() > 28 { "…" } else { "" });
+    m.name = format!("Giọng nói: {short}{}", if text.chars().count() > 28 { "…" } else { "" });
     Ok(m)
 }

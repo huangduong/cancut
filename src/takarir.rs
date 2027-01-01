@@ -104,7 +104,7 @@ pub fn read(s: &str) -> Result<Vec<Line>> {
         })
         .collect();
     if out.is_empty() {
-        bail!("Tidak ada baris berwaktu di file ini. Contoh isi TXT: 00:05 Halo semuanya");
+        bail!("Không có dòng có dấu thời gian trong tệp này. Ví dụ nội dung TXT: 00:05 Xin chào mọi người");
     }
     Ok(out)
 }
@@ -147,7 +147,7 @@ pub fn txt(p: &Project) -> String {
 /// Simpan takarir saja; akhiran file menentukan bentuknya.
 pub fn save(p: &Project, f: &Path) -> Result<()> {
     if count(p) == 0 {
-        bail!("Belum ada subtitle di proyek ini");
+        bail!("Chưa có phụ đề nào trong dự án này");
     }
     let s = if f.extension().is_some_and(|e| e.eq_ignore_ascii_case("txt")) { txt(p) } else { srt(p) };
     crate::store::write_atomic(f, s.as_bytes())
@@ -263,7 +263,7 @@ pub fn clutter(w: &[Line], pcm: Option<&Pcm>, range: (Ticks, Ticks), gap: f64) -
         // Sisakan sedikit jeda supaya bicaranya tetap wajar.
         let keep = TPS * 12 / 100;
         if i + 1 < w.len() && after - x.1 > ticks(gap) {
-            v.push(Cut { from: x.1 + keep, to: after - keep, label: format!("Jeda {:.1} detik", secs(after - x.1)), pause: true });
+            v.push(Cut { from: x.1 + keep, to: after - keep, label: format!("Khoảng nghỉ {:.1} giây", secs(after - x.1)), pause: true });
         }
     }
     v
