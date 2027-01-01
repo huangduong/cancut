@@ -1,159 +1,161 @@
 <div align="center">
 
-<a href="https://github.com/thumanggors/cancut/releases/latest"><img src="docs/gambar/logo-cancut.png" width="200" alt="CanCut logo"></a>
+<a href="https://github.com/huangduong/cancut/actions/workflows/build-vi.yml"><img src="docs/gambar/logo-cancut.png" width="200" alt="CanCut logo"></a>
 
-# CanCut
+# CanCut (Bản Việt hóa)
 
-**A free, open-source video editor for Windows and Android, written in Rust.**<br>
-No watermark. No account needed. Your files stay on your device.
+**Trình dựng video miễn phí, mã nguồn mở cho Windows và Android, viết bằng Rust.**<br>
+Không watermark. Không cần tài khoản. Dữ liệu luôn ở trên thiết bị của bạn.
 
-[📦 Download](#-download) • [⚡ Highlights](#-highlights) • [✨ Showcase](#-showcase) • [📋 Features](#-features) • [🧵 How it works](#-how-it-works) • [❓ FAQ](#-faq) • [💬 Discord](https://discord.gg/YfVKhVfu3c) • [💖 Donate](https://thumanggors.github.io/cancut/donate/)
+[📦 Tải về](#-tải-về) • [⚡ Điểm nổi bật](#-điểm-nổi-bật) • [✨ Giao diện](#-giao-diện) • [📋 Tính năng](#-tính-năng) • [🧵 Cách hoạt động](#-cách-hoạt-động) • [❓ Câu hỏi thường gặp](#-câu-hỏi-thường-gặp) • [💬 Discord gốc](https://discord.gg/YfVKhVfu3c) • [💖 Ủng hộ tác giả gốc](https://thumanggors.github.io/cancut/donate/)
 
-<a href="https://github.com/search?q=topic%3Aindonesia+language%3ARust&amp;type=repositories&amp;s=stars&amp;o=desc"><img src="https://raw.githubusercontent.com/thumanggors/cancut/lencana/indonesia.svg" height="60" alt="Rank by stars among Rust projects in the GitHub topic indonesia"></a> <a href="https://github.com/search?q=topic%3Avideo-editor+language%3ARust&amp;type=repositories&amp;s=stars&amp;o=desc"><img src="https://raw.githubusercontent.com/thumanggors/cancut/lencana/video-editor.svg" height="60" alt="Rank by stars among Rust projects in the GitHub topic video-editor"></a> <a href="https://github.com/thumanggors?tab=achievements"><img src="docs/gambar/starstruck.svg" height="60" alt="GitHub achievement: Starstruck x3"></a>
+<a href="https://github.com/huangduong/cancut/actions/workflows/build-vi.yml"><img src="https://img.shields.io/github/actions/workflow/status/huangduong/cancut/build-vi.yml?branch=vi&label=build%20windows%20(vi)" alt="build windows vi"></a> <a href="https://github.com/thumanggors/cancut/releases/latest"><img src="https://img.shields.io/github/v/release/thumanggors/cancut?label=upstream&color=5865F2" alt="upstream release"></a> <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/rust-2024_edition-F46623?&logo=rust&logoColor=white" alt="rust"></a> <a href="https://github.com/emilk/egui"><img src="https://img.shields.io/badge/ui-egui_%2F_wgpu-E83E8C?" alt="egui and wgpu"></a> <a href="https://github.com/huangduong/cancut/actions/workflows/build-vi.yml"><img src="https://img.shields.io/badge/platform-Windows_(VI)_%7C_Android-0969DA?" alt="Windows and Android"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/thumanggors/cancut?label=license&color=D73A49" alt="license"></a> <a href="https://ffmpeg.org"><img src="https://img.shields.io/badge/media-FFmpeg-007808?&logo=ffmpeg&logoColor=white" alt="FFmpeg"></a> <a href="https://github.com/ggml-org/whisper.cpp"><img src="https://img.shields.io/badge/speech-whisper.cpp-6E40C9?" alt="whisper.cpp"></a>
 
-<a href="https://github.com/thumanggors/cancut/releases/latest"><img src="https://img.shields.io/github/v/release/thumanggors/cancut?label=release&color=5865F2" alt="release"></a> <a href="https://github.com/thumanggors/cancut/releases"><img src="https://img.shields.io/github/downloads/thumanggors/cancut/total?label=downloads&color=2EA44F" alt="downloads"></a> <a href="https://github.com/thumanggors/cancut/stargazers"><img src="https://img.shields.io/github/stars/thumanggors/cancut?label=stars&style=flat&color=E3B341&logo=github&logoColor=white" alt="stars"></a> <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/rust-2024_edition-F46623?&logo=rust&logoColor=white" alt="rust"></a> <a href="https://github.com/emilk/egui"><img src="https://img.shields.io/badge/ui-egui_%2F_wgpu-E83E8C?" alt="egui and wgpu"></a> <a href="https://github.com/thumanggors/cancut/releases/latest"><img src="https://img.shields.io/badge/platform-Windows_%7C_Android-0969DA?" alt="Windows and Android"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/thumanggors/cancut?label=license&color=D73A49" alt="license"></a> <a href="https://github.com/thumanggors/cancut/forks"><img src="https://img.shields.io/github/forks/thumanggors/cancut?label=forks&style=flat&color=8250DF&logo=github&logoColor=white" alt="forks"></a> <a href="https://github.com/thumanggors/cancut/issues"><img src="https://img.shields.io/github/issues/thumanggors/cancut?label=issues&color=BF8700" alt="issues"></a> <a href="https://github.com/thumanggors/cancut/pulls"><img src="https://img.shields.io/github/issues-pr/thumanggors/cancut?label=pull%20requests&color=1F883D" alt="pull requests"></a> <a href="https://github.com/thumanggors/cancut/commits/main"><img src="https://img.shields.io/github/last-commit/thumanggors/cancut?label=updated&color=0E8A9A" alt="last update"></a> <a href="https://ffmpeg.org"><img src="https://img.shields.io/badge/media-FFmpeg-007808?&logo=ffmpeg&logoColor=white" alt="FFmpeg"></a> <a href="https://github.com/ggml-org/whisper.cpp"><img src="https://img.shields.io/badge/speech-whisper.cpp-6E40C9?" alt="whisper.cpp"></a> <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-FF6B4A?" alt="PRs welcome"></a> <a href="https://discord.gg/YfVKhVfu3c"><img src="https://img.shields.io/badge/discord-join-5865F2?&logo=discord&logoColor=white" alt="discord"></a> <a href="https://github.com/thumanggors/cancut/actions/workflows/rilis.yml"><img src="https://img.shields.io/github/actions/workflow/status/thumanggors/cancut/rilis.yml?branch=main&label=build" alt="build"></a>
-
-<a href="https://github.com/thumanggors/cancut/releases/latest"><img src="docs/gambar/download-windows.png" width="300" alt="Download for Windows"></a>&nbsp;&nbsp;<a href="https://github.com/thumanggors/cancut/releases/latest"><img src="docs/gambar/download-android.png" width="300" alt="Download for Android"></a>
-
-<a href="https://discord.gg/YfVKhVfu3c"><img src="docs/gambar/join-discord.png" width="300" alt="Join us on Discord"></a>&nbsp;&nbsp;<a href="https://thumanggors.github.io/cancut/donate/"><img src="docs/gambar/donate.png" width="300" alt="Donate to CanCut"></a>
-
-English • [Bahasa Indonesia](README.id.md)
+**Tiếng Việt** • [English](README.en.md) • [Bahasa Indonesia](README.id.md)
 
 </div>
 
 <img src="docs/gambar/pita.png" width="100%" alt="">
 
-## ⚡ Highlights
+> [!IMPORTANT]
+> **Đây là bản fork Việt hóa** từ dự án gốc [`thumanggors/cancut`](https://github.com/thumanggors/cancut) (nhánh `vi`).
+> - Toàn bộ giao diện (UI), menu, dialog, tooltip, tên preset/hiệu ứng/bộ lọc/nhãn dán và thông báo lỗi hiển thị cho người dùng đã được dịch từ tiếng Indonesia sang tiếng Việt (bảng đối chiếu 2.758 chuỗi nằm ở [`vi_map.json`](vi_map.json)).
+> - Một số phần kỹ thuật/nội bộ vẫn giữ nguyên theo repo gốc để tránh lỗi: prompt gửi LLM/Whisper, cấu hình mặc định nhận diện giọng nói (`"id"`), log nội bộ và chỉ thị ngôn ngữ `MUI_LANGUAGE` của NSIS.
+> - Workflow [`build-vi.yml`](.github/workflows/build-vi.yml) hiện build tự động **bộ cài Windows (`.exe`)** qua GitHub Actions Artifacts (không cần signing key).
 
-<img src="docs/gambar/demo-agent.gif" width="100%" alt="The CanCut AI agent adding keyframes, transitions and text on the timeline with its own cursor">
+## ⚡ Điểm nổi bật
 
-Tell the AI agent what you want and watch it edit. In this real project it arranged 58 photos into a 3-minute video, then added 116 keyframes, 11 transitions and 63 text clips.
+<img src="docs/gambar/demo-agent.gif" width="100%" alt="AI agent của CanCut thêm keyframe, chuyển cảnh và văn bản trực tiếp trên timeline">
 
-<sub>The visible cursor is in the [0.5.4 beta](https://github.com/thumanggors/cancut/releases/tag/v0.5.4-beta3). The recording is sped up, and the photos and names are blurred for privacy.</sub>
+Mô tả ý tưởng cho AI agent và xem nó tự dựng video. Trong dự án thực tế này, nó đã sắp xếp 58 bức ảnh thành video dài 3 phút, sau đó thêm 116 keyframe, 11 hiệu ứng chuyển cảnh và 63 clip văn bản.
 
-<img src="docs/gambar/demo-filter.gif" width="100%" alt="Switching filters in CanCut while the video plays">
+<sub>Con trỏ hiển thị có trong bản [0.5.4 beta](https://github.com/thumanggors/cancut/releases/tag/v0.5.4-beta3) của repo gốc. Video đã được tua nhanh và làm mờ ảnh/tên vì quyền riêng tư.</sub>
 
-Swap filters while the video plays. The preview and the export are drawn by the same engine, so what you see is what you get.
+<img src="docs/gambar/demo-filter.gif" width="100%" alt="Chuyển đổi bộ lọc trực tiếp khi video đang phát">
+
+Đổi bộ lọc ngay khi video đang phát. Màn hình xem trước và bản xuất dùng chung một engine render, nên bạn thấy gì thì xuất ra đúng như vậy.
 
 <div align="center">
 
-<img src="docs/gambar/feature-1.png" width="49%" alt="Effects panel: 120 effects, 118 filters and 106 transitions">&nbsp;<img src="docs/gambar/feature-2.png" width="49%" alt="Caption styles: subtitles are made from speech on your device, with 52 styles">
-<img src="docs/gambar/feature-3.png" width="49%" alt="AI agent panel: write the idea and the AI assembles the video">&nbsp;<img src="docs/gambar/feature-4.png" width="49%" alt="Music panel: 72 tracks and 71 sound effects made from code">
+<img src="docs/gambar/feature-1.png" width="49%" alt="Bảng hiệu ứng: 120 hiệu ứng, 118 bộ lọc và 106 chuyển cảnh">&nbsp;<img src="docs/gambar/feature-2.png" width="49%" alt="Kiểu phụ đề: tạo phụ đề trực tiếp trên máy với 52 kiểu dáng">
+<img src="docs/gambar/feature-3.png" width="49%" alt="Bảng AI agent: nhập ý tưởng để AI dựng bản nháp video">&nbsp;<img src="docs/gambar/feature-4.png" width="49%" alt="Bảng nhạc: 72 bản nhạc và 71 hiệu ứng âm thanh tạo bằng code">
 
 </div>
 
-- 🔒 **Your files stay on your device.** Auto subtitles, background removal and auto-reframing run locally.
-- 🚫 **No watermark, no sign-in.** Every editing feature works without an account.
-- 🤖 **Bring your own AI.** Claude, OpenAI, Gemini, OpenRouter or a local server, and you choose what it may see.
-- 🦀 **One Rust codebase** for both Windows and Android.
+- 🔒 **Tệp luôn ở trên máy bạn.** Phụ đề tự động, xóa nền và tự động căn khung đều chạy cục bộ.
+- 🚫 **Không watermark, không cần đăng nhập.** Mọi tính năng chỉnh sửa hoạt động không cần tài khoản.
+- 🤖 **Tự dùng AI của bạn.** Hỗ trợ Claude, OpenAI, Gemini, OpenRouter hoặc server cục bộ; bạn toàn quyền quyết định dữ liệu nào được phép gửi đi.
+- 🦀 **Một codebase Rust duy nhất** cho cả Windows và Android.
 
-> [!IMPORTANT]
-> The app's interface is in Indonesian only for now. Help with translation is welcome; please open an issue first.
+## ✨ Giao diện
 
-## ✨ Showcase
+<sub>Ảnh minh họa từ dự án gốc (bản tiếng Indonesia); trên nhánh `vi` toàn bộ nút, menu và thông báo đã được Việt hóa.</sub>
 
-| Home | Animated text and captions |
+| Trang chủ | Chữ động và phụ đề |
 |:---:|:---:|
-| <img src="docs/gambar/layar-beranda.png" width="100%" alt="Home"> | <img src="docs/gambar/layar-teks.png" width="100%" alt="Animated text and captions"> |
-| **Color wheels** | **AI agent** |
-| <img src="docs/gambar/layar-warna.png" width="100%" alt="Color wheels"> | <img src="docs/gambar/layar-agent.png" width="100%" alt="AI agent"> |
+| <img src="docs/gambar/layar-beranda.png" width="100%" alt="Trang chủ"> | <img src="docs/gambar/layar-teks.png" width="100%" alt="Chữ động và phụ đề"> |
+| **Vòng màu (Color wheels)** | **AI agent** |
+| <img src="docs/gambar/layar-warna.png" width="100%" alt="Vòng màu"> | <img src="docs/gambar/layar-agent.png" width="100%" alt="AI agent"> |
 
-| Home | Timeline | Effects | AI lab |
+| Trang chủ | Timeline | Hiệu ứng | Phòng thí nghiệm AI |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/gambar/hp-beranda.png" width="100%" alt="Home"> | <img src="docs/gambar/hp-timeline.png" width="100%" alt="Timeline"> | <img src="docs/gambar/hp-efek.png" width="100%" alt="Effects"> | <img src="docs/gambar/lab-ai-android.png" width="100%" alt="AI lab"> |
+| <img src="docs/gambar/hp-beranda.png" width="100%" alt="Trang chủ"> | <img src="docs/gambar/hp-timeline.png" width="100%" alt="Timeline"> | <img src="docs/gambar/hp-efek.png" width="100%" alt="Hiệu ứng"> | <img src="docs/gambar/lab-ai-android.png" width="100%" alt="Phòng thí nghiệm AI"> |
 
 <img src="docs/gambar/pita.png" width="100%" alt="">
 
-## 📦 Download
+## 📦 Tải về
 
-| Platform | File | Needs |
+| Nền tảng | Tệp | Yêu cầu |
 |---|---|---|
-| 🪟 Windows | [`.exe` installer](https://github.com/thumanggors/cancut/releases/latest) | 64-bit Windows |
-| 🤖 Android | [`.apk`](https://github.com/thumanggors/cancut/releases/latest) | Android 10 or newer, arm64 |
+| 🪟 **Windows (Bản Việt hóa)** | Vào tab [**Actions → Build CanCut VI**](https://github.com/huangduong/cancut/actions/workflows/build-vi.yml), mở lượt build xanh mới nhất và tải Artifact `cancut-vi-windows` (`CanCut-Setup-*.exe`) | Windows 64-bit |
+| 🤖 Android (Bản gốc) | [`.apk` từ repo gốc](https://github.com/thumanggors/cancut/releases/latest) *(giao diện tiếng Indonesia)* | Android 10 trở lên, arm64 |
 
-1. Install it and open CanCut.
-2. Press **Buat proyek** (on phones: **Video baru**) and add a video.
-3. Cut it on the timeline, then press **Ekspor**.
+1. Giải nén file artifact (nếu tải từ GitHub Actions), chạy file cài đặt `.exe` và mở CanCut.
+2. Nhấn **Tạo dự án** (trên điện thoại: **Video mới**) và thêm video.
+3. Cắt ghép trên timeline, sau đó nhấn **Xuất**.
 
-**Won't open?** [File a report](https://github.com/thumanggors/cancut/issues) with your device model and Windows or Android version, or ask on [Discord](https://discord.gg/YfVKhVfu3c).
+**Không mở được ứng dụng?** Nếu liên quan đến lỗi gốc hãy [báo lỗi ở repo gốc](https://github.com/thumanggors/cancut/issues) kèm cấu hình máy và phiên bản Windows/Android; nếu liên quan đến lỗi dịch thuật hoặc build Windows VI hãy mở issue tại [bản fork này](https://github.com/huangduong/cancut/issues).
 
-## 📋 Features
+## 📋 Tính năng
 
 | | |
 |---|---|
-| ✂️ **Editing** | Multi-track timeline, speed curves, keyframes, object tracking, text-based editing |
-| 🎨 **Look** | 120 effects, 118 filters, 106 transitions, color wheels, HSL, curves, `.cube` LUTs |
-| 💬 **Subtitles** | Speech to text on your device, 52 styles, SRT import and export |
-| 🧍 **People** | Background removal without a green screen, face retouching, auto-reframing |
-| 🎵 **Sound** | 72 tracks, 71 sound effects, voice recording, text to speech |
-| 🤖 **AI agent** | Describe the video and let the AI you chose assemble a first cut |
-| 📤 **Export** | 480p to 8K, MP4 or MOV, H.264 or HEVC |
+| ✂️ **Chỉnh sửa** | Timeline đa track, đường cong tốc độ, keyframe, theo dõi đối tượng, chỉnh sửa theo kịch bản |
+| 🎨 **Màu sắc & hình ảnh** | 120 hiệu ứng, 118 bộ lọc, 106 chuyển cảnh, vòng màu, HSL, đường cong, LUT `.cube` |
+| 💬 **Phụ đề** | Nhận diện giọng nói ngay trên máy, 52 kiểu phụ đề, nhập/xuất SRT |
+| 🧍 **Con người** | Xóa nền không cần phông xanh, làm đẹp khuôn mặt, tự động căn khung |
+| 🎵 **Âm thanh** | 72 bản nhạc, 71 hiệu ứng âm thanh, ghi âm giọng nói, chuyển văn bản thành giọng nói (TTS) |
+| 🤖 **AI agent** | Mô tả video và để AI bạn chọn tự dựng bản cắt đầu tiên |
+| 📤 **Xuất video** | Từ 480p đến 8K, định dạng MP4 hoặc MOV, codec H.264 hoặc HEVC |
 
-**Not there yet:** official macOS, Linux and iOS builds (proposals for [macOS](https://github.com/thumanggors/cancut/pull/6) and [Linux](https://github.com/thumanggors/cancut/pull/23) are open), other interface languages, Google sign-in and cloud sync in the official release, team editing, and AI image or video generation.
+**Chưa có ở dự án gốc:** bản build chính thức cho macOS, Linux và iOS (đã có PR đề xuất cho [macOS](https://github.com/thumanggors/cancut/pull/6) và [Linux](https://github.com/thumanggors/cancut/pull/23)), đăng nhập Google và đồng bộ đám mây trong bản phát hành chính thức, làm việc nhóm và tạo ảnh/video bằng AI.
 
-## 🧵 How it works
+## 🧵 Cách hoạt động
 
-The UI uses [egui](https://github.com/emilk/egui). Effects, filters and transitions are rendered on the GPU through [wgpu](https://wgpu.rs), with the same compositor for preview and export. FFmpeg runs as a separate process for decoding and encoding, and whisper.cpp handles speech recognition.
+Giao diện dùng [egui](https://github.com/emilk/egui). Hiệu ứng, bộ lọc và chuyển cảnh được xử lý trên GPU qua [wgpu](https://wgpu.rs), dùng chung compositor cho cả xem trước và xuất video. FFmpeg chạy như tiến trình riêng để giải mã/mã hóa, còn whisper.cpp đảm nhận nhận diện giọng nói.
 
-## ❓ FAQ
+### Tái sử dụng bản dịch khi repo gốc cập nhật
+Tệp [`vi_map.json`](vi_map.json) lưu toàn bộ cặp `{ "file", "id", "vi" }` tương ứng với chuỗi tiếng Indonesia gốc và chuỗi tiếng Việt đã dịch để dễ đối chiếu và áp dụng lại khi đồng bộ với `thumanggors/cancut`.
+
+## ❓ Câu hỏi thường gặp
 
 <details>
-<summary><b>Is it really free?</b></summary>
+<summary><b>Phần mềm có thật sự miễn phí không?</b></summary>
 
 <br>
 
-Yes. The code is open source under GPL-3.0, and exports have no watermark.
+Có. Mã nguồn mở theo giấy phép GPL-3.0 và video xuất ra hoàn toàn không có watermark.
 
 </details>
 
 <details>
-<summary><b>Are my videos uploaded?</b></summary>
+<summary><b>Video của tôi có bị tải lên mạng không?</b></summary>
 
 <br>
 
-No. Editing and export run on your device. The AI agent is optional and only sends what you allow, to the service you chose.
+Không. Mọi thao tác chỉnh sửa và xuất video đều chạy trên máy của bạn. AI agent là tùy chọn và chỉ gửi những gì bạn cho phép tới dịch vụ AI do bạn tự chọn.
 
 </details>
 
 <details>
-<summary><b>Why does Windows or Android show a warning?</b></summary>
+<summary><b>Vì sao Windows hoặc Android hiện cảnh báo?</b></summary>
 
 <br>
 
-The Windows installer has no publisher certificate yet, so SmartScreen may warn you. Android asks for permission because the app is installed from outside the Play Store. Download CanCut only from this page.
+Bộ cài Windows chưa có chứng chỉ ký số của nhà phát hành nên Windows SmartScreen có thể cảnh báo. Android hỏi quyền vì ứng dụng được cài ngoài Play Store. Chỉ tải CanCut từ trang chính thức hoặc GitHub Actions của repo này.
 
 </details>
 
 <details>
-<summary><b>What does the name mean?</b></summary>
+<summary><b>Tên "CanCut" có nghĩa là gì?</b></summary>
 
 <br>
 
-<i>Cancut</i> is an Indonesian word for underwear. It also happens to end in "cut".
+<i>Cancut</i> trong tiếng Indonesia nghĩa là đồ lót, và tình cờ kết thúc bằng chữ "cut" (cắt ghép).
 
 </details>
 
 <details>
-<summary><b>Is it related to CapCut?</b></summary>
+<summary><b>CanCut có liên quan gì đến CapCut không?</b></summary>
 
 <br>
 
-No. CanCut is an independent project and is not affiliated with CapCut or ByteDance.
+Không. CanCut là dự án độc lập và không liên quan đến CapCut hay ByteDance.
 
 </details>
 
-## 💬 Community
+## 💬 Cộng đồng
 
-Ask for help, suggest features and show your edits on [Discord](https://discord.gg/YfVKhVfu3c). Bug reports and pull requests are welcome on GitHub; start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Tham gia cộng đồng của dự án gốc trên [Discord](https://discord.gg/YfVKhVfu3c). Đóng góp sửa lỗi và tính năng gốc xem tại [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## 💖 Support CanCut
+## 💖 Ủng hộ tác giả gốc
 
-CanCut is free, with no ads and no paid version. If it saved you some time, a donation helps fund development, and a star helps other people find it.
+CanCut miễn phí, không quảng cáo và không có bản trả phí. Nếu phần mềm hữu ích cho bạn, hãy cân nhắc ủng hộ tác giả gốc hoặc tặng một ngôi sao cho repo [`thumanggors/cancut`](https://github.com/thumanggors/cancut).
 
-<a href="https://thumanggors.github.io/cancut/donate/"><img src="docs/gambar/donate.png" width="300" alt="Donate to CanCut"></a>
+<a href="https://thumanggors.github.io/cancut/donate/"><img src="docs/gambar/donate.png" width="300" alt="Ủng hộ CanCut"></a>
 
-<a href="https://star-history.com/#thumanggors/cancut&Date"><img src="https://api.star-history.com/svg?repos=thumanggors/cancut&type=Date" width="620" alt="CanCut star history"></a>
+<a href="https://star-history.com/#thumanggors/cancut&Date"><img src="https://api.star-history.com/svg?repos=thumanggors/cancut&type=Date" width="620" alt="Lịch sử sao của CanCut"></a>
 
 <img src="docs/gambar/pita.png" width="100%" alt="">
 
-CanCut's code is licensed under [GPL-3.0](LICENSE), © 2026 Vexana Digital. Versions up to and including 0.5.2 were released under MIT. Bundled components keep their own licenses, including FFmpeg (GPL); see [LISENSI.md](LISENSI.md).
+Mã nguồn CanCut được cấp phép theo [GPL-3.0](LICENSE), © 2026 Vexana Digital (các phiên bản đến 0.5.2 phát hành theo MIT). Các thành phần đi kèm giữ nguyên giấy phép riêng, bao gồm FFmpeg (GPL); xem [LISENSI.md](LISENSI.md).

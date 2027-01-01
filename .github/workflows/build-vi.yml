@@ -2,6 +2,7 @@ name: Build CanCut VI
 on:
   push:
     branches: [vi]
+    paths-ignore: ["README.md", "README.*.md", "vi_map.json"]
   workflow_dispatch:
 
 permissions:
