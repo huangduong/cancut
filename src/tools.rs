@@ -87,7 +87,7 @@ fn download_checked(url: &str, out: &Path, expected_bytes: u64, expected_sha256:
             let _ = std::fs::remove_file(&tmp);
             bail!("Đã hủy");
         }
-        let k = body.read(&buf).context("Quá trình tải xuống bị gián đoạn")?;
+        let k = body.read(&mut buf).context("Quá trình tải xuống bị gián đoạn")?;
         if k == 0 {
             break;
         }
