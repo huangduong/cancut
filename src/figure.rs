@@ -37,25 +37,25 @@ pub struct Tint {
 dials!(
     /// Perubahan untuk satu wajah, atau semua wajah (`face` = 0).
     Beauty {
-        slim = "Tirus", -1.0,
-        small = "Wajah kecil", -1.0,
-        jaw = "Rahang", -1.0,
-        chin = "Dagu", -1.0,
-        forehead = "Dahi", -1.0,
-        eyes = "Ukuran mata", -1.0,
-        eye_gap = "Jarak mata", -1.0,
-        eye_tilt = "Sudut mata", -1.0,
-        nose = "Hidung ramping", -1.0,
-        nose_len = "Panjang hidung", -1.0,
-        mouth = "Ukuran mulut", -1.0,
-        smile = "Senyum", -1.0,
-        brow = "Tinggi alis", -1.0,
-        brow_tilt = "Sudut alis", -1.0,
-        smooth = "Haluskan wajah", 0.0,
-        blemish = "Hapus noda dan jerawat", 0.0,
-        dark = "Kurangi lingkar mata", 0.0,
-        teeth = "Putihkan gigi", 0.0,
-        hide = "Sensor wajah", 0.0,
+        slim = "Thon gọn", -1.0,
+        small = "Mặt nhỏ", -1.0,
+        jaw = "Hàm", -1.0,
+        chin = "Cằm", -1.0,
+        forehead = "Trán", -1.0,
+        eyes = "Cỡ mắt", -1.0,
+        eye_gap = "Khoảng cách mắt", -1.0,
+        eye_tilt = "Độ nghiêng mắt", -1.0,
+        nose = "Mũi thon", -1.0,
+        nose_len = "Chiều dài mũi", -1.0,
+        mouth = "Cỡ miệng", -1.0,
+        smile = "Nụ cười", -1.0,
+        brow = "Độ cao lông mày", -1.0,
+        brow_tilt = "Độ nghiêng lông mày", -1.0,
+        smooth = "Làm mịn da", 0.0,
+        blemish = "Xóa thâm và mụn", 0.0,
+        dark = "Giảm quầng thâm mắt", 0.0,
+        teeth = "Làm trắng răng", 0.0,
+        hide = "Che khuôn mặt", 0.0,
     }
     {
         #[serde(skip_serializing_if = "none")]
@@ -83,13 +83,13 @@ pub const SHAPES: usize = 14;
 dials!(
     /// Bentuk tubuh dari siluet orang.
     Body {
-        slim = "Badan ramping", -1.0,
-        waist = "Pinggang", -1.0,
-        hips = "Pinggul", -1.0,
-        shoulder = "Bahu", -1.0,
-        legs = "Kaki jenjang", -1.0,
-        head = "Kepala kecil", -1.0,
-        muscle = "Otot tegas", 0.0,
+        slim = "Thon dáng", -1.0,
+        waist = "Eo", -1.0,
+        hips = "Hông", -1.0,
+        shoulder = "Vai", -1.0,
+        legs = "Chân dài", -1.0,
+        head = "Đầu nhỏ", -1.0,
+        muscle = "Cơ bắp săn chắc", 0.0,
     }
 );
 

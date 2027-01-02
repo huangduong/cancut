@@ -18,7 +18,7 @@ pub fn use_fonts(dir: PathBuf) {
 pub fn import_font(dir: &Path, f: &Path) -> anyhow::Result<String> {
     let mut db = cosmic_text::fontdb::Database::new();
     db.load_font_data(std::fs::read(f)?);
-    let name = db.faces().find_map(|f| f.families.first().map(|n| n.0.clone())).ok_or_else(|| anyhow::anyhow!("File ini bukan huruf. Pilih file .ttf atau .otf."))?;
+    let name = db.faces().find_map(|f| f.families.first().map(|n| n.0.clone())).ok_or_else(|| anyhow::anyhow!("Tệp này không phải phông chữ. Hãy chọn tệp .ttf hoặc .otf."))?;
     std::fs::create_dir_all(dir)?;
     let to = dir.join(f.file_name().unwrap_or_default());
     if to != f {

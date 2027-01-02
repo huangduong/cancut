@@ -55,8 +55,8 @@ pub struct Client {
 impl Client {
     fn new(id: &str, secret: &str) -> Result<Client> {
         let (id, secret) = (id.trim(), secret.trim());
-        ensure!(id.ends_with(".apps.googleusercontent.com") && id.len() < 200 && !id.contains(char::is_whitespace), "Client ID Google tidak valid");
-        ensure!(!secret.is_empty() && secret.len() < 200 && !secret.contains(char::is_whitespace), "Client secret Google tidak valid");
+        ensure!(id.ends_with(".apps.googleusercontent.com") && id.len() < 200 && !id.contains(char::is_whitespace), "Client ID Google không hợp lệ");
+        ensure!(!secret.is_empty() && secret.len() < 200 && !secret.contains(char::is_whitespace), "Client secret Google không hợp lệ");
         Ok(Client { id: id.into(), secret: secret.into() })
     }
     /// Pengenal bawaan dari `assets/google.txt`; kosong bila pemilik CanCut belum mengisinya.
@@ -69,9 +69,9 @@ impl Client {
     }
     /// Baca file JSON yang diunduh dari halaman Clients di Google Cloud.
     pub fn from_json(text: &str) -> Result<Client> {
-        let v: Value = serde_json::from_str(text).map_err(|_| anyhow!("Ini bukan file JSON dari Google Cloud"))?;
-        ensure!(v.get("web").is_none(), "File ini untuk situs web. Buat client berjenis {}.", Client::kind());
-        let c = v.get("installed").context("Ini bukan file client OAuth dari Google Cloud")?;
+        let v: Value = serde_json::from_str(text).map_err(|_| anyhow!("Đây không phải tệp JSON từ Google Cloud"))?;
+        ensure!(v.get("web").is_none(), "Tệp này dành cho trang web. Hãy tạo client loại {}.", Client::kind());
+        let c = v.get("installed").context("Đây không phải tệp client OAuth từ Google Cloud")?;
         let s = |k: &str| c[k].as_str().unwrap_or("");
         Client::new(s("client_id"), s("client_secret"))
     }
@@ -129,11 +129,11 @@ pub(crate) fn http(url: &str, limit: Duration) -> ureq::Agent {
         .build()
         .into()
 }
-pub(crate) const OFFLINE: &str = "Google tidak terjangkau. Periksa sambungan internet";
+pub(crate) const OFFLINE: &str = "Không thể kết nối tới Google. Hãy kiểm tra kết nối internet";
 
 fn random() -> Result<String> {
     let mut b = [0u8; 32];
-    SystemRandom::new().fill(&mut b).map_err(|_| anyhow!("Angka acak tidak tersedia"))?;
+    SystemRandom::new().fill(&mut b).map_err(|_| anyhow!("Số ngẫu nhiên không khả dụng"))?;
     Ok(base64url(&b))
 }
 fn base64url(b: &[u8]) -> String {
@@ -213,7 +213,7 @@ impl Account {
         self.state.lock().unwrap().saved.as_ref().map(|s| s.who.clone())
     }
     pub fn browse(&self, url: &str) -> Result<()> {
-        ensure!(url.starts_with("https://") || url.starts_with("http://"), "Alamat tidak valid");
+        ensure!(url.starts_with("https://") || url.starts_with("http://"), "Địa chỉ không hợp lệ");
         (self.open)(url)
     }
     /// Lupakan akun di perangkat ini saja. Izinnya sengaja tidak dicabut di Google:
@@ -225,7 +225,7 @@ impl Account {
         self.keep(&self.vault, None)
     }
     fn client(&self) -> Result<Client> {
-        self.state.lock().unwrap().client.clone().context("Login Google belum disiapkan")
+        self.state.lock().unwrap().client.clone().context("Chưa thiết lập đăng nhập Google")
     }
 
     /// Kirim formulir ke Google. Hasilnya status dan isi JSON.
@@ -238,20 +238,20 @@ impl Account {
     fn refusal(st: u16, v: &Value) -> anyhow::Error {
         let e = v["error"].as_str().or(v["error_code"].as_str()).unwrap_or("");
         anyhow!(match e {
-            "access_denied" => "Login ditolak atau dibatalkan di halaman Google.".into(),
-            "expired_token" => "Kode sudah kedaluwarsa. Minta kode baru.".into(),
-            "invalid_client" | "unauthorized_client" => format!("Google tidak mengenali Client ID ini. Pastikan jenisnya {}.", Client::kind()),
-            "admin_policy_enforced" | "org_internal" => "Akun ini tidak diizinkan oleh administratornya.".into(),
-            "rate_limit_exceeded" => "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.".into(),
-            "" => format!("Google menolak permintaan ({st})."),
-            e => format!("Google menolak permintaan ({st}: {e})."),
+            "access_denied" => "Đăng nhập bị từ chối hoặc bị hủy trên trang Google.".into(),
+            "expired_token" => "Mã đã hết hạn. Hãy yêu cầu mã mới.".into(),
+            "invalid_client" | "unauthorized_client" => format!("Google không nhận diện Client ID này. Hãy đảm bảo loại client là {}.", Client::kind()),
+            "admin_policy_enforced" | "org_internal" => "Tài khoản này không được quản trị viên cho phép.".into(),
+            "rate_limit_exceeded" => "Thử quá nhiều lần. Hãy thử lại sau vài phút.".into(),
+            "" => format!("Google đã từ chối yêu cầu ({st})."),
+            e => format!("Google đã từ chối yêu cầu ({st}: {e})."),
         })
     }
 
     /// Login lewat browser komputer. Menunggu sampai selesai, dibatalkan, atau 10 menit.
     pub fn login_browser(&self, stop: &dyn Fn() -> bool) -> Result<Profile> {
         let c = self.client()?;
-        let l = TcpListener::bind("127.0.0.1:0").context("Login tidak bisa menerima jawaban browser")?;
+        let l = TcpListener::bind("127.0.0.1:0").context("Đăng nhập không thể nhận phản hồi từ trình duyệt")?;
         l.set_nonblocking(true)?;
         let back = format!("http://127.0.0.1:{}", l.local_addr()?.port());
         let (proof, state) = (random()?, random()?);
@@ -266,8 +266,8 @@ impl Account {
         self.browse(&url)?;
         let end = Instant::now() + BROWSER_WAIT;
         let code = loop {
-            ensure!(!stop(), "Dibatalkan");
-            ensure!(Instant::now() < end, "Login tidak diselesaikan di browser. Coba lagi.");
+            ensure!(!stop(), "Đã hủy");
+            ensure!(Instant::now() < end, "Chưa hoàn tất đăng nhập trên trình duyệt. Hãy thử lại.");
             match l.accept() {
                 Ok((s, _)) => {
                     if let Some(r) = answer(s, &state) {
@@ -287,7 +287,7 @@ impl Account {
         let c = self.client()?;
         let (st, v) = self.form(&self.server.device, &[("client_id", &c.id), ("scope", &format!("openid email profile {DRIVE}"))])?;
         ensure!(st == 200, Account::refusal(st, &v));
-        let s = |k: &str| v[k].as_str().filter(|s| !s.is_empty()).context("Jawaban Google tidak lengkap");
+        let s = |k: &str| v[k].as_str().filter(|s| !s.is_empty()).context("Phản hồi từ Google không đầy đủ");
         let device = s("device_code")?;
         show(Code { code: s("user_code")?.into(), url: s("verification_url").or(s("verification_uri"))?.into() });
         let end = Instant::now() + Duration::from_secs(v["expires_in"].as_u64().unwrap_or(1800).min(3600));
@@ -295,10 +295,10 @@ impl Account {
         loop {
             let next = Instant::now() + every;
             while Instant::now() < next {
-                ensure!(!stop(), "Dibatalkan");
+                ensure!(!stop(), "Đã hủy");
                 std::thread::sleep(Duration::from_millis(50).min(every));
             }
-            ensure!(Instant::now() < end, "Kode sudah kedaluwarsa. Minta kode baru.");
+            ensure!(Instant::now() < end, "Mã đã hết hạn. Hãy yêu cầu mã mới.");
             // Sinyal yang hilang sebentar saat berpindah ke browser tidak menggagalkan login.
             let Ok((st, v)) = self.form(&self.server.token, &[("client_id", &c.id), ("client_secret", &c.secret), ("device_code", device), ("grant_type", "urn:ietf:params:oauth:grant-type:device_code")]) else { continue };
             match (st, v["error"].as_str()) {
@@ -311,19 +311,19 @@ impl Account {
     }
 
     fn accept(&self, v: &Value, stop: &dyn Fn() -> bool) -> Result<Profile> {
-        let access = v["access_token"].as_str().context("Jawaban Google tidak lengkap")?;
-        let refresh = v["refresh_token"].as_str().context("Google tidak memberi izin masuk yang bertahan. Coba login lagi.")?;
-        ensure!(v["scope"].as_str().unwrap_or("").split(' ').any(|s| s == DRIVE), "Izin penyimpanan CanCut belum dicentang di halaman Google. Login lagi dan centang izinnya.");
+        let access = v["access_token"].as_str().context("Phản hồi từ Google không đầy đủ")?;
+        let refresh = v["refresh_token"].as_str().context("Google không cấp quyền duy trì đăng nhập. Hãy thử đăng nhập lại.")?;
+        ensure!(v["scope"].as_str().unwrap_or("").split(' ').any(|s| s == DRIVE), "Quyền lưu trữ của CanCut chưa được đánh dấu trên trang Google. Hãy đăng nhập lại và đánh dấu cấp quyền.");
         let u = &self.server.userinfo;
         let mut r = http(u, Duration::from_secs(30)).get(u).header("Authorization", format!("Bearer {access}")).call().map_err(|e| anyhow!("{OFFLINE} ({e})"))?;
-        ensure!(r.status() == 200, "Nama akun tidak bisa dibaca dari Google ({})", r.status().as_u16());
-        let i: Value = r.body_mut().with_config().limit(1 << 20).read_json().context("Nama akun tidak bisa dibaca dari Google")?;
-        let email = i["email"].as_str().context("Google tidak mengirim alamat email akun")?.to_string();
+        ensure!(r.status() == 200, "Không thể đọc tên tài khoản từ Google ({})", r.status().as_u16());
+        let i: Value = r.body_mut().with_config().limit(1 << 20).read_json().context("Không thể đọc tên tài khoản từ Google")?;
+        let email = i["email"].as_str().context("Google không gửi địa chỉ email tài khoản")?.to_string();
         let who = Profile { name: i["name"].as_str().filter(|n| !n.trim().is_empty()).unwrap_or(&email).into(), email };
-        ensure!(!stop(), "Dibatalkan");
+        ensure!(!stop(), "Đã hủy");
         let saved = Saved { refresh: refresh.into(), who: who.clone() };
         let mut s = self.state.lock().unwrap();
-        self.keep(&self.vault, Some(&serde_json::to_string(&saved)?)).context("Login tidak bisa disimpan di brankas sistem")?;
+        self.keep(&self.vault, Some(&serde_json::to_string(&saved)?)).context("Không thể lưu đăng nhập vào kho khóa hệ thống")?;
         s.saved = Some(saved);
         s.access = Some((access.into(), until(v)));
         Ok(who)
@@ -338,20 +338,20 @@ impl Account {
             {
                 return Ok(t.clone());
             }
-            (s.saved.clone().context("Masuk dengan akun Google dulu")?, s.client.clone().context("Login Google belum disiapkan")?)
+            (s.saved.clone().context("Hãy đăng nhập bằng tài khoản Google trước")?, s.client.clone().context("Chưa thiết lập đăng nhập Google")?)
         };
         let (st, v) = self.form(&self.server.token, &[("client_id", &client.id), ("client_secret", &client.secret), ("refresh_token", &saved.refresh), ("grant_type", "refresh_token")])?;
         let mut s = self.state.lock().unwrap();
         // Pengguna bisa saja keluar atau berganti akun selama menunggu.
-        ensure!(s.saved.as_ref().is_some_and(|n| n.refresh == saved.refresh), "Akun sudah berganti");
+        ensure!(s.saved.as_ref().is_some_and(|n| n.refresh == saved.refresh), "Tài khoản đã thay đổi");
         if v["error"] == "invalid_grant" {
             s.saved = None;
             s.access = None;
             self.keep(&self.vault, None)?;
-            bail!("Sesi Google sudah berakhir. Masuk lagi untuk memakai cloud.");
+            bail!("Phiên Google đã hết hạn. Hãy đăng nhập lại để sử dụng đám mây.");
         }
         ensure!(st == 200, Account::refusal(st, &v));
-        let t = v["access_token"].as_str().context("Jawaban Google tidak lengkap")?.to_string();
+        let t = v["access_token"].as_str().context("Phản hồi từ Google không đầy đủ")?.to_string();
         s.access = Some((t.clone(), until(&v)));
         Ok(t)
     }
@@ -397,11 +397,11 @@ fn answer(mut s: TcpStream, state: &str) -> Option<Result<String, String>> {
     // Halaman lain di komputer ini tidak bisa menyisipkan akunnya sendiri: tandanya harus cocok.
     let r = if query(target, "state").as_deref() == Some(state) { query(target, "code").map(Ok).or_else(|| query(target, "error").map(Err)) } else { None };
     let (status, title, text) = match &r {
-        Some(Ok(_)) => ("200 OK", "Tinggal selangkah lagi", "Kembali ke CanCut. Halaman ini boleh ditutup."),
-        Some(Err(_)) => ("200 OK", "Login dibatalkan", "Kembali ke CanCut untuk mencoba lagi."),
-        None => ("404 Not Found", "Halaman tidak ada", ""),
+        Some(Ok(_)) => ("200 OK", "Chỉ còn một bước nữa", "Quay lại CanCut. Bạn có thể đóng trang này."),
+        Some(Err(_)) => ("200 OK", "Đã hủy đăng nhập", "Quay lại CanCut để thử lại."),
+        None => ("404 Not Found", "Trang không tồn tại", ""),
     };
-    let page = format!("<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>CanCut</title><body style=\"font:16px system-ui;background:#0b0c0e;color:#edeef0;display:grid;place-content:center;min-height:90vh;text-align:center\"><h1 style=\"font-size:24px\">{title}</h1><p>{text}</p>");
+    let page = format!("<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>CanCut</title><body style=\"font:16px system-ui;background:#0b0c0e;color:#edeef0;display:grid;place-content:center;min-height:90vh;text-align:center\"><h1 style=\"font-size:24px\">{title}</h1><p>{text}</p>");
     let _ = write!(s, "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n{page}", page.len());
     r
 }

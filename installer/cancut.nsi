@@ -18,15 +18,15 @@ SetCompressorDictSize 64
 ManifestDPIAware true
 VIProductVersion "${VERSI}.0"
 VIAddVersionKey "ProductName" "CanCut"
-VIAddVersionKey "FileDescription" "Installer CanCut"
+VIAddVersionKey "FileDescription" "Trình cài đặt CanCut"
 VIAddVersionKey "FileVersion" "${VERSI}"
-VIAddVersionKey "LegalCopyright" "Lisensi komponen ada di folder program"
+VIAddVersionKey "LegalCopyright" "Giấy phép thành phần nằm trong thư mục chương trình"
 
 !define MUI_ICON "${AKAR}\assets\cancut.ico"
 !define MUI_UNICON "${AKAR}\assets\cancut.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\cancut.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Buka CanCut"
+!define MUI_FINISHPAGE_RUN_TEXT "Mở CanCut"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
@@ -45,7 +45,7 @@ Var PERBARUI
     ClearErrors
     FileOpen $0 "$INSTDIR\cancut.exe" a
     ${If} ${Errors}
-      MessageBox MB_OK|MB_ICONEXCLAMATION "CanCut masih terbuka. Tutup dulu, lalu coba lagi." /SD IDOK
+      MessageBox MB_OK|MB_ICONEXCLAMATION "CanCut vẫn đang mở. Hãy đóng trước rồi thử lại." /SD IDOK
       SetErrorLevel 3
       Quit
     ${EndIf}
@@ -53,7 +53,7 @@ Var PERBARUI
   ${EndIf}
 !macroend
 
-Section "CanCut (wajib)" UTAMA
+Section "CanCut (bắt buộc)" UTAMA
   SectionIn RO
   !insertmacro CekJalan
   SetOutPath "$INSTDIR"
@@ -90,7 +90,7 @@ Section "CanCut (wajib)" UTAMA
   WriteRegDWORD HKCU "${KUNCI}" "EstimatedSize" $0
 SectionEnd
 
-Section "Ikon di desktop" DESKTOP
+Section "Biểu tượng trên màn hình chính" DESKTOP
   CreateShortcut "$DESKTOP\CanCut.lnk" "$INSTDIR\cancut.exe"
 SectionEnd
 
@@ -144,7 +144,7 @@ FunctionEnd
 Section "Uninstall"
   !insertmacro CekJalan
   ; Bawaan: proyek tetap disimpan.
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Hapus juga semua proyek, pengaturan, model suara, API key, dan login Google CanCut?$\r$\n$\r$\nVideo, foto, dan musik asli tidak disentuh." /SD IDNO IDNO simpan
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa cả tất cả dự án, cài đặt, mô hình giọng nói, API key và đăng nhập Google CanCut?$\r$\n$\r$\nVideo, ảnh và nhạc gốc sẽ không bị đụng tới." /SD IDNO IDNO simpan
     nsExec::Exec '"$INSTDIR\cancut.exe" hapus-kunci'
     Pop $0
     RMDir /r "$APPDATA\CanCut"
@@ -172,6 +172,6 @@ Section "Uninstall"
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${UTAMA} "Program, FFmpeg, dan alat subtitle."
-  !insertmacro MUI_DESCRIPTION_TEXT ${DESKTOP} "Pintasan CanCut di desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${UTAMA} "Chương trình, FFmpeg và công cụ phụ đề."
+  !insertmacro MUI_DESCRIPTION_TEXT ${DESKTOP} "Lối tắt CanCut trên màn hình chính."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

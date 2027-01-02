@@ -11,15 +11,15 @@ use egui_phosphor::regular as ic;
 
 pub(super) const TABS: [(Tab, &str, &str); 10] = [
     (Tab::Media, ic::FILM_STRIP, "Media"),
-    (Tab::Audio, ic::MUSIC_NOTES, "Audio"),
-    (Tab::Text, ic::TEXT_T, "Teks"),
-    (Tab::Sticker, ic::STICKER, "Stiker"),
-    (Tab::Effect, ic::STAR_FOUR, "Efek"),
-    (Tab::Transition, ic::ARROWS_LEFT_RIGHT, "Transisi"),
-    (Tab::Subtitle, ic::CLOSED_CAPTIONING, "Subtitle"),
-    (Tab::Filter, ic::CIRCLE_HALF, "Filter"),
-    (Tab::Adjust, ic::SLIDERS_HORIZONTAL, "Penyesuaian"),
-    (Tab::Agent, ic::SPARKLE, "Agent AI"),
+    (Tab::Audio, ic::MUSIC_NOTES, "Âm thanh"),
+    (Tab::Text, ic::TEXT_T, "Văn bản"),
+    (Tab::Sticker, ic::STICKER, "Nhãn dán"),
+    (Tab::Effect, ic::STAR_FOUR, "Hiệu ứng"),
+    (Tab::Transition, ic::ARROWS_LEFT_RIGHT, "Chuyển cảnh"),
+    (Tab::Subtitle, ic::CLOSED_CAPTIONING, "Phụ đề"),
+    (Tab::Filter, ic::CIRCLE_HALF, "Bộ lọc"),
+    (Tab::Adjust, ic::SLIDERS_HORIZONTAL, "Điều chỉnh"),
+    (Tab::Agent, ic::SPARKLE, "AI Agent"),
 ];
 /// Letak "Rekam suara" di tab Audio dan "Cari" di tab Subtitle.
 pub(super) const AUDIO_RECORD: usize = 5;
@@ -27,37 +27,37 @@ pub(super) const FIND: usize = 8;
 pub(super) const FX_GROUPS: [(&str, &[FxKind]); 13] = {
     use FxKind::*;
     [
-        ("Semua", FxKind::ALL),
-        ("Dasar", &[Blur, Glow, EdgeBlur, TiltShift, FocusPulse, MotionBlur, VBlur, ZoomBlur, SpinBlur, Mosaic, Flash, Letterbox, Opening]),
-        ("Gerak", &[Shake, ZoomPulse, Heartbeat, Jump, Swing, Roll, Handheld, PushIn, SlowSpin, Strobe]),
-        ("Retro", &[OldFilm, Super8, Grain, Dust, Vhs, Camcorder, FilmStrip, Polaroid, CurvedTv, Scanline, Interlace, Static]),
+        ("Tất cả", FxKind::ALL),
+        ("Cơ bản", &[Blur, Glow, EdgeBlur, TiltShift, FocusPulse, MotionBlur, VBlur, ZoomBlur, SpinBlur, Mosaic, Flash, Letterbox, Opening]),
+        ("Chuyển động", &[Shake, ZoomPulse, Heartbeat, Jump, Swing, Roll, Handheld, PushIn, SlowSpin, Strobe]),
+        ("Hoài cổ", &[OldFilm, Super8, Grain, Dust, Vhs, Camcorder, FilmStrip, Polaroid, CurvedTv, Scanline, Interlace, Static]),
         ("Glitch", &[Glitch, RgbSplit, BrokenBlocks, Hologram, Matrix, ScanBar, Viewfinder, Game8]),
-        ("Cahaya", &[LightLeak, Rays, Flare, Bokeh, Sparkle, Rainbow, Aurora, Candle, Spotlight, Disco, Laser]),
-        ("Alam", &[Snow, Rain, Storm, Fog, Smoke, Embers, Petals, Leaves, Bubbles, Fireflies, Underwater]),
-        ("Pesta", &[Confetti, Hearts, Fireworks, StarFall]),
-        ("Layar bagi", &[Split2, Split3, Split4, Split9, PopArt, Mirror, BlurFrame, Binoculars]),
-        ("Distorsi", &[Wave, Ripple, Swirl, Fisheye, Bulge, Pinch, Heat, Glass, GlassBlocks, Shatter, Kaleido, Tunnel, TinyPlanet, Reflection]),
-        ("Seni", &[Sketch, Oil, Watercolor, Comic, Hatch, Halftone, Neon, Emboss, Stencil, Blueprint, Duotone, Posterize, RedOnly]),
-        ("Suasana", &[Horror, Flicker, NightVision, Thermal, XRay, Invert]),
-        ("Tubuh", &[BodyNeon, BodyAura, BodyElectric, BodyFire, BodyCutout, BodyClone, BodyColor, BodyDark, BodyPixel, BodyRush]),
+        ("Ánh sáng", &[LightLeak, Rays, Flare, Bokeh, Sparkle, Rainbow, Aurora, Candle, Spotlight, Disco, Laser]),
+        ("Thiên nhiên", &[Snow, Rain, Storm, Fog, Smoke, Embers, Petals, Leaves, Bubbles, Fireflies, Underwater]),
+        ("Tiệc tùng", &[Confetti, Hearts, Fireworks, StarFall]),
+        ("Chia màn hình", &[Split2, Split3, Split4, Split9, PopArt, Mirror, BlurFrame, Binoculars]),
+        ("Biến dạng", &[Wave, Ripple, Swirl, Fisheye, Bulge, Pinch, Heat, Glass, GlassBlocks, Shatter, Kaleido, Tunnel, TinyPlanet, Reflection]),
+        ("Nghệ thuật", &[Sketch, Oil, Watercolor, Comic, Hatch, Halftone, Neon, Emboss, Stencil, Blueprint, Duotone, Posterize, RedOnly]),
+        ("Sắc thái", &[Horror, Flicker, NightVision, Thermal, XRay, Invert]),
+        ("Cơ thể", &[BodyNeon, BodyAura, BodyElectric, BodyFire, BodyCutout, BodyClone, BodyColor, BodyDark, BodyPixel, BodyRush]),
     ]
 };
 const TR_GROUPS: [(&str, &[TransitionKind]); 13] = {
     use TransitionKind::*;
     [
-        ("Semua", TransitionKind::ALL),
-        ("Dasar", &[Dissolve, FadeBlack, FadeWhite, Blur, Pixelate, Bloom, Invert]),
-        ("Usap", &[WipeLeft, WipeRight, WipeUp, WipeDown, Diagonal, DiagonalBack, Split, SplitV, Clock, Fan, Blinds, VBlinds, Stripes, Zigzag, WaveEdge, Slices]),
-        ("Geser", &[Slide, SlideRight, SlideUp, SlideDown, Push, PushRight, PushUp, PushDown, Drop, Swing]),
-        ("Kamera", &[Whip, WhipRight, WhipUp, WhipDown, Zoom, ZoomOut, ZoomBlur, ZoomSpin, Spin, SpinBack, FlipH, FlipV, Cube, CubeUp, Stretch, StretchUp, Shake, SpinBlur, MotionBlur, PanZoom, PanTilt, Roll]),
-        ("Cahaya", &[LightLeak, Flare, Rays, Strobe, Neon, Burn]),
+        ("Tất cả", TransitionKind::ALL),
+        ("Cơ bản", &[Dissolve, FadeBlack, FadeWhite, Blur, Pixelate, Bloom, Invert]),
+        ("Quét", &[WipeLeft, WipeRight, WipeUp, WipeDown, Diagonal, DiagonalBack, Split, SplitV, Clock, Fan, Blinds, VBlinds, Stripes, Zigzag, WaveEdge, Slices]),
+        ("Trượt", &[Slide, SlideRight, SlideUp, SlideDown, Push, PushRight, PushUp, PushDown, Drop, Swing]),
+        ("Camera", &[Whip, WhipRight, WhipUp, WhipDown, Zoom, ZoomOut, ZoomBlur, ZoomSpin, Spin, SpinBack, FlipH, FlipV, Cube, CubeUp, Stretch, StretchUp, Shake, SpinBlur, MotionBlur, PanZoom, PanTilt, Roll]),
+        ("Ánh sáng", &[LightLeak, Flare, Rays, Strobe, Neon, Burn]),
         ("Glitch", &[Glitch, RgbSplit, Static, Blocks, Vhs, Hologram]),
-        ("Distorsi", &[Swirl, Ripple, Wave, Shatter, Fisheye, Glass, GlassBlocks, Heat, Mirror, Kaleido]),
-        ("Bentuk", &[Circle, Iris, Star, Heart, Diamond, Triangle, Box, Cross, Hexagons, Dots, Checker, Mosaic, Scatter, Spiral]),
-        ("Alam", &[Ink, Clouds, Brush, Fog, Petals, Bubbles]),
-        ("Pesta", &[Confetti, Hearts]),
-        ("Overlay", &[Snowfall, Sparkles, Film]),
-        ("Grafis (MG)", &[Bars, BarsUp, Curtain, Ring]),
+        ("Biến dạng", &[Swirl, Ripple, Wave, Shatter, Fisheye, Glass, GlassBlocks, Heat, Mirror, Kaleido]),
+        ("Hình khối", &[Circle, Iris, Star, Heart, Diamond, Triangle, Box, Cross, Hexagons, Dots, Checker, Mosaic, Scatter, Spiral]),
+        ("Thiên nhiên", &[Ink, Clouds, Brush, Fog, Petals, Bubbles]),
+        ("Tiệc tùng", &[Confetti, Hearts]),
+        ("Lớp phủ", &[Snowfall, Sparkles, Film]),
+        ("Đồ họa (MG)", &[Bars, BarsUp, Curtain, Ring]),
     ]
 };
 
@@ -77,7 +77,7 @@ impl App {
                 for ((t, icon, l), w) in TABS.into_iter().zip(text) {
                     let on = self.tab == t;
                     let (r, resp) = ui.allocate_exact_size(vec2(w + pad, 52.0), Sense::click());
-                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Tab {l}")));
+                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Thẻ {l}")));
                     let p = ui.painter();
                     let col = if on { c.accent } else if resp.hovered() { c.text } else { c.dim };
                     if resp.has_focus() {
@@ -96,15 +96,15 @@ impl App {
         ui.painter().hline(ui.max_rect().expand(2.0).x_range(), y, Stroke::new(1.0, c.line));
         }
         let subs: Vec<&str> = match self.tab {
-            Tab::Media => vec!["Semua", "Video", "Foto", "Audio"],
-            Tab::Audio => vec!["Musik saya", "Musik", "Efek suara", "Cari daring", "Teks jadi suara", "Rekam suara", "Ketukan", "Hak cipta"],
+            Tab::Media => vec!["Tất cả", "Video", "Ảnh", "Âm thanh"],
+            Tab::Audio => vec!["Nhạc của tôi", "Nhạc", "Hiệu ứng âm thanh", "Tìm trực tuyến", "Văn bản thành giọng", "Ghi âm", "Nhịp điệu", "Bản quyền"],
             Tab::Text => TEXT_GROUPS.to_vec(),
             Tab::Sticker => STICKER_GROUPS.to_vec(),
             Tab::Effect => FX_GROUPS.iter().map(|g| g.0).collect(),
             Tab::Transition => TR_GROUPS.iter().map(|g| g.0).collect(),
-            Tab::Subtitle => vec!["Otomatis", "Daftar", "Gaya", "Gaya kata", "Terjemahan", "Edit lewat teks", "Lirik", "Rapikan ucapan", "Cari"],
+            Tab::Subtitle => vec!["Tự động", "Danh sách", "Kiểu dáng", "Kiểu theo từ", "Dịch thuật", "Sửa bằng văn bản", "Lời bài hát", "Làm gọn lời nói", "Tìm kiếm"],
             Tab::Filter => filter_groups(),
-            Tab::Adjust => vec!["Lapisan", "LUT"],
+            Tab::Adjust => vec!["Lớp", "LUT"],
             Tab::Agent => vec![],
         };
         let sub = if subs.is_empty() { 0 } else { self.subnav(ui, &subs) };
@@ -116,7 +116,7 @@ impl App {
                 Tab::Text => self.text_tab(ui, sub),
                 Tab::Sticker => {
                     let v: Vec<Card> = (0..STICKERS.len()).filter(|i| STICKERS[*i].group == STICKER_GROUPS[sub]).map(Card::Sticker).collect();
-                    self.placing_grid(ui, if self.small { "Ketuk stiker untuk menaruhnya di garis putar." } else { "Klik atau tarik stiker ke timeline." }, &v);
+                    self.placing_grid(ui, if self.small { "Chạm nhãn dán để đặt tại đầu phát." } else { "Nhấp hoặc kéo nhãn dán vào timeline." }, &v);
                 }
                 Tab::Effect => self.effect_tab(ui, sub),
                 Tab::Transition => self.transition_tab(ui, sub),
@@ -139,7 +139,7 @@ impl App {
                         ui.spacing_mut().item_spacing.x = 4.0;
                         for (i, l) in items.iter().enumerate() {
                             let r = ui.add(egui::Button::selectable(i == cur, *l));
-                            r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, i == cur, format!("Bagian {l}")));
+                            r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, i == cur, format!("Mục {l}")));
                             if r.clicked() {
                                 cur = i;
                             }
@@ -156,7 +156,7 @@ impl App {
             for (i, l) in items.iter().enumerate() {
                 let on = i == cur;
                 let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::click());
-                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Bagian {l}")));
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Mục {l}")));
                 if on || resp.hovered() {
                     ui.painter().rect_filled(r, 6, if on { c.raised } else { c.raised.gamma_multiply(0.5) });
                 }
@@ -178,7 +178,7 @@ impl App {
     fn placing_grid(&mut self, ui: &mut egui::Ui, hint: &str, v: &[Card]) {
         let c = pal(ui.ctx());
         if v.is_empty() {
-            ui.label(RichText::new(format!("Tidak ada yang bernama \"{}\".", self.search.trim())).color(c.dim));
+            ui.label(RichText::new(format!("Không tìm thấy \"{}\".", self.search.trim())).color(c.dim));
             return;
         }
         ui.label(RichText::new(hint).color(c.dim).small());
@@ -204,28 +204,28 @@ impl App {
     /// Kolom cari. Selagi diisi, semua kartu tab ini disaring menurut namanya.
     fn searched(&mut self, ui: &mut egui::Ui, all: impl Iterator<Item = Card>, group: Vec<Card>) -> Vec<Card> {
         if !self.effects_ready() {
-            ui.label(RichText::new("Menyiapkan contoh efek…").color(pal(ui.ctx()).dim).small());
+            ui.label(RichText::new("Đang chuẩn bị mẫu hiệu ứng…").color(pal(ui.ctx()).dim).small());
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
         }
         if self.preview.as_ref().is_some_and(|p| p.hemat()) {
-            ui.label(RichText::new("Contoh efek tampil setelah efeknya dipakai").color(pal(ui.ctx()).dim).small());
+            ui.label(RichText::new("Xem trước hiệu ứng sẽ hiển thị sau khi áp dụng").color(pal(ui.ctx()).dim).small());
         }
-        let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(format!("{} Cari", ic::MAGNIFYING_GLASS)).desired_width(ui.available_width() - 8.0));
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Cari"));
+        let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(format!("{} Tìm kiếm", ic::MAGNIFYING_GLASS)).desired_width(ui.available_width() - 8.0));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tìm kiếm"));
         let q = self.search.trim().to_lowercase();
         if q.is_empty() { group } else { all.filter(|k| k.label().to_lowercase().contains(&q)).collect() }
     }
     fn effect_tab(&mut self, ui: &mut egui::Ui, sub: usize) {
         let v = self.searched(ui, FxKind::ALL.iter().map(|k| Card::Fx(*k)), FX_GROUPS[sub].1.iter().map(|k| Card::Fx(*k)).collect());
-        let hint = if FX_GROUPS[sub].0 == "Tubuh" { "Mengikuti siluet orang di klip video yang dipilih. Siluetnya dicari dulu di perangkat ini." } else if self.visual_selection().is_some() { "Dipasang ke klip terpilih. Klik lagi untuk melepas." } else { "Tanpa klip terpilih, efek menjadi lapisan di garis putar." };
+        let hint = if FX_GROUPS[sub].0 == "Cơ thể" { "Đi theo dáng người trong clip video đã chọn. Dáng người sẽ được nhận diện trên thiết bị này trước." } else if self.visual_selection().is_some() { "Áp dụng cho clip đã chọn. Nhấp lại để gỡ." } else { "Nếu chưa chọn clip, hiệu ứng sẽ thành lớp tại đầu phát." };
         self.placing_grid(ui, hint, &v);
     }
     fn filter_tab(&mut self, ui: &mut egui::Ui, group: &str) {
-        let v = self.searched(ui, (0..FILTERS.len()).map(Card::Filter), (0..FILTERS.len()).filter(|i| group == "Semua" || FILTERS[*i].group == group).map(Card::Filter).collect());
+        let v = self.searched(ui, (0..FILTERS.len()).map(Card::Filter), (0..FILTERS.len()).filter(|i| group == "Tất cả" || FILTERS[*i].group == group).map(Card::Filter).collect());
         if let Some((id, f)) = self.visual_selection().and_then(|id| Some((id, self.p.clip(id)?.filter.clone()?))) {
             let mut k = f.amount * 100.0;
             ui.horizontal(|ui| {
-                ui.label("Kekuatan");
+                ui.label("Cường độ");
                 ui.spacing_mut().slider_width = (ui.available_width() - 70.0).max(60.0);
                 let r = ui.add(egui::Slider::new(&mut k, 0.0..=100.0).fixed_decimals(0).suffix("%"));
                 if r.changed() {
@@ -236,29 +236,29 @@ impl App {
                 }
             });
         }
-        let hint = if self.visual_selection().is_some() { "Dipasang ke klip terpilih. Klik lagi untuk melepas." } else { "Tanpa klip terpilih, filter menjadi lapisan di garis putar." };
+        let hint = if self.visual_selection().is_some() { "Áp dụng cho clip đã chọn. Nhấp lại để gỡ." } else { "Nếu chưa chọn clip, bộ lọc sẽ thành lớp tại đầu phát." };
         self.placing_grid(ui, hint, &v);
     }
 
     fn adjust_tab(&mut self, ui: &mut egui::Ui, sub: usize) {
         let c = pal(ui.ctx());
         if sub == 1 {
-            ui.label(RichText::new("File .cube dari kamera atau koreksi warna Anda sendiri.").color(c.dim));
-            if wide(ui, true, "Pilih file .cube") {
+            ui.label(RichText::new("Tệp .cube từ máy ảnh hoặc bản chỉnh màu của riêng bạn.").color(c.dim));
+            if wide(ui, true, "Chọn tệp .cube") {
                 self.pick_lut(self.visual_selection());
             }
-            ui.label(RichText::new("Dipasang ke klip terpilih. Tanpa pilihan, menjadi lapisan penyesuaian.").color(c.dim).small());
+            ui.label(RichText::new("Áp dụng cho clip đã chọn. Nếu chưa chọn, sẽ tạo lớp điều chỉnh.").color(c.dim).small());
             return;
         }
         if let Some(id) = self.visual_selection()
-            && ui.button(format!("{} Atur warna klip terpilih", ic::SLIDERS_HORIZONTAL)).clicked()
+            && ui.button(format!("{} Chỉnh màu clip đã chọn", ic::SLIDERS_HORIZONTAL)).clicked()
         {
             self.selection = vec![id];
             self.side = super::Side::Color;
             self.sheet = Some(super::Sheet::Clip);
         }
-        ui.label(RichText::new("Lapisan penyesuaian mengubah warna semua gambar di bawahnya, selama lapisan itu terlihat di timeline.").color(c.dim));
-        if wide(ui, true, "Tambah lapisan penyesuaian") {
+        ui.label(RichText::new("Lớp điều chỉnh thay đổi màu sắc của mọi hình ảnh bên dưới trong suốt thời gian lớp hiển thị trên timeline.").color(c.dim));
+        if wide(ui, true, "Thêm lớp điều chỉnh") {
             let v = self.run(Command::AddAdjustment { start: secs(self.titik_isi()), duration: 5.0, set: Default::default() });
             self.selection = v.and_then(|v| v["clip"].as_u64()).into_iter().collect();
             self.side = super::Side::Color;
@@ -290,31 +290,31 @@ impl App {
             7 => self.copyright(ui),
             4 => self.tab_bicara(ui),
             _ => {
-                ui.label(RichText::new("Cari ketukan musik, lalu potong video mengikuti ketukannya. Penanda juga bisa dipasang sendiri dengan tombol M.").color(c.dim));
+                ui.label(RichText::new("Tìm nhịp nhạc rồi cắt video theo nhịp. Bạn cũng có thể tự đặt dấu bằng phím M.").color(c.dim));
                 let music = self.selection.iter().copied().find(|id| self.p.clip(*id).and_then(|c| c.media_id()).and_then(|m| self.p.media(m)).is_some_and(|m| m.has_audio)).or_else(|| self.p.tracks.iter().filter(|t| t.kind == TrackKind::Audio).flat_map(|t| &t.clips).next().map(|c| c.id));
-                if wide(ui, music.is_some(), "Cari ketukan") {
+                if wide(ui, music.is_some(), "Tìm nhịp") {
                     self.find_beats(music.unwrap());
                 }
                 let marks = !self.p.markers.is_empty();
                 let main = self.main_track();
-                if ui.add_enabled(marks && main.is_some(), egui::Button::new("Potong video mengikuti ketukan")).clicked()
+                if ui.add_enabled(marks && main.is_some(), egui::Button::new("Cắt video theo nhịp")).clicked()
                     && let Some(track) = main
                     && let Some(v) = self.run(Command::CutToBeat { track, min: 0.4 })
                 {
-                    self.say(format!("{} pergantian klip pas di ketukan", v["on_beat"]));
+                    self.say(format!("{} điểm chuyển clip khớp nhịp", v["on_beat"]));
                 }
-                if ui.add_enabled(marks, egui::Button::new("Hapus semua penanda")).clicked() {
+                if ui.add_enabled(marks, egui::Button::new("Xóa tất cả dấu")).clicked() {
                     self.run(Command::SetMarkers { at: vec![] });
                 }
                 if marks {
-                    ui.label(RichText::new(format!("{} penanda di timeline", self.p.markers.len())).color(c.dim));
+                    ui.label(RichText::new(format!("{} dấu trên timeline", self.p.markers.len())).color(c.dim));
                 }
             }
         }
     }
     pub(crate) fn find_beats(&mut self, clip: u64) {
         if let Some(v) = self.run(Command::AddBeats { clip }) {
-            self.say(format!("{} ketukan ditemukan", v["count"]));
+            self.say(format!("Tìm thấy {} nhịp", v["count"]));
         }
     }
     /// Track video utama: yang paling bawah.
@@ -329,13 +329,13 @@ impl App {
 
     fn media_tab(&mut self, ui: &mut egui::Ui, sub: usize) {
         let c = pal(ui.ctx());
-        if ui.add_sized([ui.available_width(), 34.0], egui::Button::new(bold(format!("{} Impor", ic::PLUS)).color(c.accent))).on_hover_text("Ctrl+I, atau tarik file ke jendela").clicked() {
+        if ui.add_sized([ui.available_width(), 34.0], egui::Button::new(bold(format!("{} Nhập", ic::PLUS)).color(c.accent))).on_hover_text("Ctrl+I, hoặc kéo tệp vào cửa sổ").clicked() {
             self.pick_files();
         }
         let p = self.p.clone();
         if p.media.is_empty() {
             ui.add_space(24.0);
-            ui.vertical_centered(|ui| ui.label(RichText::new("Belum ada media.\nVideo, foto, dan musik yang diimpor muncul di sini.\nFile asli tidak pernah diubah.").color(c.dim)));
+            ui.vertical_centered(|ui| ui.label(RichText::new("Chưa có media.\nVideo, ảnh và nhạc đã nhập sẽ hiện ở đây.\nTệp gốc không bao giờ bị thay đổi.").color(c.dim)));
             return;
         }
         let mut cmds = vec![];
@@ -381,7 +381,7 @@ impl App {
                     let lost = a.error.lock().unwrap().is_some() || !a.media.path.is_empty() && self.tl_missing(&a.media.path);
                     if lost {
                         paint.rect_filled(img, 6, Color32::from_black_alpha(150));
-                        paint.text(img.center(), Align2::CENTER_CENTER, "File hilang", FontId::proportional(13.0), Color32::from_rgb(255, 140, 140));
+                        paint.text(img.center(), Align2::CENTER_CENTER, "Thiếu tệp", FontId::proportional(13.0), Color32::from_rgb(255, 140, 140));
                     }
                     if m.kind != MediaKind::Image {
                         let g = paint.layout_no_wrap(clock(m.duration), FontId::proportional(11.0), Color32::WHITE);
@@ -396,8 +396,8 @@ impl App {
                         paint.rect_stroke(img, 6, Stroke::new(1.5, c.accent), StrokeKind::Inside);
                     }
                     let plus = ui.place(Rect::from_min_size(img.right_top() + vec2(-32.0, 5.0), vec2(27.0, 25.0)), egui::Button::new(RichText::new(ic::PLUS).color(c.on_accent)).fill(c.accent.gamma_multiply(0.95)));
-                    plus.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Tambahkan {}", m.name)));
-                    if plus.on_hover_text("Tambahkan ke timeline").clicked() || resp.double_clicked() {
+                    plus.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Thêm {}", m.name)));
+                    if plus.on_hover_text("Thêm vào timeline").clicked() || resp.double_clicked() {
                         cmds.push(Command::AddClip { media: m.id, track: None, start: None, src_in: None, src_out: None });
                     }
                     if !self.small {
@@ -408,15 +408,15 @@ impl App {
                         _ => format!("{}\n{}x{}{}", m.name, m.width, m.height, if m.kind == MediaKind::Video { format!(", {:.4} fps", (m.fps * 100.0).round() / 100.0) } else { String::new() }),
                     };
                     resp.context_menu(|ui| {
-                        if ui.button("Tambahkan ke timeline").clicked() {
+                        if ui.button("Thêm vào timeline").clicked() {
                             cmds.push(Command::AddClip { media: m.id, track: None, start: None, src_in: None, src_out: None });
                             ui.close();
                         }
-                        if ui.button("Hubungkan ulang file…").clicked() {
+                        if ui.button("Liên kết lại tệp…").clicked() {
                             self.ask(Want::Relink(m.id));
                             ui.close();
                         }
-                        if ui.button(RichText::new("Keluarkan dari proyek").color(c.danger)).on_hover_text("File aslinya tidak dihapus").clicked() {
+                        if ui.button(RichText::new("Gỡ khỏi dự án").color(c.danger)).on_hover_text("Tệp gốc sẽ không bị xóa").clicked() {
                             cmds.push(Command::RemoveMedia { media: m.id });
                             ui.close();
                         }
@@ -456,7 +456,7 @@ impl App {
 
     fn text_tab(&mut self, ui: &mut egui::Ui, sub: usize) {
         let v = self.searched(ui, (0..TEXTS.len()).filter(|i| TEXT_GROUPS.contains(&TEXTS[*i].group)).map(Card::Text), (0..TEXTS.len()).filter(|i| TEXTS[*i].group == TEXT_GROUPS[sub]).map(Card::Text).collect());
-        self.placing_grid(ui, if self.small { "Ketuk untuk menaruh teks di garis putar." } else { "Klik untuk menaruh teks di garis putar, atau tarik ke timeline." }, &v);
+        self.placing_grid(ui, if self.small { "Chạm để đặt văn bản tại đầu phát." } else { "Nhấp để đặt văn bản tại đầu phát, hoặc kéo vào timeline." }, &v);
     }
 
     fn transition_tab(&mut self, ui: &mut egui::Ui, sub: usize) {
@@ -465,47 +465,50 @@ impl App {
         if let Some((cl, t)) = cl.as_ref().and_then(|c| Some((c, c.transition?))) {
             let mut d = secs(t.duration);
             ui.horizontal(|ui| {
-                ui.label("Lama");
+                ui.label("Thời lượng");
                 ui.spacing_mut().slider_width = (ui.available_width() - 160.0).max(50.0);
-                let r = ui.add(egui::Slider::new(&mut d, 0.1..=3.0).fixed_decimals(1).suffix(" dtk"));
+                let r = ui.add(egui::Slider::new(&mut d, 0.1..=3.0).fixed_decimals(1).suffix(" giây"));
                 if r.changed() {
                     self.run_merged(Command::SetTransition { clip: cl.id, kind: Some(t.kind), duration: Some(d) }, Some(format!("{}-transisi", cl.id)));
                 }
                 if r.drag_stopped() {
                     self.seal();
                 }
-                if ui.button("Hapus").on_hover_text("Hapus transisi ini").clicked() {
+                if ui.button("Xóa").on_hover_text("Xóa chuyển cảnh này").clicked() {
                     self.run(Command::SetTransition { clip: cl.id, kind: None, duration: None });
                 }
             });
         }
-        let hint = if cl.is_some() { "Dipasang di awal klip terpilih." } else { if self.small { "Pilih klip kedua dari sambungan, lalu ketuk transisi." } else { "Pilih klip kedua dari sambungan, atau tarik transisi ke klip itu." } };
+        let hint = if cl.is_some() { "Đặt ở đầu clip đã chọn." } else { if self.small { "Chọn clip thứ hai tại điểm nối, rồi chạm vào chuyển cảnh." } else { "Chọn clip thứ hai tại điểm nối, hoặc kéo chuyển cảnh vào clip đó." } };
         let v = self.searched(ui, TransitionKind::ALL.iter().map(|k| Card::Transition(*k)), TR_GROUPS[sub].1.iter().map(|k| Card::Transition(*k)).collect());
         self.placing_grid(ui, hint, &v);
     }
 
     pub(crate) fn model_picker(&mut self, ui: &mut egui::Ui) {
-        let cur = SPEECH_MODELS.iter().find(|m| m.id == self.settings.whisper_model).unwrap_or(&SPEECH_MODELS[1]);
+        let cur = SPEECH_MODELS.iter().find(|m| m.id == self.settings.whisper_model).unwrap_or(&SPEECH_MODELS[0]);
         let old = (self.settings.whisper_model.clone(), self.settings.language.clone());
-        ui.label("Model suara");
+        ui.label("Mô hình giọng nói");
         egui::ComboBox::from_id_salt("model-suara").width(ui.available_width() - 10.0).selected_text(cur.label).show_ui(ui, |ui| {
             for m in &SPEECH_MODELS {
                 ui.selectable_value(&mut self.settings.whisper_model, m.id.to_string(), m.label);
             }
         });
         ui.horizontal(|ui| {
-            ui.label("Bahasa ucapan");
+            ui.label("Ngôn ngữ nói");
             let langs = crate::speech::LANGUAGES;
-            let l = langs.iter().find(|l| l.0 == self.settings.language).map_or("Indonesia", |l| l.1);
+            let l = langs.iter().find(|l| l.0 == self.settings.language).map_or("Tiếng Việt", |l| l.1);
             egui::ComboBox::from_id_salt("bahasa").selected_text(l).show_ui(ui, |ui| {
                 for (id, n) in langs {
                     ui.selectable_value(&mut self.settings.language, id.to_string(), n);
                 }
             });
         });
+        let c = pal(ui.ctx());
         if crate::tools::speech_model_path(&self.settings.whisper_model).is_none() {
-            let c = pal(ui.ctx());
-            ui.label(RichText::new(format!("Model ini belum ada. Sekali unduh {} dari Hugging Face saat pertama dipakai.", crate::export::human(cur.bytes))).color(c.dim).small());
+            ui.label(RichText::new(format!("Chưa có mô hình này. Tải một lần {} từ Hugging Face khi dùng lần đầu.", crate::export::human(cur.bytes))).color(c.dim).small());
+        }
+        if crate::tools::is_tinyasr(&self.settings.whisper_model) {
+            ui.label(RichText::new("TinyASR chạy rất nhanh và nhẹ cho hội thoại; khi bóc lời bài hát hoặc dò từ đệm nên chọn Whisper.").color(c.dim).small());
         }
         if old != (self.settings.whisper_model.clone(), self.settings.language.clone()) {
             self.save_settings();
@@ -517,7 +520,7 @@ impl App {
             0 => self.subtitle_auto(ui),
             1 => self.subtitle_list(ui),
             2 | 3 => {
-                let (group, hint) = if sub == 2 { ("Subtitle", "Gaya dipasang ke semua subtitle sekaligus.") } else { ("Kata", "Kata menyala satu per satu mengikuti ucapan. Dipasang ke semua subtitle.") };
+                let (group, hint) = if sub == 2 { ("Phụ đề", "Kiểu dáng áp dụng cho tất cả phụ đề cùng lúc.") } else { ("Kata", "Từ sáng lên lần lượt theo giọng nói. Áp dụng cho tất cả phụ đề.") };
                 let v: Vec<Card> = (0..TEXTS.len()).filter(|i| TEXTS[*i].group == group).map(Card::Subtitle).collect();
                 self.placing_grid(ui, hint, &v);
             }
@@ -530,11 +533,11 @@ impl App {
     }
     fn subtitle_auto(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(RichText::new("Subtitle dibuat di perangkat ini. Suara tidak diunggah ke mana pun.").color(c.dim));
+        ui.label(RichText::new("Phụ đề được tạo ngay trên thiết bị này. Âm thanh không được tải lên đâu cả.").color(c.dim));
         self.model_picker(ui);
         let voiced = |id: &u64| self.p.clip(*id).and_then(|c| c.media_id()).and_then(|m| self.p.media(m)).is_some_and(|m| m.has_audio);
         let sel: Vec<u64> = self.selection.iter().copied().filter(voiced).collect();
-        let label: String = if sel.is_empty() { "Buat subtitle untuk semua video".into() } else { format!("Buat subtitle untuk {} klip terpilih", sel.len()) };
+        let label: String = if sel.is_empty() { "Tạo phụ đề cho tất cả video".into() } else { format!("Tạo phụ đề cho {} clip đã chọn", sel.len()) };
         let busy = self.want_subtitle.is_some();
         if wide(ui, !busy, &label) {
             self.request_subtitle(sel, true);
@@ -542,7 +545,7 @@ impl App {
         if busy {
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label("Mendengarkan ucapan…");
+                ui.label("Đang nghe giọng nói…");
             });
         }
         ui.separator();
@@ -551,35 +554,35 @@ impl App {
     fn subtitle_translate(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         let n = self.subtitles().len();
-        ui.label(RichText::new("Diterjemahkan oleh AI yang Anda hubungkan di tab Agent AI. Hanya teks subtitle yang dikirim, setelah Anda izinkan.").color(c.dim));
+        ui.label(RichText::new("Được dịch bởi AI bạn kết nối trong thẻ AI Agent. Chỉ văn bản phụ đề được gửi đi sau khi bạn cho phép.").color(c.dim));
         ui.horizontal(|ui| {
-            ui.label("Ke bahasa");
+            ui.label("Sang ngôn ngữ");
             egui::ComboBox::from_id_salt("bahasa-tujuan").selected_text(&self.translate_to).show_ui(ui, |ui| {
                 for l in crate::translate::LANGUAGES {
                     ui.selectable_value(&mut self.translate_to, l.to_string(), l);
                 }
             });
         });
-        ui.checkbox(&mut self.translate_two, "Tampilkan dua bahasa");
+        ui.checkbox(&mut self.translate_two, "Hiển thị song ngữ");
         let cl = self.client();
         self.check_provider();
         let ready = self.ready(&cl);
-        if wide(ui, n > 0 && ready, "Terjemahkan subtitle") {
+        if wide(ui, n > 0 && ready, "Dịch phụ đề") {
             self.ask_translate = true;
         }
         if n == 0 {
-            ui.label(RichText::new("Belum ada subtitle untuk diterjemahkan.").color(c.dim));
-        } else if !ready && ui.button("Hubungkan AI").clicked() {
+            ui.label(RichText::new("Chưa có phụ đề để dịch.").color(c.dim));
+        } else if !ready && ui.button("Kết nối AI").clicked() {
             self.tab = Tab::Agent;
         }
     }
     /// Memotong video dengan mencoret kalimat yang tidak dipakai.
     fn transcript_edit(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label(RichText::new("Pilih klip yang ada ucapannya. Coret kalimat yang tidak dipakai, lalu videonya ikut terpotong.").color(c.dim));
+        ui.label(RichText::new("Chọn clip có giọng nói. Gạch bỏ câu không dùng, video sẽ tự cắt theo.").color(c.dim));
         let p = self.p.clone();
         let Some((cl, m)) = self.selection.first().and_then(|id| p.clip(*id)).and_then(|c| Some((c, p.media(c.media_id()?).filter(|m| m.has_audio)?))) else {
-            ui.label(bold("Belum ada klip bersuara yang dipilih."));
+            ui.label(bold("Chưa chọn clip có âm thanh."));
             return;
         };
         let a = self.lib.asset(m);
@@ -587,11 +590,11 @@ impl App {
             if self.lib.is_running(&a, "transcript") {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label("Mendengarkan ucapan…");
+                    ui.label("Đang nghe giọng nói…");
                 });
             } else {
                 self.model_picker(ui);
-                if wide(ui, true, "Tulis ucapan di klip ini") {
+                if wide(ui, true, "Chuyển giọng nói thành văn bản") {
                     crate::speech::transcribe(&self.lib, &a, &self.settings.whisper_model, &self.settings.language);
                 }
             }
@@ -602,11 +605,11 @@ impl App {
         }
         let lines: Vec<&(Ticks, Ticks, String)> = t.iter().filter(|l| l.1 > cl.src_in && l.0 < cl.src_out).collect();
         let n = self.struck.1.len();
-        if wide(ui, n > 0, &format!("Buang {n} bagian yang dicoret")) {
+        if wide(ui, n > 0, &format!("Cắt bỏ {n} đoạn đã gạch")) {
             let ranges = lines.iter().filter(|l| self.struck.1.contains(&l.0)).map(|l| (secs(l.0), secs(l.1))).collect();
             if self.run(Command::CutRanges { clip: cl.id, ranges }).is_some() {
                 self.struck.1.clear();
-                self.say("Bagian yang dicoret sudah dibuang");
+                self.say("Đã cắt bỏ các đoạn đã gạch");
             }
             return;
         }
@@ -616,7 +619,7 @@ impl App {
                 ui.horizontal(|ui| {
                     let gone = self.struck.1.contains(&l.0);
                     let b = ui.add(egui::Button::new(if gone { ic::ARROW_COUNTER_CLOCKWISE } else { ic::SCISSORS }).fill(Color32::TRANSPARENT));
-                    b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{} {}", if gone { "Pakai lagi" } else { "Coret" }, l.2)));
+                    b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("{} {}", if gone { "Giữ lại" } else { "Gạch bỏ" }, l.2)));
                     if b.clicked() && !self.struck.1.remove(&l.0) {
                         self.struck.1.insert(l.0);
                     }
@@ -633,15 +636,22 @@ impl App {
     }
     fn subtitle_list(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        let subs: Vec<(u64, Ticks, String)> = self.p.tracks.iter().flat_map(|t| &t.clips).filter_map(|c| c.text().filter(|t| t.subtitle).map(|t| (c.id, c.start, t.text.clone()))).collect();
+        let mut subs: Vec<(u64, u64, Ticks, Ticks, String)> = self
+            .p
+            .tracks
+            .iter()
+            .flat_map(|t| t.clips.iter().map(move |cl| (t.id, cl)))
+            .filter_map(|(tid, cl)| cl.text().filter(|tx| tx.subtitle).map(|tx| (cl.id, tid, cl.start, cl.end(), tx.text.clone())))
+            .collect();
+        subs.sort_by_key(|x| (x.2, x.0));
         if subs.is_empty() {
-            ui.label(RichText::new("Belum ada subtitle. Buat di bagian Otomatis, atau impor filenya.").color(c.dim));
+            ui.label(RichText::new("Chưa có phụ đề. Hãy tạo ở mục Tự động hoặc nhập tệp phụ đề.").color(c.dim));
             self.caption_files(ui);
             return;
         }
         ui.horizontal(|ui| {
-            ui.label(bold(format!("{} baris", subs.len())));
-            if ui.button("Bacakan").on_hover_text("Ubah semua subtitle menjadi suara").clicked() {
+            ui.label(bold(format!("{} dòng", subs.len())));
+            if ui.button("Đọc").on_hover_text("Chuyển tất cả phụ đề thành giọng đọc").clicked() {
                 self.speech.voices.get_or_insert_with(crate::tts::voices);
                 if self.speech.voice.is_empty() {
                     self.speech.voice = self.speech.voices.as_ref().and_then(|v| v.first()).map(|v| v.id.clone()).unwrap_or_default();
@@ -650,17 +660,124 @@ impl App {
                 self.speak(v);
             }
         });
+        ui.label(RichText::new("Enter: tách phụ đề • Shift+Enter: xuống dòng • Backspace đầu dòng: gộp với dòng trước.").color(c.dim).small());
+        // Tìm & thay thế hàng loạt trong phụ đề (lưu tạm trong egui để không đụng struct App).
+        let fr_id = egui::Id::unique("sub-fr-state");
+        let (mut find_s, mut repl_s, mut case_sens): (String, String, bool) = ui.ctx().data(|d| d.get_temp(fr_id)).unwrap_or_default();
+        egui::CollapsingHeader::new("Tìm & thay thế").id_salt("sub-fr-box").default_open(false).show(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(&mut find_s).hint_text("Từ cần tìm").desired_width(ui.available_width() - 6.0));
+            ui.add(egui::TextEdit::singleline(&mut repl_s).hint_text("Thay bằng").desired_width(ui.available_width() - 6.0));
+            let (mut total_hits, mut hit_lines) = (0usize, 0usize);
+            if !find_s.is_empty() {
+                for (_, _, _, _, tx) in &subs {
+                    let (_, n) = replace_sub(tx, &find_s, &repl_s, case_sens);
+                    if n > 0 {
+                        total_hits += n;
+                        hit_lines += 1;
+                    }
+                }
+            }
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut case_sens, "Phân biệt hoa/thường");
+                if ui.add_enabled(total_hits > 0, egui::Button::new("Thay tất cả")).clicked() {
+                    self.seal();
+                    let key = Some(format!("sub-replace-{}", self.editor.lock().unwrap().revision));
+                    for (id, _, _, _, tx) in &subs {
+                        let (next, n) = replace_sub(tx, &find_s, &repl_s, case_sens);
+                        if n > 0 && next != *tx {
+                            self.run_merged(Command::SetText { clip: *id, set: TextPatch { text: Some(next), ..Default::default() } }, key.clone());
+                        }
+                    }
+                    self.editor.lock().unwrap().relabel("Thay thế phụ đề");
+                    self.seal();
+                    self.say(format!("Đã thay thế {total_hits} lần trong {hit_lines} dòng"));
+                }
+            });
+            if !find_s.is_empty() {
+                let msg = if total_hits == 0 { "Không tìm thấy kết quả nào.".to_string() } else { format!("Tìm thấy {total_hits} lần trong {hit_lines} dòng.") };
+                ui.label(RichText::new(msg).color(c.dim).small());
+            }
+        });
+        ui.ctx().data_mut(|d| d.insert_temp(fr_id, (find_s, repl_s, case_sens)));
         self.caption_files(ui);
+        let sel_id = (self.selection.len() == 1).then(|| self.selection[0]).filter(|sid| subs.iter().any(|x| x.0 == *sid));
+        let sel_mem = egui::Id::unique("sub-last-sel");
+        let last_sel: Option<u64> = ui.ctx().data(|d| d.get_temp::<Option<u64>>(sel_mem)).flatten();
+        let need_scroll = sel_id.is_some() && sel_id != last_sel;
+        ui.ctx().data_mut(|d| d.insert_temp(sel_mem, sel_id));
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             super::theme::reveal(ui);
-            for (id, t, s) in subs {
+            for (idx, &(id, tid, t, end, ref s)) in subs.iter().enumerate() {
+                let eid = egui::Id::unique(("sub-edit", id));
+                let is_sel = sel_id == Some(id);
+                let focused = ui.ctx().memory(|m| m.focused() == Some(eid));
+                if focused && let Some(cr) = egui::TextEdit::load_state(ui.ctx(), eid).and_then(|st| st.cursor.char_range()) {
+                    let cut = cr.primary.index.0.min(cr.secondary.index.0);
+                    let sel_end = cr.primary.index.0.max(cr.secondary.index.0);
+                    let plain = ui.input(|i| !i.modifiers.shift && !i.modifiers.ctrl && !i.modifiers.alt && !i.modifiers.mac_cmd && !i.modifiers.command);
+                    if plain && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        let chars: Vec<char> = s.chars().collect();
+                        let left: String = chars[..cut.min(chars.len())].iter().collect();
+                        let right: String = chars[sel_end.min(chars.len())..].iter().collect();
+                        let (left, right) = (left.trim_end().to_string(), right.trim_start().to_string());
+                        let dur = secs(end - t);
+                        if !left.is_empty() && !right.is_empty() && dur >= 0.2 {
+                            ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));
+                            let (lc, rc) = (left.chars().count(), right.chars().count());
+                            let frac = (lc as f64 / (lc + rc) as f64).clamp(0.05, 0.95);
+                            let at = (secs(t) + dur * frac).clamp(secs(t) + 0.08, secs(end) - 0.08);
+                            self.seal();
+                            let key = Some(format!("sub-split-{}", self.editor.lock().unwrap().revision));
+                            if let Some(res) = self.run_merged(Command::SplitClip { clip: Some(id), at }, key.clone()) {
+                                let new_id = res["new_clips"].as_array().and_then(|a| a.first()).and_then(|x| x.as_u64());
+                                self.run_merged(Command::SetText { clip: id, set: TextPatch { text: Some(left), ..Default::default() } }, key.clone());
+                                if let Some(nid) = new_id {
+                                    self.run_merged(Command::SetText { clip: nid, set: TextPatch { text: Some(right), ..Default::default() } }, key);
+                                    self.selection = vec![nid];
+                                    self.seek(ticks(at));
+                                    let neid = egui::Id::unique(("sub-edit", nid));
+                                    ui.ctx().memory_mut(|m| m.request_focus(neid));
+                                    let mut st = egui::TextEdit::load_state(ui.ctx(), neid).unwrap_or_default();
+                                    st.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(0))));
+                                    st.store(ui.ctx(), neid);
+                                }
+                                self.editor.lock().unwrap().relabel("Tách phụ đề");
+                                self.seal();
+                                return;
+                            }
+                        }
+                    } else if plain && idx > 0 && cut == 0 && sel_end == 0 && subs[idx - 1].1 == tid && ui.input(|i| i.key_pressed(egui::Key::Backspace)) {
+                        ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Backspace));
+                        let (prev_id, _, _, prev_end, ref prev_text) = subs[idx - 1];
+                        let need_space = !prev_text.is_empty() && !s.is_empty() && !prev_text.ends_with(char::is_whitespace) && !s.starts_with(char::is_whitespace);
+                        let join_pos = prev_text.chars().count() + usize::from(need_space);
+                        let merged = if need_space { format!("{prev_text} {s}") } else { format!("{prev_text}{s}") };
+                        self.seal();
+                        let key = Some(format!("sub-merge-{}", self.editor.lock().unwrap().revision));
+                        self.run_merged(Command::DeleteClips { clips: vec![id], ripple: false }, key.clone());
+                        self.run_merged(Command::TrimClip { clip: prev_id, edge: crate::commands::Edge::End, to: secs(end.max(prev_end)), ripple: false }, key.clone());
+                        self.run_merged(Command::SetText { clip: prev_id, set: TextPatch { text: Some(merged), ..Default::default() } }, key);
+                        self.editor.lock().unwrap().relabel("Gộp phụ đề");
+                        self.seal();
+                        self.selection = vec![prev_id];
+                        let peid = egui::Id::unique(("sub-edit", prev_id));
+                        ui.ctx().memory_mut(|m| m.request_focus(peid));
+                        let mut st = egui::TextEdit::load_state(ui.ctx(), peid).unwrap_or_default();
+                        st.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(join_pos))));
+                        st.store(ui.ctx(), peid);
+                        return;
+                    }
+                }
                 ui.horizontal(|ui| {
-                    if ui.add(egui::Button::new(RichText::new(clock(t)).small().color(c.dim)).frame(false)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new(clock(t)).small().color(if is_sel { c.accent } else { c.dim })).frame(false)).clicked() {
                         self.selection = vec![id];
                         self.seek(t);
                     }
                     let mut v = s.clone();
-                    let r = ui.add(egui::TextEdit::multiline(&mut v).desired_rows(1).desired_width(ui.available_width() - 6.0));
+                    let r = ui.add(egui::TextEdit::multiline(&mut v).id(eid).desired_rows(1).desired_width(ui.available_width() - 6.0));
+                    if is_sel && need_scroll {
+                        r.scroll_to_me(Some(egui::Align::Center));
+                    }
                     if r.changed() {
                         self.run_merged(Command::SetText { clip: id, set: TextPatch { text: Some(v), ..Default::default() } }, Some(format!("{id}-isi")));
                     }
@@ -677,7 +794,7 @@ impl App {
         let p = self.p.clone();
         let targets = subtitle_media(&p, &clips);
         if targets.is_empty() {
-            self.fail("Tidak ada klip bersuara di timeline");
+            self.fail("Không có clip có âm thanh trên timeline");
             return;
         }
         for m in targets {
@@ -710,8 +827,8 @@ impl App {
             self.want_subtitle = None;
             if let Some(v) = self.run(Command::AutoSubtitle { clips, style: Default::default() }) {
                 match v["count"].as_u64().unwrap_or(0) {
-                    0 => self.fail("Tidak ada ucapan yang terdengar jelas"),
-                    n => self.say(format!("{n} baris subtitle ditambahkan")),
+                    0 => self.fail("Không nghe thấy giọng nói rõ ràng"),
+                    n => self.say(format!("Đã thêm {n} dòng phụ đề")),
                 }
             }
         }
@@ -719,7 +836,7 @@ impl App {
 }
 
 pub(super) fn filter_groups() -> Vec<&'static str> {
-    let mut v = vec!["Semua"];
+    let mut v = vec!["Tất cả"];
     for r in &FILTERS {
         if !v.contains(&r.group) {
             v.push(r.group);
@@ -744,6 +861,51 @@ fn subtitle_media(p: &Project, clips: &[u64]) -> Vec<u64> {
 }
 
 pub use crate::takarir::srt;
+
+/// Thay thế chuỗi trong phụ đề (hỗ trợ Unicode tiếng Việt không phân biệt hoa/thường).
+fn replace_sub(hay: &str, needle: &str, repl: &str, case_sensitive: bool) -> (String, usize) {
+    if needle.is_empty() {
+        return (hay.to_string(), 0);
+    }
+    if case_sensitive {
+        let count = hay.matches(needle).count();
+        return if count == 0 { (hay.to_string(), 0) } else { (hay.replace(needle, repl), count) };
+    }
+    let h: Vec<char> = hay.chars().collect();
+    let n: Vec<char> = needle.chars().flat_map(char::to_lowercase).collect();
+    if n.is_empty() {
+        return (hay.to_string(), 0);
+    }
+    let mut out = String::with_capacity(hay.len());
+    let (mut i, mut count) = (0usize, 0usize);
+    while i < h.len() {
+        let mut hi = i;
+        let mut ni = 0;
+        let mut matched = true;
+        while ni < n.len() {
+            if hi >= h.len() {
+                matched = false;
+                break;
+            }
+            let lc: Vec<char> = h[hi].to_lowercase().collect();
+            if ni + lc.len() > n.len() || lc.iter().enumerate().any(|(k, c)| n[ni + k] != *c) {
+                matched = false;
+                break;
+            }
+            ni += lc.len();
+            hi += 1;
+        }
+        if matched && hi > i {
+            out.push_str(repl);
+            count += 1;
+            i = hi;
+        } else {
+            out.push(h[i]);
+            i += 1;
+        }
+    }
+    (out, count)
+}
 
 #[cfg(test)]
 mod tests {

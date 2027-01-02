@@ -31,7 +31,7 @@ pub fn new_id() -> String {
 /// Tulis ke file sementara lalu ganti nama, supaya file lama tidak pernah rusak setengah jalan.
 pub fn write_atomic(path: &Path, data: &[u8]) -> Result<()> {
     let tmp = path.with_extension("tmp");
-    let mut f = File::create(&tmp).with_context(|| format!("Tidak bisa menulis {}", tmp.display()))?;
+    let mut f = File::create(&tmp).with_context(|| format!("Không thể ghi {}", tmp.display()))?;
     f.write_all(data)?;
     f.sync_all()?;
     drop(f);
@@ -40,8 +40,8 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> Result<()> {
 }
 
 pub fn load_file(p: &Path) -> Result<Project> {
-    let b = std::fs::read(p).with_context(|| format!("Tidak bisa membuka {}", p.display()))?;
-    serde_json::from_slice(&b).context("File proyek rusak atau bukan proyek CanCut")
+    let b = std::fs::read(p).with_context(|| format!("Không thể mở {}", p.display()))?;
+    serde_json::from_slice(&b).context("Tệp dự án bị hỏng hoặc không phải dự án CanCut")
 }
 
 #[derive(Clone, Debug)]
@@ -102,8 +102,8 @@ impl Default for Settings {
             models: BTreeMap::new(),
             local_url: "http://localhost:11434/v1".into(),
             export_dir: String::new(),
-            whisper_model: "base".into(),
-            language: "id".into(),
+            whisper_model: "tinyasr-vi".into(),
+            language: "vi".into(),
             snap: true,
             pack: crate::sistem::PONSEL,
             update_url: String::new(),
@@ -239,12 +239,12 @@ impl Store {
     }
     pub fn restore(&self, id: &str) -> Result<()> {
         let to = project_path(&self.dir, id);
-        anyhow::ensure!(!to.exists(), "Proyek ini sudah ada di beranda");
-        std::fs::rename(self.dir.join("terhapus").join(format!("{id}.json")), to).context("Proyek tidak bisa dipulihkan")
+        anyhow::ensure!(!to.exists(), "Dự án này đã có trên trang chủ");
+        std::fs::rename(self.dir.join("terhapus").join(format!("{id}.json")), to).context("Không thể khôi phục dự án")
     }
     /// Hapus permanen satu proyek dari sampah beserta cadangannya.
     pub fn purge(&self, id: &str) -> Result<()> {
-        std::fs::remove_file(self.dir.join("terhapus").join(format!("{id}.json"))).context("Proyek tidak bisa dihapus")?;
+        std::fs::remove_file(self.dir.join("terhapus").join(format!("{id}.json"))).context("Không thể xóa dự án")?;
         if !project_path(&self.dir, id).exists() {
             let _ = std::fs::remove_dir_all(self.dir.join("projects").join(format!("{id}.history")));
         }
@@ -261,7 +261,7 @@ impl Store {
         self.flush();
         let mut p = self.load(id)?;
         p.id = new_id();
-        p.name += " (salinan)";
+        p.name += " (bản sao)";
         write_atomic(&project_path(&self.dir, &p.id), &serde_json::to_vec(&p)?)?;
         Ok(p.id)
     }

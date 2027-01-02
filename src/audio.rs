@@ -61,11 +61,11 @@ impl Mixer {
                     let clean = if c.denoise_audio { a.clean.read().unwrap().clone() } else { None };
                     let is_clean = clean.is_some();
                     if wait && c.denoise_audio && !is_clean {
-                        bail!("Audio bersih untuk {} belum siap", m.name);
+                        bail!("Âm thanh đã lọc ồn cho {} chưa sẵn sàng", m.name);
                     }
                     let Some(pcm) = clean.or_else(|| a.pcm.read().unwrap().clone()) else {
                         if wait {
-                            bail!("Audio {} belum siap", m.name);
+                            bail!("Âm thanh {} chưa sẵn sàng", m.name);
                         }
                         continue;
                     };
@@ -335,9 +335,9 @@ pub fn denoise(lib: &Arc<Library>, a: &Arc<crate::media::Asset>) {
     if a.clean.read().unwrap().is_some() || !a.media.has_audio {
         return;
     }
-    lib.job(a, "clean", format!("Bersihkan suara {}", a.media.name), |l, a, j| {
+    lib.job(a, "clean", format!("Lọc ồn âm thanh {}", a.media.name), |l, a, j| {
         l.wait_ready(a, &j.cancel)?;
-        let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Audio belum siap"))?;
+        let pcm = a.pcm.read().unwrap().clone().ok_or_else(|| anyhow!("Âm thanh chưa sẵn sàng"))?;
         const N: usize = nnnoiseless::DenoiseState::FRAME_SIZE;
         let mut st = [nnnoiseless::DenoiseState::new(), nnnoiseless::DenoiseState::new()];
         let (tmp, out) = (l.file(&a.key, "clean.part"), l.file(&a.key, "clean.pcm"));
@@ -348,7 +348,7 @@ pub fn denoise(lib: &Arc<Library>, a: &Arc<crate::media::Asset>) {
         for i in 0..=frames {
             if i % 200 == 0 {
                 if j.cancelled() {
-                    bail!("Dibatalkan");
+                    bail!("Đã hủy");
                 }
                 j.set(i as f32 / frames as f32);
             }
@@ -604,8 +604,8 @@ impl Drop for Player {
 fn open(s: &Arc<Shared>) -> Result<Aliran> {
     use cpal::SampleFormat::*;
     use cpal::traits::{DeviceTrait, HostTrait};
-    let dev = cpal::default_host().default_output_device().ok_or_else(|| anyhow!("tidak ada perangkat suara"))?;
-    let cfg = dev.default_output_config().map_err(|e| anyhow!("pengaturan perangkat tidak terbaca ({:?})", e.kind()))?;
+    let dev = cpal::default_host().default_output_device().ok_or_else(|| anyhow!("không có thiết bị âm thanh"))?;
+    let cfg = dev.default_output_config().map_err(|e| anyhow!("không đọc được cấu hình thiết bị ({:?})", e.kind()))?;
     let f = cfg.sample_format();
     // Windows mengubah format sendiri, jadi di sana selalu dikirim F32.
     let r = match f {
@@ -614,7 +614,7 @@ fn open(s: &Arc<Shared>) -> Result<Aliran> {
         _ => bangun::<f32>(&dev, cfg.config(), s),
     };
     // Nama perangkat tidak ikut: sering memuat nama pemiliknya.
-    r.map_err(|e| anyhow!("{:?}, format {f}, {} Hz, {} kanal", e.kind(), cfg.sample_rate(), cfg.channels()))
+    r.map_err(|e| anyhow!("{:?}, định dạng {f}, {} Hz, {} kênh", e.kind(), cfg.sample_rate(), cfg.channels()))
 }
 fn bangun<T: cpal::SizedSample + cpal::FromSample<f32>>(dev: &cpal::Device, cfg: cpal::StreamConfig, s: &Arc<Shared>) -> std::result::Result<Aliran, cpal::Error> {
     use cpal::traits::{DeviceTrait, StreamTrait};

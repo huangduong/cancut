@@ -15,7 +15,7 @@ pub enum Letak {
     Bawah,
 }
 impl Letak {
-    pub const ALL: [(Letak, &str); 3] = [(Letak::Atas, "Atas"), (Letak::Tengah, "Tengah"), (Letak::Bawah, "Bawah")];
+    pub const ALL: [(Letak, &str); 3] = [(Letak::Atas, "Trên"), (Letak::Tengah, "Giữa"), (Letak::Bawah, "Dưới")];
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, Serialize, Deserialize)]
@@ -84,7 +84,7 @@ pub fn tambah(p: &Project, lib: &Library) -> Option<Project> {
     // Gambar persegi yang dipaskan ke kanvas sudah selebar sisi terpendeknya.
     (tanda.transform.scale, tanda.transform.y) = (0.28, geser - 0.06 * k);
     (tanda.anim_in, tanda.video_fade_out) = (Some(Anim { kind: o.gerak, duration: 0.5 }), keluar);
-    let gaya = TextStyle { text: "Dibuat dengan CanCut".into(), size: 0.05 * k, shadow: false, outline: 0.0, color: [236, 240, 244], ..Default::default() };
+    let gaya = TextStyle { text: "Tạo bằng CanCut".into(), size: 0.05 * k, shadow: false, outline: 0.0, color: [236, 240, 244], ..Default::default() };
     let mut tulisan = klip(&mut q, Content::Text(gaya));
     tulisan.transform.y = geser + 0.15 * k;
     (tulisan.anim_in, tulisan.video_fade_out) = (Some(Anim { kind: AnimKind::Fade, duration: 0.7 }), keluar);

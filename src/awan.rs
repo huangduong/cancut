@@ -146,7 +146,7 @@ struct Feed<'a> {
 impl Read for Feed<'_> {
     fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
         if (self.stop)() {
-            return Err(std::io::Error::other("Dibatalkan"));
+            return Err(std::io::Error::other("Đã hủy"));
         }
         let n = self.f.read(b)?;
         (self.sent)(n as u64);
@@ -171,7 +171,7 @@ impl Cloud {
     fn call(&self, stop: &dyn Fn() -> bool, f: &dyn Fn(&str) -> Result<ureq::http::Response<ureq::Body>, ureq::Error>) -> Result<ureq::http::Response<ureq::Body>> {
         let mut renewed = false;
         for n in 0.. {
-            ensure!(!stop(), "Dibatalkan");
+            ensure!(!stop(), "Đã hủy");
             let t = self.account.token()?;
             match f(&t) {
                 Ok(r) if r.status() == 401 && !renewed => {
@@ -199,7 +199,7 @@ impl Cloud {
         unreachable!()
     }
     fn json(&self, url: &str, stop: &dyn Fn() -> bool) -> Result<Value> {
-        self.call(stop, &|t| http(url, Duration::from_secs(60)).get(url).header("Authorization", format!("Bearer {t}")).call())?.body_mut().with_config().limit(MANIFEST_MAX).read_json().context("Jawaban Google Drive tidak bisa dibaca")
+        self.call(stop, &|t| http(url, Duration::from_secs(60)).get(url).header("Authorization", format!("Bearer {t}")).call())?.body_mut().with_config().limit(MANIFEST_MAX).read_json().context("Không thể đọc phản hồi từ Google Drive")
     }
     fn files(&self, stop: &dyn Fn() -> bool) -> Result<Vec<Remote>> {
         let (mut out, mut page) = (vec![], String::new());
@@ -207,7 +207,7 @@ impl Cloud {
             let fields = escape("nextPageToken,files(id,name,size,sha256Checksum,modifiedTime,description)");
             let next = if page.is_empty() { String::new() } else { format!("&pageToken={}", escape(&page)) };
             let v = self.json(&format!("{}/files?spaces=appDataFolder&pageSize=1000&fields={fields}{next}", self.account.server.drive), stop)?;
-            out.extend(v["files"].as_array().context("Daftar cloud tidak bisa dibaca")?.iter().map(remote));
+            out.extend(v["files"].as_array().context("Không thể đọc danh sách đám mây")?.iter().map(remote));
             match v["nextPageToken"].as_str() {
                 Some(p) if p != page && !p.is_empty() => page = p.into(),
                 _ => return Ok(out),
@@ -239,7 +239,7 @@ impl Cloud {
             let get = || -> Result<()> {
                 let mut b = vec![];
                 self.call(&|| false, &|t| http(&url, Duration::from_secs(30)).get(&url).header("Authorization", format!("Bearer {t}")).call())?.into_body().into_reader().take(COVER_MAX).read_to_end(&mut b)?;
-                ensure!(&hex(&Sha256::digest(&b)) == want, "Sampul rusak");
+                ensure!(&hex(&Sha256::digest(&b)) == want, "Ảnh bìa bị hỏng");
                 std::fs::create_dir_all(p.parent().unwrap())?;
                 write_atomic(&p, &b)
             };
@@ -266,14 +266,14 @@ impl Cloud {
                 let q = if over.is_some() { a.patch(&url) } else { a.post(&url) };
                 q.header("Authorization", format!("Bearer {t}")).header("X-Upload-Content-Length", size.to_string()).send_json(&meta)
             })?;
-            let l = r.headers().get("location").and_then(|v| v.to_str().ok()).context("Google Drive tidak memberi tempat mengunggah")?;
+            let l = r.headers().get("location").and_then(|v| v.to_str().ok()).context("Google Drive không cung cấp vị trí tải lên")?;
             // Alamat sesi adalah kunci menulis, jadi tidak boleh turun ke http biasa.
-            ensure!(l.starts_with("https://") || !base.starts_with("https://"), "Alamat unggahan tidak aman");
+            ensure!(l.starts_with("https://") || !base.starts_with("https://"), "Địa chỉ tải lên không an toàn");
             Ok(l.into())
         };
         let (mut session, mut at, mut bad, mut restarted, mut ask) = (begin()?, 0u64, 0u32, false, false);
         loop {
-            ensure!(!stop(), "Dibatalkan");
+            ensure!(!stop(), "Đã hủy");
             let http = http(&session, Duration::from_secs(1800));
             let n = PART.min(size - at);
             let r = if ask {
@@ -288,17 +288,17 @@ impl Cloud {
                 let mut body = Feed { f: (&mut *f).take(n), stop, sent: &mut tell };
                 http.put(&session).header("Content-Range", format!("bytes {at}-{}/{size}", at + n - 1)).header("Content-Length", n.to_string()).send(ureq::SendBody::from_reader(&mut body))
             };
-            ensure!(!stop(), "Dibatalkan");
+            ensure!(!stop(), "Đã hủy");
             match r {
                 Ok(mut r) => match r.status().as_u16() {
                     200 | 201 => {
-                        let v: Value = r.body_mut().with_config().limit(1 << 20).read_json().context("Jawaban Google Drive tidak bisa dibaca")?;
+                        let v: Value = r.body_mut().with_config().limit(1 << 20).read_json().context("Không thể đọc phản hồi từ Google Drive")?;
                         let x = remote(&v);
                         if x.size != size || x.sha256 != want {
                             if over.is_none() {
                                 let _ = self.erase(&x.id);
                             }
-                            bail!("File berubah atau rusak saat diunggah. Coba lagi.");
+                            bail!("Tệp đã thay đổi hoặc bị hỏng khi tải lên. Hãy thử lại.");
                         }
                         return Ok(x);
                     }
@@ -329,13 +329,13 @@ impl Cloud {
                         return Err(refusal(st, v.pointer("/error/errors/0/reason").and_then(Value::as_str).unwrap_or(""), v.pointer("/error/message").and_then(Value::as_str).unwrap_or("")));
                     }
                 },
-                Err(e) if bad >= TRIES => bail!("Unggahan terputus. {OFFLINE} ({e})"),
+                Err(e) if bad >= TRIES => bail!("Tải lên bị gián đoạn. {OFFLINE} ({e})"),
                 Err(_) => {
                     bad += 1;
                     ask = true;
                 }
             }
-            ensure!(bad <= TRIES, "Unggahan terputus. {OFFLINE}.");
+            ensure!(bad <= TRIES, "Tải lên bị gián đoạn. {OFFLINE}.");
             if bad > 0 {
                 pause(bad - 1, stop)?;
             }
@@ -346,23 +346,23 @@ impl Cloud {
         self.call(&|| false, &|t| http(&url, Duration::from_secs(60)).delete(&url).header("Authorization", format!("Bearer {t}")).call()).map(|_| ())
     }
     fn manifest(&self, r: &Remote, stop: &dyn Fn() -> bool) -> Result<Manifest> {
-        ensure!(r.size < MANIFEST_MAX, "Proyek di cloud tidak valid");
+        ensure!(r.size < MANIFEST_MAX, "Dự án trên đám mây không hợp lệ");
         let url = format!("{}/files/{}?alt=media", self.account.server.drive, escape(&r.id));
         let mut b = vec![];
-        self.call(stop, &|t| http(&url, Duration::from_secs(120)).get(&url).header("Authorization", format!("Bearer {t}")).call())?.into_body().into_reader().take(MANIFEST_MAX).read_to_end(&mut b).context("Unduhan terputus")?;
-        ensure!(hex(&Sha256::digest(&b)) == r.sha256, "Proyek di cloud berubah saat diunduh. Coba lagi.");
-        let m: Manifest = serde_json::from_slice(&b).map_err(|_| anyhow!("Proyek ini dibuat versi CanCut yang lebih baru. Perbarui CanCut dulu."))?;
-        ensure!(m.cancut == 1, "Proyek ini dibuat versi CanCut yang lebih baru. Perbarui CanCut dulu.");
+        self.call(stop, &|t| http(&url, Duration::from_secs(120)).get(&url).header("Authorization", format!("Bearer {t}")).call())?.into_body().into_reader().take(MANIFEST_MAX).read_to_end(&mut b).context("Tải xuống bị gián đoạn")?;
+        ensure!(hex(&Sha256::digest(&b)) == r.sha256, "Dự án trên đám mây đã thay đổi khi tải xuống. Hãy thử lại.");
+        let m: Manifest = serde_json::from_slice(&b).map_err(|_| anyhow!("Dự án này được tạo bằng phiên bản CanCut mới hơn. Hãy cập nhật CanCut trước."))?;
+        ensure!(m.cancut == 1, "Dự án này được tạo bằng phiên bản CanCut mới hơn. Hãy cập nhật CanCut trước.");
         let id = &m.project.id;
         let safe = !id.is_empty() && id.len() < 100 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
-        ensure!(safe && m.files.iter().all(|f| sha(&f.sha256)), "Proyek di cloud tidak valid");
+        ensure!(safe && m.files.iter().all(|f| sha(&f.sha256)), "Dự án trên đám mây không hợp lệ");
         Ok(m)
     }
 
     // ---------- Unggah ----------
 
     fn hash(&self, path: &str, stop: &dyn Fn() -> bool, read: &mut dyn FnMut(u64)) -> Result<Part> {
-        let gone = || format!("{} tidak ditemukan. Buka proyeknya dan hubungkan ulang filenya dulu.", base(path));
+        let gone = || format!("Không tìm thấy {}. Hãy mở dự án và liên kết lại tệp trước.", base(path));
         let mut f = File::open(path).with_context(gone)?;
         let m = f.metadata()?;
         ensure!(m.is_file() && m.len() > 0, gone());
@@ -373,7 +373,7 @@ impl Cloud {
             None => {
                 let (mut h, mut b) = (Sha256::new(), vec![0u8; 1 << 20]);
                 loop {
-                    ensure!(!stop(), "Dibatalkan");
+                    ensure!(!stop(), "Đã hủy");
                     let n = f.read(&mut b)?;
                     if n == 0 {
                         break;
@@ -424,7 +424,7 @@ impl Cloud {
                 continue;
             }
             let mut f = File::open(path)?;
-            ensure!(f.metadata()?.len() == x.size, "{} berubah saat diunggah. Coba lagi.", x.name);
+            ensure!(f.metadata()?.len() == x.size, "{} đã thay đổi khi tải lên. Hãy thử lại.", x.name);
             let r = self.put(&format!("media-{}", x.sha256), "", None, &mut f, x.size, &x.sha256, stop, &mut |n| progress(0.1 + 0.88 * (before + n) as f32 / total as f32));
             if r.is_err() && !stop() {
                 // Bisa jadi isinya berubah tanpa mengubah ukuran dan waktu; hitung ulang lain kali.
@@ -480,7 +480,7 @@ impl Cloud {
     /// Unduh proyek dan medianya, lalu periksa tiap file. Daftar proyek belum diubah.
     pub fn download(&self, i: &Item, stop: &dyn Fn() -> bool, progress: &dyn Fn(f32)) -> Result<Fetched> {
         let there = self.files(stop)?;
-        let r = there.iter().find(|r| r.id == i.file).context("Proyek ini sudah tidak ada di cloud. Muat ulang daftarnya.")?;
+        let r = there.iter().find(|r| r.id == i.file).context("Dự án này không còn trên đám mây. Hãy tải lại danh sách.")?;
         let m = self.manifest(r, stop)?;
         // File yang masih ada di perangkat ini tidak diunduh lagi.
         let mut at: BTreeMap<String, String> = BTreeMap::new();
@@ -502,17 +502,17 @@ impl Cloud {
         let total: u64 = need.iter().map(|f| f.size).sum();
         std::fs::create_dir_all(&self.data)?;
         if let Some(free) = crate::sistem::free_bytes(&self.data) {
-            ensure!(free > total + (200 << 20), "Ruang {} kurang: proyek ini butuh {}.", crate::sistem::PERANGKAT, crate::export::human(total));
+            ensure!(free > total + (200 << 20), "Dung lượng {} không đủ: dự án này cần {}.", crate::sistem::PERANGKAT, crate::export::human(total));
         }
         let mut before = 0;
         for f in need {
-            let r = there.iter().find(|r| r.name == format!("media-{}", f.sha256) && r.size == f.size).with_context(|| format!("{} tidak ada di cloud. Unggah ulang proyek ini dari perangkat asalnya.", tidy(&f.name)))?;
+            let r = there.iter().find(|r| r.name == format!("media-{}", f.sha256) && r.size == f.size).with_context(|| format!("{} không có trên đám mây. Hãy tải lại dự án này từ thiết bị gốc.", tidy(&f.name)))?;
             let p = self.get(r, f, stop, &|n| progress((before + n) as f32 / total.max(1) as f32))?;
             at.insert(f.sha256.clone(), p.to_string_lossy().into_owned());
             before += f.size;
         }
         let mut p = m.project;
-        let lost = "Proyek di cloud tidak valid";
+        let lost = "Dự án trên đám mây không hợp lệ";
         for s in paths(&mut p) {
             *s = at.get(s.strip_prefix(MARK).context(lost)?).context(lost)?.clone();
         }
@@ -537,27 +537,27 @@ impl Cloud {
                     let q = http(&url, Duration::from_secs(6 * 3600)).get(&url).header("Authorization", format!("Bearer {t}"));
                     if n > 0 { q.header("Range", format!("bytes={n}-")) } else { q }.call()
                 })?;
-                ensure!(x.status() == if n == 0 { 200 } else { 206 }, "Unduhan tidak bisa dilanjutkan. Coba lagi.");
+                ensure!(x.status() == if n == 0 { 200 } else { 206 }, "Không thể tiếp tục tải xuống. Hãy thử lại.");
                 let (mut body, mut b, start) = (x.into_body().into_reader().take(f.size - n + 1), vec![0u8; 1 << 18], n);
                 loop {
-                    ensure!(!stop(), "Dibatalkan");
+                    ensure!(!stop(), "Đã hủy");
                     let Ok(k) = body.read(&mut b) else { break };
                     if k == 0 {
                         break;
                     }
-                    o.write_all(&b[..k]).context("Tidak bisa menulis unduhan")?;
+                    o.write_all(&b[..k]).context("Không thể ghi tệp tải xuống")?;
                     h.update(&b[..k]);
                     n += k as u64;
                     progress(n);
                 }
                 if n < f.size {
                     bad = if n > start { 0 } else { bad + 1 };
-                    ensure!(bad < TRIES, "Unduhan terputus. {OFFLINE}.");
+                    ensure!(bad < TRIES, "Tải xuống bị gián đoạn. {OFFLINE}.");
                     pause(bad, stop)?;
                 }
             }
             o.sync_all()?;
-            ensure!(n == f.size && hex(&h.finalize()) == f.sha256, "{} rusak di jalan, jadi ditolak. Coba lagi.", tidy(&f.name));
+            ensure!(n == f.size && hex(&h.finalize()) == f.sha256, "{} bị hỏng trong quá trình truyền nên đã bị từ chối. Hãy thử lại.", tidy(&f.name));
             drop(o);
             std::fs::rename(&tmp, &out)?;
             Ok(())
@@ -580,7 +580,7 @@ impl Cloud {
         let copy = changed || keep;
         if copy {
             p.id = crate::store::new_id();
-            p.name += " (dari cloud)";
+            p.name += " (từ đám mây)";
         }
         write_atomic(&project_path(&self.data, &p.id), &serde_json::to_vec(&p)?)?;
         if !copy {
@@ -674,7 +674,7 @@ fn items(v: &[Remote]) -> Vec<Item> {
     for r in v {
         let Some(id) = r.name.strip_prefix("proyek-") else { continue };
         let mut brief: Brief = serde_json::from_str(&r.description).unwrap_or_default();
-        brief.name = tidy_label(if brief.name.trim().is_empty() { "Tanpa judul" } else { &brief.name });
+        brief.name = tidy_label(if brief.name.trim().is_empty() { "Không có tiêu đề" } else { &brief.name });
         let cover = v.iter().rfind(|c| c.name.strip_prefix("sampul-") == Some(id) && sha(&c.sha256) && c.size < COVER_MAX).map(|c| (c.id.clone(), c.sha256.clone()));
         let i = Item { project: id.into(), brief, modified: time(&r.modified), file: r.id.clone(), stamp: r.sha256.clone(), cover };
         if out.get(id).is_none_or(|o| o.modified < i.modified) {
@@ -687,20 +687,20 @@ fn items(v: &[Remote]) -> Vec<Item> {
 }
 fn pause(n: u32, stop: &dyn Fn() -> bool) -> Result<()> {
     for _ in 0..(4u32 << n.min(5)) {
-        ensure!(!stop(), "Dibatalkan");
+        ensure!(!stop(), "Đã hủy");
         std::thread::sleep(Duration::from_millis(100));
     }
     Ok(())
 }
 fn refusal(st: u16, why: &str, text: &str) -> anyhow::Error {
     anyhow!(match (st, why) {
-        (_, "storageQuotaExceeded") => "Ruang Google Drive Anda penuh. Kosongkan sebagian dulu.".into(),
-        (_, "insufficientPermissions" | "insufficientScopes") => format!("CanCut belum mendapat izin penyimpanan ({DRIVE}). Keluar, lalu masuk lagi dan centang izinnya."),
-        (_, "accessNotConfigured" | "SERVICE_DISABLED") => "Google Drive API belum diaktifkan di proyek Google Cloud milik CanCut.".into(),
-        (401, _) => "Google menolak login ini. Keluar, lalu masuk lagi.".into(),
-        (404, _) => "File tidak ada lagi di cloud. Muat ulang daftarnya.".into(),
-        (429 | 500.., _) => "Google Drive sedang sibuk. Coba lagi nanti.".into(),
-        _ => format!("Google Drive menolak permintaan ({st}{}{})", if text.is_empty() { "" } else { ": " }, text.chars().take(200).collect::<String>()),
+        (_, "storageQuotaExceeded") => "Dung lượng Google Drive của bạn đã đầy. Hãy giải phóng bớt trước.".into(),
+        (_, "insufficientPermissions" | "insufficientScopes") => format!("CanCut chưa được cấp quyền lưu trữ ({DRIVE}). Hãy đăng xuất, sau đó đăng nhập lại và đánh dấu cấp quyền."),
+        (_, "accessNotConfigured" | "SERVICE_DISABLED") => "Google Drive API chưa được bật trong dự án Google Cloud của CanCut.".into(),
+        (401, _) => "Google đã từ chối lần đăng nhập này. Hãy đăng xuất rồi đăng nhập lại.".into(),
+        (404, _) => "Tệp không còn trên đám mây. Hãy tải lại danh sách.".into(),
+        (429 | 500.., _) => "Google Drive đang bận. Hãy thử lại sau.".into(),
+        _ => format!("Google Drive đã từ chối yêu cầu ({st}{}{})", if text.is_empty() { "" } else { ": " }, text.chars().take(200).collect::<String>()),
     })
 }
 

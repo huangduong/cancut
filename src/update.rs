@@ -63,12 +63,12 @@ pub fn hex(b: &[u8]) -> String {
 }
 pub fn unhex(s: &str) -> Result<Vec<u8>> {
     let s = s.trim();
-    ensure!(s.is_ascii() && s.len() % 2 == 0, "Teks heksadesimal tidak valid");
+    ensure!(s.is_ascii() && s.len() % 2 == 0, "Chuỗi thập lục phân không hợp lệ");
     (0..s.len()).step_by(2).map(|i| Ok(u8::from_str_radix(&s[i..i + 2], 16)?)).collect()
 }
 fn number(v: &str) -> Result<[u32; 3]> {
-    let p: Vec<u32> = v.split('.').map(str::parse).collect::<Result<_, _>>().context("Nomor versi tidak valid")?;
-    p.try_into().map_err(|_| anyhow::anyhow!("Nomor versi tidak valid: {v}"))
+    let p: Vec<u32> = v.split('.').map(str::parse).collect::<Result<_, _>>().context("Số phiên bản không hợp lệ")?;
+    p.try_into().map_err(|_| anyhow::anyhow!("Số phiên bản không hợp lệ: {v}"))
 }
 pub fn newer(a: &str, than: &str) -> Result<bool> {
     Ok(number(a)? > number(than)?)
@@ -76,18 +76,18 @@ pub fn newer(a: &str, than: &str) -> Result<bool> {
 
 /// Tandatangani satu rilis dengan kunci rahasia (PKCS#8). Dipakai saat membuat installer.
 pub fn sign(secret: &[u8], r: &Release) -> Result<String> {
-    let k = Ed25519KeyPair::from_pkcs8_maybe_unchecked(secret).map_err(|e| anyhow::anyhow!("Kunci rahasia tidak valid: {e}"))?;
+    let k = Ed25519KeyPair::from_pkcs8_maybe_unchecked(secret).map_err(|e| anyhow::anyhow!("Khóa bí mật không hợp lệ: {e}"))?;
     let release = serde_json::to_string(r)?;
     let signature = hex(k.sign(release.as_bytes()).as_ref());
     Ok(serde_json::to_string_pretty(&Signed { release, signature })?)
 }
 fn verify(text: &[u8], key: &[u8], d: Device) -> Result<Release> {
-    let s: Signed = serde_json::from_slice(text).map_err(|_| anyhow::anyhow!("Isi daftar pembaruan tidak bisa dibaca. Periksa alamatnya."))?;
-    UnparsedPublicKey::new(&ED25519, key).verify(s.release.as_bytes(), &unhex(&s.signature)?).map_err(|_| anyhow::anyhow!("Tanda tangan pembaruan tidak cocok, jadi ditolak"))?;
-    let r: Release = serde_json::from_str(&s.release).context("Isi pembaruan tidak bisa dibaca")?;
+    let s: Signed = serde_json::from_slice(text).map_err(|_| anyhow::anyhow!("Không thể đọc danh sách cập nhật. Hãy kiểm tra lại địa chỉ."))?;
+    UnparsedPublicKey::new(&ED25519, key).verify(s.release.as_bytes(), &unhex(&s.signature)?).map_err(|_| anyhow::anyhow!("Chữ ký bản cập nhật không khớp nên đã bị từ chối"))?;
+    let r: Release = serde_json::from_str(&s.release).context("Không thể đọc nội dung bản cập nhật")?;
     number(&r.version)?;
     let safe = r.file.ends_with(d.ext()) && !r.file.starts_with('.') && r.file.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
-    ensure!(safe && r.sha256.len() == 64 && r.size > 0 && r.size < 2 << 30, "Isi pembaruan tidak valid");
+    ensure!(safe && r.sha256.len() == 64 && r.size > 0 && r.size < 2 << 30, "Nội dung bản cập nhật không hợp lệ");
     Ok(r)
 }
 
@@ -99,15 +99,15 @@ enum Place {
 }
 fn place(address: &str) -> Result<Place> {
     let a = address.trim().trim_end_matches(['/', '\\']);
-    ensure!(!a.is_empty(), "Alamat pembaruan belum diisi");
+    ensure!(!a.is_empty(), "Chưa nhập địa chỉ cập nhật");
     let low = a.to_ascii_lowercase();
     if !low.starts_with("http://") && !low.starts_with("https://") {
         let p = PathBuf::from(a);
-        ensure!(p.is_absolute(), "Alamat pembaruan harus berupa https://… atau folder lengkap");
+        ensure!(p.is_absolute(), "Địa chỉ cập nhật phải bắt đầu bằng https://… hoặc là đường dẫn thư mục đầy đủ");
         return Ok(Place::Folder(if low.ends_with(".json") { p.parent().unwrap_or(&p).into() } else { p }));
     }
     let host = low.split('/').nth(2).unwrap_or("").split(':').next().unwrap_or("");
-    ensure!(low.starts_with("https://") || host == "127.0.0.1" || host == "localhost", "Alamat pembaruan harus memakai https://");
+    ensure!(low.starts_with("https://") || host == "127.0.0.1" || host == "localhost", "Địa chỉ cập nhật phải sử dụng https://");
     // Halaman proyek GitHub: ambil rilis terbarunya.
     let parts: Vec<&str> = a.split('/').collect();
     if host == "github.com" && parts.len() == 5 {
@@ -118,7 +118,7 @@ fn place(address: &str) -> Result<Place> {
 impl Place {
     fn open(&self, file: &str, limit: Duration) -> Result<Box<dyn Read>> {
         match self {
-            Place::Folder(d) => Ok(Box::new(std::fs::File::open(d.join(file)).with_context(|| format!("{file} tidak ditemukan di folder pembaruan"))?)),
+            Place::Folder(d) => Ok(Box::new(std::fs::File::open(d.join(file)).with_context(|| format!("Không tìm thấy {file} trong thư mục cập nhật"))?)),
             Place::Web(u) => {
                 let a: ureq::Agent = ureq::Agent::config_builder()
                     .user_agent(format!("CanCut/{VERSION}"))
@@ -128,8 +128,8 @@ impl Place {
                     .build()
                     .into();
                 let r = a.get(format!("{u}/{file}")).call().map_err(|e| match e {
-                    ureq::Error::StatusCode(404) => anyhow::anyhow!("Belum ada {file} di alamat pembaruan"),
-                    e => anyhow::anyhow!("Alamat pembaruan tidak bisa dibuka: {e}"),
+                    ureq::Error::StatusCode(404) => anyhow::anyhow!("Chưa có {file} tại địa chỉ cập nhật"),
+                    e => anyhow::anyhow!("Không thể mở địa chỉ cập nhật: {e}"),
                 })?;
                 Ok(Box::new(r.into_body().into_reader()))
             }
@@ -149,7 +149,7 @@ impl Updater {
     /// Versi yang lebih baru dari yang berjalan, bila ada.
     pub fn check(&self) -> Result<Option<Release>> {
         let mut b = vec![];
-        place(&self.address)?.open(self.device.list(), Duration::from_secs(30))?.take(256 << 10).read_to_end(&mut b).context("Daftar pembaruan tidak terbaca")?;
+        place(&self.address)?.open(self.device.list(), Duration::from_secs(30))?.take(256 << 10).read_to_end(&mut b).context("Không thể đọc danh sách cập nhật")?;
         let r = verify(&b, &self.key, self.device)?;
         Ok(newer(&r.version, &self.current)?.then_some(r))
     }
@@ -169,9 +169,9 @@ impl Updater {
             let (mut buf, mut n) = (vec![0u8; 1 << 18], 0u64);
             loop {
                 if stop() {
-                    bail!("Dibatalkan");
+                    bail!("Đã hủy");
                 }
-                let k = body.read(&mut buf).context("Unduhan pembaruan terputus")?;
+                let k = body.read(&mut buf).context("Tải bản cập nhật bị gián đoạn")?;
                 if k == 0 {
                     break;
                 }
@@ -181,7 +181,7 @@ impl Updater {
             }
             f.sync_all()?;
             drop(f);
-            ensure!(intact(&tmp, r), "File pembaruan rusak atau tidak cocok, jadi ditolak");
+            ensure!(intact(&tmp, r), "Tệp cập nhật bị hỏng hoặc không khớp nên đã bị từ chối");
             std::fs::rename(&tmp, &out)?;
             Ok(())
         };
@@ -208,11 +208,11 @@ fn intact(p: &Path, r: &Release) -> bool {
 
 /// Jalankan installer. Hasil `true` berarti CanCut harus menutup diri supaya filenya bisa diganti.
 pub fn install(p: &Path, r: &Release) -> Result<bool> {
-    ensure!(intact(p, r), "File pembaruan berubah sejak diunduh. Cek pembaruan lagi.");
+    ensure!(intact(p, r), "Tệp cập nhật đã thay đổi kể từ khi tải xuống. Hãy kiểm tra cập nhật lại.");
     crate::sistem::install(p)
 }
 pub fn install_on_exit(p: &Path, r: &Release) -> Result<()> {
-    ensure!(intact(p, r), "File pembaruan berubah sejak diunduh");
+    ensure!(intact(p, r), "Tệp cập nhật đã thay đổi kể từ khi tải xuống");
     crate::sistem::install_on_exit(p)
 }
 

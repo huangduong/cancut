@@ -153,10 +153,10 @@ pub fn mati(code: Option<i32>) -> Option<String> {
         return None;
     }
     let text = match code {
-        0xC000_0135 => "File pendukung Windows tidak ditemukan (biasanya VCRUNTIME140.dll atau MSVCP140.dll). Pasang ulang CanCut dengan installer terbaru.".into(),
-        0xC000_0139 | 0xC000_007B => format!("File pendukung Windows tidak cocok atau rusak (kode 0x{code:08X}). Pasang ulang CanCut dengan installer terbaru."),
-        0xC000_001D => "Prosesor komputer ini tidak mendukung program pendamping CanCut (kode 0xC000001D).".into(),
-        _ => format!("Program pendamping berhenti mendadak (kode 0x{code:08X})."),
+        0xC000_0135 => "Không tìm thấy tệp hỗ trợ Windows (thường là VCRUNTIME140.dll hoặc MSVCP140.dll). Hãy cài đặt lại CanCut bằng bộ cài mới nhất.".into(),
+        0xC000_0139 | 0xC000_007B => format!("Tệp hỗ trợ Windows không khớp hoặc bị hỏng (mã 0x{code:08X}). Hãy cài đặt lại CanCut bằng bộ cài mới nhất."),
+        0xC000_001D => "Bộ xử lý của máy tính này không hỗ trợ chương trình đi kèm của CanCut (mã 0xC000001D).".into(),
+        _ => format!("Chương trình đi kèm đã dừng đột ngột (mã 0x{code:08X})."),
     };
     catat(&format!("program pendamping: {text}"));
     Some(text)

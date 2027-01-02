@@ -114,29 +114,29 @@ impl App {
         if p.is_cli() {
             let name = if p == Provider::ClaudeCli { "Claude Code" } else { "Codex" };
             let (t, col) = match (cli_path(p).is_some(), self.agent_ui.logged_in) {
-                (false, _) => (format!("{name} belum terpasang di komputer ini."), c.danger),
-                (_, None) => (format!("Memeriksa {name}…"), c.dim),
-                (_, Some(true)) => (format!("{} {name} siap dan sudah login.", ic::CHECK), c.ok),
-                (_, Some(false)) => (format!("{name} belum login. Buka {name}, login, lalu pilih lagi di sini."), c.danger),
+                (false, _) => (format!("{name} chưa được cài đặt trên máy tính này."), c.danger),
+                (_, None) => (format!("Đang kiểm tra {name}…"), c.dim),
+                (_, Some(true)) => (format!("{} {name} đã sẵn sàng và đã đăng nhập.", ic::CHECK), c.ok),
+                (_, Some(false)) => (format!("{name} chưa đăng nhập. Mở {name}, đăng nhập rồi chọn lại tại đây."), c.danger),
             };
             ui.label(RichText::new(t).color(col));
-            ui.label(RichText::new("CanCut menjalankan program resminya. Data login tidak dibaca atau disalin.").color(c.dim).small());
+            ui.label(RichText::new("CanCut chạy chương trình chính thức của nhà cung cấp. Dữ liệu đăng nhập không bị đọc hay sao chép.").color(c.dim).small());
             return;
         }
         if p == Provider::Local {
-            ui.label("Alamat server");
+            ui.label("Địa chỉ máy chủ");
             let r = ui.add(egui::TextEdit::singleline(&mut self.settings.local_url).desired_width(f32::INFINITY));
             if r.lost_focus() {
                 self.save_settings();
                 // Kunci yang tersimpan hanya berlaku untuk server yang sama.
                 self.agent_ui.has_key = self.client().key().is_some();
             }
-            ui.label(RichText::new("Ollama, LM Studio, atau server lain yang kompatibel dengan OpenAI.").color(c.dim).small());
+            ui.label(RichText::new("Ollama, LM Studio hoặc máy chủ khác tương thích OpenAI.").color(c.dim).small());
         }
         if self.agent_ui.has_key {
             ui.horizontal(|ui| {
-                ui.label(RichText::new(format!("{} API key tersimpan", ic::CHECK)).color(c.ok));
-                if ui.button("Hapus").clicked() {
+                ui.label(RichText::new(format!("{} Đã lưu API key", ic::CHECK)).color(c.ok));
+                if ui.button("Xóa").clicked() {
                     match secrets::delete(p.id()) {
                         Ok(()) => self.agent_ui.has_key = false,
                         Err(e) => self.fail(format!("{e:#}")),
@@ -144,10 +144,10 @@ impl App {
                 }
             });
         } else {
-            ui.label(if p == Provider::Local { "API key (boleh kosong)" } else { "API key" });
+            ui.label(if p == Provider::Local { "API key (có thể để trống)" } else { "API key" });
             ui.horizontal(|ui| {
                 ui.add(egui::TextEdit::singleline(&mut self.agent_ui.key).password(true).desired_width(ui.available_width() - 90.0));
-                if ui.add_enabled(!self.agent_ui.key.trim().is_empty(), egui::Button::new("Simpan")).clicked() {
+                if ui.add_enabled(!self.agent_ui.key.trim().is_empty(), egui::Button::new("Lưu")).clicked() {
                     match self.client().save_key(&self.agent_ui.key) {
                         Ok(()) => {
                             self.agent_ui.has_key = true;
@@ -157,13 +157,13 @@ impl App {
                     }
                 }
             });
-            ui.label(RichText::new(if crate::sistem::PONSEL { "Disimpan terenkripsi oleh Android, bukan di file proyek." } else { "Disimpan di Windows Credential Manager, bukan di file proyek." }).color(c.dim).small());
+            ui.label(RichText::new(if crate::sistem::PONSEL { "Được Android lưu trữ mã hóa, không nằm trong tệp dự án." } else { "Được lưu trong Windows Credential Manager, không nằm trong tệp dự án." }).color(c.dim).small());
         }
-        ui.label("Model");
+        ui.label("Mô hình");
         let mut m = cl.model.clone();
         ui.horizontal(|ui| {
             ui.add(egui::TextEdit::singleline(&mut m).desired_width(ui.available_width() - 110.0));
-            if ui.button("Muat daftar").clicked() {
+            if ui.button("Tải danh sách").clicked() {
                 let (cl, tx, lib) = (cl.clone(), self.tx.clone(), self.lib.clone());
                 std::thread::spawn(move || {
                     let _ = tx.send(Msg::Models(cl.models().map_err(|e| format!("{e:#}"))));
@@ -172,7 +172,7 @@ impl App {
             }
         });
         if !self.agent_ui.models.is_empty() {
-            egui::ComboBox::from_id_salt("daftar-model").width(ui.available_width() - 10.0).selected_text("Pilih dari daftar").show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("daftar-model").width(ui.available_width() - 10.0).selected_text("Chọn từ danh sách").show_ui(ui, |ui| {
                 for x in &self.agent_ui.models {
                     ui.selectable_value(&mut m, x.clone(), x);
                 }
@@ -192,7 +192,7 @@ impl App {
         let sibuk = self.agent.busy() || matches!(phase, Phase::Review(_));
         let mut langsung = if sibuk { self.agent_ui.tadi_langsung } else { self.agent_ui.langsung.unwrap_or(self.p.clips().next().is_some()) };
         if !sibuk {
-            if segments(ui, &[(true, "Perintah langsung"), (false, "Video utuh")], &mut langsung) {
+            if segments(ui, &[(true, "Lệnh trực tiếp"), (false, "Cả video")], &mut langsung) {
                 self.agent_ui.langsung = Some(langsung);
             }
             ui.add_space(2.0);
@@ -212,7 +212,7 @@ impl App {
         } else if matches!(phase, Phase::Idle | Phase::Failed(_)) {
             egui::Panel::bottom("mulai-video").show_separator_line(false).frame(egui::Frame::new().inner_margin(egui::Margin { top: 6, ..Default::default() })).show(ui, |ui| {
                 let go = self.ready(&cl) && !self.p.media.is_empty() && !self.agent_ui.idea.trim().is_empty();
-                if wide(ui, go, "Buat naskah dan rencana") {
+                if wide(ui, go, "Tạo kịch bản và kế hoạch") {
                     self.minta_izin(false);
                 }
             });
@@ -231,7 +231,7 @@ impl App {
                 Phase::Planning => {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label("Agent sedang membuat naskah dan rencana…");
+                        ui.label("AI Agent đang lập kịch bản và kế hoạch…");
                     });
                     self.log(ui);
                     self.stop(ui);
@@ -247,17 +247,17 @@ impl App {
                     self.log(ui);
                 }
                 Phase::Done(s) => {
-                    ui.label(bold(format!("{} Selesai", ic::CHECK_CIRCLE)).color(c.ok).size(16.0));
+                    ui.label(bold(format!("{} Xong", ic::CHECK_CIRCLE)).color(c.ok).size(16.0));
                     ui.label(s);
                     let u = self.agent.state.lock().unwrap().usage;
-                    ui.label(RichText::new(format!("Pemakaian: {}", if u == llm::Usage::default() { "tidak dilaporkan oleh program ini".into() } else { cl.cost_text(u) })).color(c.dim).small());
+                    ui.label(RichText::new(format!("Mức sử dụng: {}", if u == llm::Usage::default() { "chương trình này không báo cáo".into() } else { cl.cost_text(u) })).color(c.dim).small());
                     ui.horizontal(|ui| {
-                        if ui.add(egui::Button::new(bold("Ekspor").color(c.on_accent)).fill(c.accent)).clicked() {
+                        if ui.add(egui::Button::new(bold("Xuất").color(c.on_accent)).fill(c.accent)).clicked() {
                             self.open_export();
                         }
                         self.undo_button(ui);
                     });
-                    if ui.button("Ide baru").clicked() {
+                    if ui.button("Ý tưởng mới").clicked() {
                         self.agent.reset();
                     }
                     self.log(ui);
@@ -273,14 +273,14 @@ impl App {
         if ok && !self.agent_ui.edit_connection {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(format!("{} {}", ic::PLUGS_CONNECTED, cl.provider.label())).color(c.dim));
-                if !self.agent.busy() && ui.button("Ubah").clicked() {
+                if !self.agent.busy() && ui.button("Đổi").clicked() {
                     self.agent_ui.edit_connection = true;
                 }
             });
         } else {
-            ui.label(bold("Hubungkan AI"));
+            ui.label(bold("Kết nối AI"));
             self.connection(ui, cl);
-            if ok && ui.button("Selesai").clicked() {
+            if ok && ui.button("Xong").clicked() {
                 self.agent_ui.edit_connection = false;
             }
             ui.separator();
@@ -298,15 +298,15 @@ impl App {
                 self.langkah_agent(ui);
                 return;
             }
-            let r = ui.add(egui::TextEdit::multiline(&mut self.agent_ui.pesan).desired_rows(2).desired_width(f32::INFINITY).return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, egui::Key::Enter)).hint_text("Contoh: perkecil teks kedua"));
-            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Perintah untuk agent"));
+            let r = ui.add(egui::TextEdit::multiline(&mut self.agent_ui.pesan).desired_rows(2).desired_width(f32::INFINITY).return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, egui::Key::Enter)).hint_text("Ví dụ: thu nhỏ dòng chữ thứ hai"));
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Lệnh cho agent"));
             let enter = !crate::sistem::PONSEL && r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) && i.modifiers.is_none());
             let boleh = self.ready(cl) && !self.agent_ui.pesan.trim().is_empty();
             ui.horizontal(|ui| {
-                if ui.button(format!("{} Periksa proyek", ic::STETHOSCOPE)).on_hover_text("Cari media hilang, suara mati, klip tertutup, celah, dan teks keluar layar. Dihitung CanCut sendiri, tanpa AI.").bernama("Periksa proyek").clicked() {
+                if ui.button(format!("{} Kiểm tra dự án", ic::STETHOSCOPE)).on_hover_text("Tìm tệp bị thiếu, âm thanh bị tắt, clip bị che, khoảng trống và chữ tràn màn hình. Do CanCut tự tính, không dùng AI.").bernama("Kiểm tra dự án").clicked() {
                     self.periksa_proyek();
                 }
-                if wide(ui, boleh, "Kerjakan") || enter && boleh {
+                if wide(ui, boleh, "Thực hiện") || enter && boleh {
                     self.minta_izin(true);
                 }
             });
@@ -315,13 +315,13 @@ impl App {
             super::theme::reveal(ui);
             ui.set_max_width(ui.available_width() - 6.0);
             let ok = self.sambungan(ui, cl);
-            ui.collapsing(bold("Data yang boleh dikirim").size(13.0), |ui| {
-                self.izin(ui, cl, "perintah, percakapan ini");
+            ui.collapsing(bold("Dữ liệu được phép gửi").size(13.0), |ui| {
+                self.izin(ui, cl, "lệnh và cuộc trò chuyện này");
                 let u = estimate_perintah(&self.p, &self.lib, &self.agent_ui.pesan, self.agent_ui.consent);
-                ui.label(RichText::new(format!("Perkiraan sekali perintah: {}", cl.cost_text(u))).color(c.dim).small());
+                ui.label(RichText::new(format!("Ước tính mỗi lệnh: {}", cl.cost_text(u))).color(c.dim).small());
             });
             ui.horizontal(|ui| {
-                ui.label("Kecepatan");
+                ui.label("Tốc độ");
                 let mut l = Laju::from_id(&self.settings.agent_laju);
                 let v = Laju::ALL.map(|l| (l, l.label()));
                 if segments(ui, &v, &mut l) {
@@ -333,8 +333,8 @@ impl App {
             ui.separator();
             let obrolan: Vec<Ucapan> = self.agent.state.lock().unwrap().obrolan.clone();
             if obrolan.is_empty() && self.agent_ui.masalah.is_none() {
-                ui.label(RichText::new("Tulis satu permintaan, lalu lihat agent mengerjakannya di timeline. Hasilnya bisa dilanjutkan atau diurungkan.").color(c.dim));
-                for x in ["Perkecil teks kedua", "Hapus jeda di detik 10", "Kenapa videonya tidak ada suara?"] {
+                ui.label(RichText::new("Nhập một yêu cầu rồi xem agent thực hiện trên dòng thời gian. Có thể làm tiếp hoặc hoàn tác.").color(c.dim));
+                for x in ["Thu nhỏ dòng chữ thứ hai", "Xóa khoảng nghỉ ở giây 10", "Sao video không có tiếng?"] {
                     if ui.button(x).clicked() {
                         self.agent_ui.pesan = x.into();
                     }
@@ -358,16 +358,16 @@ impl App {
             } else if akhir > 0 {
                 let u = self.agent.state.lock().unwrap().usage;
                 if u != llm::Usage::default() {
-                    ui.label(RichText::new(format!("Pemakaian: {}", cl.cost_text(u))).color(c.dim).small());
+                    ui.label(RichText::new(format!("Mức sử dụng: {}", cl.cost_text(u))).color(c.dim).small());
                 }
                 if self.agent.bisa_urung() {
                     let campur = self.agent.campur();
-                    if ui.button(format!("{} Urungkan permintaan terakhir", ic::ARROW_U_UP_LEFT)).clicked() {
+                    if ui.button(format!("{} Hoàn tác yêu cầu vừa rồi", ic::ARROW_U_UP_LEFT)).clicked() {
                         self.agent.undo_all();
-                        self.agent.state.lock().unwrap().obrolan.push(Ucapan { pengguna: true, teks: "(Permintaan tadi diurungkan)".into() });
+                        self.agent.state.lock().unwrap().obrolan.push(Ucapan { pengguna: true, teks: "(Đã hoàn tác yêu cầu vừa rồi)".into() });
                     }
                     if campur {
-                        ui.label(RichText::new("Perubahan Anda sesudahnya ikut diurungkan. Pakai tombol urungkan biasa untuk mundur satu langkah saja.").color(c.dim).small());
+                        ui.label(RichText::new("Các thay đổi của bạn sau đó cũng sẽ bị hoàn tác. Dùng nút Hoàn tác thường để lùi lại từng bước.").color(c.dim).small());
                     }
                 }
             }
@@ -393,15 +393,15 @@ impl App {
         let Some((rev, v)) = self.agent_ui.masalah.clone() else { return };
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            let (i, col, t) = if v.is_empty() { (ic::CHECK_CIRCLE, c.ok, "Tidak ada masalah yang ditemukan".into()) } else { (ic::WARNING, c.danger, format!("{} hal perlu dilihat", v.len())) };
+            let (i, col, t) = if v.is_empty() { (ic::CHECK_CIRCLE, c.ok, "Không phát hiện vấn đề nào".into()) } else { (ic::WARNING, c.danger, format!("{} vấn đề cần xem xét", v.len())) };
             ui.label(RichText::new(i).color(col));
             ui.label(bold(t));
-            if ui.button("Tutup").clicked() {
+            if ui.button("Đóng").clicked() {
                 self.agent_ui.masalah = None;
             }
         });
         if rev != self.editor.lock().unwrap().revision {
-            ui.label(RichText::new("Timeline sudah berubah sejak diperiksa. Tekan Periksa proyek lagi.").color(c.dim).small());
+            ui.label(RichText::new("Dòng thời gian đã thay đổi sau khi kiểm tra. Hãy nhấn Kiểm tra dự án lại.").color(c.dim).small());
         }
         for (i, m) in v.iter().enumerate().take(40) {
             ui.horizontal_top(|ui| {
@@ -409,7 +409,7 @@ impl App {
                 ui.vertical(|ui| {
                     ui.add(egui::Label::new(&m.pesan).wrap());
                     ui.add(egui::Label::new(RichText::new(&m.saran).color(c.dim).small()).wrap());
-                    if (m.klip.is_some() || m.di.is_some()) && ui.button("Lihat").bernama(&format!("Lihat masalah {}", i + 1)).clicked() {
+                    if (m.klip.is_some() || m.di.is_some()) && ui.button("Xem").bernama(&format!("Xem vấn đề {}", i + 1)).clicked() {
                         if let Some(t) = m.di {
                             self.seek(t);
                         }
@@ -421,20 +421,20 @@ impl App {
                 });
             });
         }
-        if v.iter().any(|m| m.bisa) && wide(ui, ok, "Minta agent memperbaiki") {
-            self.agent_ui.pesan = "Perbaiki masalah yang ditemukan di proyek ini, lalu jelaskan sebabnya.".into();
+        if v.iter().any(|m| m.bisa) && wide(ui, ok, "Nhờ agent sửa") {
+            self.agent_ui.pesan = "Hãy sửa các vấn đề tìm thấy trong dự án này và giải thích nguyên nhân.".into();
             self.minta_izin(true);
         }
     }
 
     fn undo_button(&mut self, ui: &mut egui::Ui) {
-        if self.agent.bisa_urung() && ui.button(format!("{} Urungkan semua hasil agent", ic::ARROW_U_UP_LEFT)).clicked() {
+        if self.agent.bisa_urung() && ui.button(format!("{} Hoàn tác toàn bộ kết quả của agent", ic::ARROW_U_UP_LEFT)).clicked() {
             self.agent.undo_all();
             self.agent.reset();
         }
     }
     fn stop(&mut self, ui: &mut egui::Ui) {
-        if ui.button(format!("{} Hentikan", ic::STOP)).clicked() {
+        if ui.button(format!("{} Dừng", ic::STOP)).clicked() {
             self.agent.cancel.store(true, Relaxed);
         }
     }
@@ -453,29 +453,29 @@ impl App {
 
     fn idea(&mut self, ui: &mut egui::Ui, cl: &Client) {
         let c = pal(ui.ctx());
-        ui.label(bold("Ide video"));
-        let r = ui.add(egui::TextEdit::multiline(&mut self.agent_ui.idea).desired_rows(5).desired_width(f32::INFINITY).hint_text("Contoh: video 30 detik tentang liburan di pantai, tempo santai, judul di awal, musik pelan"));
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Ide video"));
+        ui.label(bold("Ý tưởng video"));
+        let r = ui.add(egui::TextEdit::multiline(&mut self.agent_ui.idea).desired_rows(5).desired_width(f32::INFINITY).hint_text("Ví dụ: video 30 giây về kỳ nghỉ ở bãi biển, nhịp nhẹ nhàng, tiêu đề mở đầu, nhạc nền êm dịu"));
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Ý tưởng video"));
         ui.add_space(4.0);
-        ui.label(bold("Data media yang boleh dikirim"));
-        self.izin(ui, cl, "ide");
+        ui.label(bold("Dữ liệu phương tiện được phép gửi"));
+        self.izin(ui, cl, "ý tưởng");
         let u = estimate(&self.p, &self.lib, &self.agent_ui.idea, self.agent_ui.consent);
-        ui.label(RichText::new(format!("Perkiraan: {}", cl.cost_text(u))).color(c.dim));
+        ui.label(RichText::new(format!("Ước tính: {}", cl.cost_text(u))).color(c.dim));
         if self.p.media.is_empty() {
-            ui.label(RichText::new("Impor media dulu supaya agent punya bahan.").color(c.danger));
+            ui.label(RichText::new("Hãy nhập tệp phương tiện trước để agent có tư liệu xử lý.").color(c.danger));
         }
     }
     /// Pilihan data yang ikut dikirim; `selalu` = yang tetap dikirim tanpa centang.
     fn izin(&mut self, ui: &mut egui::Ui, cl: &Client, selalu: &str) {
         let c = pal(ui.ctx());
-        ui.checkbox(&mut self.agent_ui.consent.transcript, "Teks ucapan dari video").on_hover_text("Ditranskrip di perangkat ini, lalu teksnya dikirim ke AI");
+        ui.checkbox(&mut self.agent_ui.consent.transcript, "Văn bản lời nói từ video").on_hover_text("Chuyển thành văn bản ngay trên thiết bị này, sau đó gửi văn bản cho AI");
         ui.add_enabled_ui(!cl.provider.is_cli(), |ui| {
             if cl.provider.is_cli() {
                 self.agent_ui.consent.frames = false;
             }
-            ui.checkbox(&mut self.agent_ui.consent.frames, "Cuplikan gambar kecil").on_hover_text("Dua gambar kecil per video, supaya AI bisa melihat isinya").on_disabled_hover_text("Tidak tersedia lewat langganan");
+            ui.checkbox(&mut self.agent_ui.consent.frames, "Ảnh thu nhỏ trích từ video").on_hover_text("Hai ảnh nhỏ mỗi video để AI nắm được nội dung").on_disabled_hover_text("Không khả dụng qua gói đăng ký");
         });
-        ui.label(RichText::new(format!("Tanpa centang, {} hanya menerima {selalu}, nama file, durasi, dan isi timeline selain teks subtitle. File video dan suara tidak pernah diunggah.", cl.receiver())).color(c.dim).small());
+        ui.label(RichText::new(format!("Nếu không chọn, {} chỉ nhận {selalu}, tên tệp, thời lượng và nội dung dòng thời gian trừ nội dung phụ đề. Tệp video và âm thanh không bao giờ được tải lên.", cl.receiver())).color(c.dim).small());
     }
     /// Tanyakan izin bila ada isi media yang akan dikirim, lalu mulai.
     fn minta_izin(&mut self, langsung: bool) {
@@ -487,12 +487,12 @@ impl App {
         }
         let mut v = vec![];
         if k.transcript {
-            v.extend(self.p.media.iter().filter(|m| m.kind == MediaKind::Video && m.has_audio).map(|m| format!("Teks ucapan dari {}", m.name)));
+            v.extend(self.p.media.iter().filter(|m| m.kind == MediaKind::Video && m.has_audio).map(|m| format!("Văn bản lời nói từ {}", m.name)));
         }
         if k.frames {
             let f = frames(&self.p, &self.lib);
             let kb: usize = f.iter().map(|x| x.1.len()).sum::<usize>() / 1024;
-            v.push(format!("{} cuplikan gambar kecil ({kb} KB)", f.len()));
+            v.push(format!("{} ảnh thu nhỏ ({kb} KB)", f.len()));
         }
         self.agent_ui.ask = Some((v, langsung));
     }
@@ -521,23 +521,23 @@ impl App {
         let who = self.client().receiver();
         modal(ctx, "izin").show(ctx, |ui| {
             super::theme::fit(ui, 420.0);
-            ui.heading("Izinkan pengiriman?");
-            ui.label(format!("Yang akan dikirim ke {who}:"));
+            ui.heading("Cho phép gửi dữ liệu?");
+            ui.label(format!("Dữ liệu sẽ gửi tới {who}:"));
             for x in &v {
                 ui.label(format!("• {x}"));
             }
-            ui.label(if self.agent_ui.consent.transcript { "• Ide, nama file, durasi, dan isi timeline" } else { "• Ide, nama file, durasi, dan isi timeline selain teks subtitle" });
+            ui.label(if self.agent_ui.consent.transcript { "• Ý tưởng, tên tệp, thời lượng và nội dung timeline" } else { "• Ý tưởng, tên tệp, thời lượng và nội dung timeline (không gồm phụ đề)" });
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let c = pal(ui.ctx());
-                if ui.add(egui::Button::new(bold("Izinkan dan lanjut").color(c.on_accent)).fill(c.accent)).clicked() {
+                if ui.add(egui::Button::new(bold("Cho phép và tiếp tục").color(c.on_accent)).fill(c.accent)).clicked() {
                     self.agent_ui.ask = None;
                     if langsung {
                         self.agent_ui.setuju = Some((self.agent_ui.consent, self.penerima(), self.p.id.clone()));
                     }
                     self.begin(langsung);
                 }
-                if ui.button("Batal").clicked() {
+                if ui.button("Hủy").clicked() {
                     self.agent_ui.ask = None;
                 }
             });
@@ -547,19 +547,19 @@ impl App {
     fn review(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
         let Some(p) = &mut self.agent_ui.plan else { return };
-        ui.label(bold("Periksa rencana").size(16.0));
-        ui.label(RichText::new("Belum ada yang diubah. Anda bisa menyunting naskah dan langkahnya.").color(c.dim));
-        ui.label("Judul");
+        ui.label(bold("Kiểm tra kế hoạch").size(16.0));
+        ui.label(RichText::new("Chưa có thay đổi nào. Bạn có thể chỉnh sửa kịch bản và các bước.").color(c.dim));
+        ui.label("Tiêu đề");
         ui.add(egui::TextEdit::singleline(&mut p.title).desired_width(f32::INFINITY));
-        ui.label("Naskah");
+        ui.label("Kịch bản");
         ui.add(egui::TextEdit::multiline(&mut p.script).desired_rows(6).desired_width(f32::INFINITY));
-        ui.label("Langkah");
+        ui.label("Các bước");
         let mut del = None;
         for (i, s) in p.steps.iter_mut().enumerate() {
             ui.horizontal(|ui| {
                 ui.label(format!("{}.", i + 1));
                 ui.add(egui::TextEdit::multiline(s).desired_rows(1).desired_width(ui.available_width() - 40.0));
-                if ui.button(ic::X).on_hover_text("Buang langkah ini").clicked() {
+                if ui.button(ic::X).on_hover_text("Xóa bước này").clicked() {
                     del = Some(i);
                 }
             });
@@ -567,11 +567,11 @@ impl App {
         if let Some(i) = del {
             p.steps.remove(i);
         }
-        if ui.button(format!("{} Tambah langkah", ic::PLUS)).clicked() {
+        if ui.button(format!("{} Thêm bước", ic::PLUS)).clicked() {
             p.steps.push(String::new());
         }
         if p.duration > 0.0 {
-            ui.label(format!("Perkiraan durasi video: {:.0} detik", p.duration));
+            ui.label(format!("Thời lượng video ước tính: {:.0} giây", p.duration));
         }
         if !p.notes.trim().is_empty() {
             ui.label(RichText::new(&p.notes).color(c.dim));
@@ -581,14 +581,14 @@ impl App {
         let c = pal(ui.ctx());
         let Some(plan) = self.agent_ui.plan.clone() else { return };
         let u = estimate(&self.p, &self.lib, &self.agent_ui.idea, self.agent_ui.consent);
-        ui.label(RichText::new(format!("Perkiraan pengerjaan: {}", cl.cost_text(u))).color(c.dim).small());
-        if wide(ui, !plan.steps.iter().all(|s| s.trim().is_empty()), "Setujui dan kerjakan")
+        ui.label(RichText::new(format!("Ước tính thực hiện: {}", cl.cost_text(u))).color(c.dim).small());
+        if wide(ui, !plan.steps.iter().all(|s| s.trim().is_empty()), "Duyệt và thực hiện")
             && let Some(t) = self.agent_ui.task.clone()
         {
             self.agent.approve(t, plan);
             self.agent_mulai();
         }
-        if ui.button("Batalkan").clicked() {
+        if ui.button("Hủy bỏ").clicked() {
             self.agent_ui.plan = None;
             self.agent.reset();
         }

@@ -116,7 +116,7 @@ impl App {
         let lama = kini;
         ui.horizontal(|ui| {
             let mut on = kini.is_some();
-            if ui.checkbox(&mut on, "Scopes").on_hover_text("Grafik terang dan warna dari gambar pratinjau, sesudah koreksi warna").changed() {
+            if ui.checkbox(&mut on, "Scopes").on_hover_text("Biểu đồ độ sáng và màu sắc của hình xem trước sau khi chỉnh màu").changed() {
                 kini = on.then_some(Jenis::Histogram);
             }
             if let Some(j) = &mut kini {
@@ -151,7 +151,7 @@ impl App {
             ui.ctx().request_repaint();
         }
         let tinggi = r.height().min(r.width());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "Grafik scopes"));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, "Biểu đồ scopes"));
         let paint = ui.painter_at(r);
         // Latarnya selalu gelap, supaya warna grafiknya terbaca sama di kedua tema.
         paint.rect_filled(r, if rinci { 0 } else { 6 }, Color32::BLACK);
@@ -172,9 +172,9 @@ impl App {
                 for k in 1..4 {
                     paint.vline(isi.left() + isi.width() * k as f32 / 4.0, isi.y_range(), garis);
                 }
-                angka(isi.left_bottom() + vec2(0.0, 2.0), Align2::LEFT_TOP, "Gelap");
-                angka(isi.center_bottom() + vec2(0.0, 2.0), Align2::CENTER_TOP, "Tengah");
-                angka(isi.right_bottom() + vec2(0.0, 2.0), Align2::RIGHT_TOP, "Terang");
+                angka(isi.left_bottom() + vec2(0.0, 2.0), Align2::LEFT_TOP, "Tối");
+                angka(isi.center_bottom() + vec2(0.0, 2.0), Align2::CENTER_TOP, "Giữa");
+                angka(isi.right_bottom() + vec2(0.0, 2.0), Align2::RIGHT_TOP, "Sáng");
             }
             Jenis::Waveform | Jenis::Parade => {
                 let n = if rinci { 8 } else { 4 };
@@ -202,7 +202,7 @@ impl App {
                 // Garis warna kulit.
                 let a = 123f32.to_radians();
                 paint.line_segment([o, o + vec2(a.cos(), -a.sin()) * isi.width() / 2.0], Stroke::new(1.0, Color32::from_rgb(232, 170, 130)));
-                angka(r.left_top() + vec2(8.0, 6.0), Align2::LEFT_TOP, "Garis miring = warna kulit");
+                angka(r.left_top() + vec2(8.0, 6.0), Align2::LEFT_TOP, "Đường chéo = màu da");
             }
         }
     }
@@ -211,12 +211,12 @@ impl App {
         if let Some((g, t)) = self.preview.as_ref().and_then(|p| p.skop.hasil.as_ref()).map(|h| h.mentok).filter(|m| m.0 > 0.005 || m.1 > 0.005) {
             let mut v = vec![];
             if g > 0.005 {
-                v.push(format!("{:.0}% hitam pekat", (g * 100.0).max(1.0)));
+                v.push(format!("{:.0}% đen đặc", (g * 100.0).max(1.0)));
             }
             if t > 0.005 {
-                v.push(format!("{:.0}% putih penuh", (t * 100.0).max(1.0)));
+                v.push(format!("{:.0}% trắng đặc", (t * 100.0).max(1.0)));
             }
-            ui.label(RichText::new(format!("Detail hilang: {}", v.join(" · "))).color(c.dim).small());
+            ui.label(RichText::new(format!("Mất chi tiết: {}", v.join(" · "))).color(c.dim).small());
         }
     }
 }

@@ -31,13 +31,13 @@ pub const USAP: u8 = 32;
 /// Perata gambar untuk buram gerak (rata.wgsl).
 pub const GERAK: u8 = 64;
 const BAGIAN: [(u8, &str, &str); 7] = [
-    (FX, "FX", "efek"),
-    (WARNA, "WARNA", "penyesuaian warna"),
-    (ORANG, "ORANG", "rias, layar hijau, dan pemisah latar"),
-    (BENTUK, "BENTUK", "masker, usapan transisi, dan mode campuran"),
-    (EFEK, "EFEK", "pustaka efek"),
-    (USAP, "USAP", "bentuk usapan transisi"),
-    (GERAK, "GERAK", "buram gerak"),
+    (FX, "FX", "hiệu ứng"),
+    (WARNA, "WARNA", "điều chỉnh màu"),
+    (ORANG, "ORANG", "làm đẹp, màn hình xanh và tách nền"),
+    (BENTUK, "BENTUK", "mặt nạ, chuyển cảnh quét và chế độ hòa trộn"),
+    (EFEK, "EFEK", "thư viện hiệu ứng"),
+    (USAP, "USAP", "hình dạng chuyển cảnh quét"),
+    (GERAK, "GERAK", "nhòe chuyển động"),
 ];
 
 /// Bagian shader yang dibutuhkan satu lapisan. Kosong = shader dasar.
@@ -97,7 +97,7 @@ impl Perlu {
     }
     /// Nama untuk pengguna.
     pub fn fitur(self) -> String {
-        let mut v: Vec<String> = self.efek_label().iter().map(|l| format!("efek {l}")).collect();
+        let mut v: Vec<String> = self.efek_label().iter().map(|l| format!("hiệu ứng {l}")).collect();
         let utama = if v.is_empty() { u8::MAX } else { !(FX | EFEK) };
         v.extend(BAGIAN.iter().filter(|b| self.grup & utama & b.0 != 0).map(|b| b.2.to_string()));
         v.join(", ")
@@ -297,7 +297,7 @@ impl Keadaan {
             if self.kali >= 3 {
                 // Bukan salah satu efek tertentu.
                 self.mati.grup |= FX | EFEK;
-                return Some("semua efek".into());
+                return Some("tất cả hiệu ứng".into());
             }
             return Some(Perlu { grup: 0, jenis }.fitur());
         }

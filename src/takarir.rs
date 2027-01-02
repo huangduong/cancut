@@ -32,25 +32,25 @@ pub struct Jalur {
 impl Jalur {
     pub fn label(&self) -> String {
         let b = match self.bahasa.as_str() {
-            "ind" | "id" => "Indonesia",
-            "eng" | "en" => "Inggris",
-            "jpn" | "ja" => "Jepang",
-            "kor" | "ko" => "Korea",
-            "chi" | "zho" | "zh" => "Mandarin",
-            "may" | "msa" | "ms" => "Melayu",
-            "ara" | "ar" => "Arab",
+            "ind" | "id" => "Tiếng Indonesia",
+            "eng" | "en" => "Tiếng Anh",
+            "jpn" | "ja" => "Tiếng Nhật",
+            "kor" | "ko" => "Tiếng Hàn",
+            "chi" | "zho" | "zh" => "Tiếng Trung",
+            "may" | "msa" | "ms" => "Tiếng Mã Lai",
+            "ara" | "ar" => "Tiếng Ả Rập",
             "" | "und" => "",
             b => b,
         };
         let v: Vec<&str> = [b, &self.judul].into_iter().filter(|s| !s.is_empty()).collect();
-        format!("{}. {}", self.ke + 1, if v.is_empty() { "Subtitle".into() } else { v.join(" · ") })
+        format!("{}. {}", self.ke + 1, if v.is_empty() { "Phụ đề".into() } else { v.join(" · ") })
     }
 }
 /// Jalur subtitle di dalam sebuah video. Kosong bila tidak ada.
 pub fn dalam(video: &Path) -> Result<Vec<Jalur>> {
     let o = crate::media::tool("ffprobe")?.args(["-v", "error", "-select_streams", "s", "-show_streams", "-of", "json"]).arg(video).output()?;
     if !o.status.success() {
-        bail!("Subtitle di video ini tidak bisa dibaca");
+        bail!("Không thể đọc phụ đề trong video này");
     }
     let j: serde_json::Value = serde_json::from_slice(&o.stdout)?;
     let isi = |s: &serde_json::Value, k: &str| s["tags"][k].as_str().unwrap_or("").trim().to_string();
@@ -67,7 +67,7 @@ pub fn ambil(video: &Path, ke: usize, batal: &AtomicBool) -> Result<Vec<Line>> {
         Ok(())
     })?;
     if b.is_empty() {
-        bail!("Subtitle ini kosong");
+        bail!("Phụ đề này trống");
     }
     read(&decode(&b))
 }
@@ -174,7 +174,7 @@ pub fn read(s: &str) -> Result<Vec<Line>> {
         })
         .collect();
     if out.is_empty() {
-        bail!("Tidak ada baris berwaktu di file ini. Contoh isi TXT: 00:05 Halo semuanya");
+        bail!("Không có dòng có dấu thời gian trong tệp này. Ví dụ nội dung TXT: 00:05 Xin chào mọi người");
     }
     Ok(out)
 }
@@ -217,7 +217,7 @@ pub fn txt(p: &Project) -> String {
 /// Simpan takarir saja; akhiran file menentukan bentuknya.
 pub fn save(p: &Project, f: &Path) -> Result<()> {
     if count(p) == 0 {
-        bail!("Belum ada subtitle di proyek ini");
+        bail!("Chưa có phụ đề nào trong dự án này");
     }
     let s = if f.extension().is_some_and(|e| e.eq_ignore_ascii_case("txt")) { txt(p) } else { srt(p) };
     crate::store::write_atomic(f, s.as_bytes())
@@ -333,7 +333,7 @@ pub fn clutter(w: &[Line], pcm: Option<&Pcm>, range: (Ticks, Ticks), gap: f64) -
         // Sisakan sedikit jeda supaya bicaranya tetap wajar.
         let keep = TPS * 12 / 100;
         if i + 1 < w.len() && after - x.1 > ticks(gap) {
-            v.push(Cut { from: x.1 + keep, to: after - keep, label: format!("Jeda {:.1} detik", secs(after - x.1)), pause: true });
+            v.push(Cut { from: x.1 + keep, to: after - keep, label: format!("Khoảng nghỉ {:.1} giây", secs(after - x.1)), pause: true });
         }
     }
     v

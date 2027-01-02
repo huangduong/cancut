@@ -60,7 +60,7 @@ impl Tempel {
         let c = pal(ctx);
         let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("tempel")));
         p.rect(r, 20, c.raised, egui::Stroke::new(1.0, c.accent), egui::StrokeKind::Inside);
-        let g = p.layout_no_wrap(format!("{} Tempel", ic::CLIPBOARD_TEXT), FontId::proportional(14.0), c.text);
+        let g = p.layout_no_wrap(format!("{} Dán", ic::CLIPBOARD_TEXT), FontId::proportional(14.0), c.text);
         p.galley(Align2::CENTER_CENTER.anchor_size(r.center(), g.size()).min, g, c.text);
     }
 }

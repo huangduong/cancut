@@ -70,14 +70,14 @@ pub const LIGHT: Palette = Palette {
 
 /// Warna aksen siap pakai. Yang pertama adalah bawaan CanCut dan disimpan sebagai teks kosong.
 pub const AKSEN: [(&str, &str); 8] = [
-    ("Toska", ""),
-    ("Biru", "#4C8DFF"),
-    ("Nila", "#7C83FF"),
-    ("Ungu", "#B06CF5"),
-    ("Merah muda", "#F0609E"),
-    ("Jingga", "#F58A3C"),
-    ("Kuning", "#EBC02F"),
-    ("Hijau", "#4CC26A"),
+    ("Xanh ngọc", ""),
+    ("Xanh dương", "#4C8DFF"),
+    ("Chàm", "#7C83FF"),
+    ("Tím", "#B06CF5"),
+    ("Hồng", "#F0609E"),
+    ("Cam", "#F58A3C"),
+    ("Vàng", "#EBC02F"),
+    ("Xanh lá", "#4CC26A"),
 ];
 /// Kontras terkecil supaya tulisan terbaca (WCAG AA).
 const TERBACA: f32 = 4.5;

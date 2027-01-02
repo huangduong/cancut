@@ -59,47 +59,47 @@ pub(super) fn letak(ui: &egui::Ui, k: &str, r: Rect) {
 fn tempat(k: &str) -> Option<(Side, usize, &'static str)> {
     use Side::*;
     Some(match k {
-        "volume" => (Audio, 0, "Volume"),
-        "fade_in" => (Audio, 0, "Fade masuk"),
-        "fade_out" => (Audio, 0, "Fade keluar"),
+        "volume" => (Audio, 0, "Âm lượng"),
+        "fade_in" => (Audio, 0, "Mờ vào"),
+        "fade_out" => (Audio, 0, "Mờ ra"),
         "muted" | "denoise_audio" => (Audio, 0, ""),
         "sound" => (Audio, 1, ""),
-        "speed" => (Speed, 0, "Kecepatan"),
+        "speed" => (Speed, 0, "Tốc độ"),
         "speed_ramp" | "keep_pitch" => (Speed, 0, ""),
-        "x" => (Picture, 0, "Posisi X"),
-        "y" => (Picture, 0, "Posisi Y"),
-        "scale" => (Picture, 0, "Skala"),
-        "rotation" => (Picture, 0, "Rotasi"),
-        "opacity" => (Picture, 0, "Opasitas"),
-        "video_fade_in" => (Picture, 0, "Muncul"),
-        "video_fade_out" => (Picture, 0, "Menghilang"),
-        "stabilize" => (Picture, 0, "Kekuatan"),
-        "motion_blur" => (Picture, 0, "Kuat buram"),
-        "denoise_video" => (Picture, 0, "Redam noise"),
+        "x" => (Picture, 0, "Vị trí X"),
+        "y" => (Picture, 0, "Vị trí Y"),
+        "scale" => (Picture, 0, "Tỉ lệ"),
+        "rotation" => (Picture, 0, "Xoay"),
+        "opacity" => (Picture, 0, "Độ mờ"),
+        "video_fade_in" => (Picture, 0, "Mờ vào"),
+        "video_fade_out" => (Picture, 0, "Mờ ra"),
+        "stabilize" => (Picture, 0, "Cường độ"),
+        "motion_blur" => (Picture, 0, "Độ mờ"),
+        "denoise_video" => (Picture, 0, "Giảm nhiễu"),
         "remove_bg" | "chroma" | "cutout" | "bg_blur" => (Picture, 1, ""),
         "mask" => (Picture, 2, ""),
         "skin" | "skin_bright" | "skin_tone" => (Picture, 3, ""),
         "figure" => (Picture, 4, ""),
         // Teks
-        "size" => (Picture, 0, "Ukuran"),
-        "spacing" => (Picture, 0, "Jarak huruf"),
-        "outline" => (Picture, 0, "Garis tepi"),
-        "background_opacity" => (Picture, 0, "Kepekatan"),
-        "color.exposure" | "exposure" => (Color, 0, "Pencahayaan"),
-        "color.brightness" | "brightness" => (Color, 0, "Kecerahan"),
-        "color.contrast" | "contrast" => (Color, 0, "Kontras"),
-        "color.saturation" | "saturation" => (Color, 0, "Saturasi"),
-        "color.temperature" | "temperature" => (Color, 0, "Suhu"),
-        "color.tint" | "tint" => (Color, 0, "Rona hijau-ungu"),
-        "color.hue" | "hue" => (Color, 0, "Rona"),
-        "color.brilliance" => (Color, 0, "Kecemerlangan"),
-        "color.highlights" => (Color, 0, "Area terang"),
-        "color.shadows" => (Color, 0, "Area gelap"),
-        "color.sharpen" => (Color, 0, "Ketajaman"),
-        "color.vignette" => (Color, 0, "Vignette"),
-        "color.fade" => (Color, 0, "Pudar"),
-        "color.grain" => (Color, 0, "Butiran film"),
-        "color.hdr" => (Color, 0, "HDR cerdas"),
+        "size" => (Picture, 0, "Kích thước"),
+        "spacing" => (Picture, 0, "Khoảng cách chữ"),
+        "outline" => (Picture, 0, "Viền"),
+        "background_opacity" => (Picture, 0, "Độ đậm"),
+        "color.exposure" | "exposure" => (Color, 0, "Độ phơi sáng"),
+        "color.brightness" | "brightness" => (Color, 0, "Độ sáng"),
+        "color.contrast" | "contrast" => (Color, 0, "Độ tương phản"),
+        "color.saturation" | "saturation" => (Color, 0, "Độ bão hòa"),
+        "color.temperature" | "temperature" => (Color, 0, "Nhiệt độ màu"),
+        "color.tint" | "tint" => (Color, 0, "Sắc độ"),
+        "color.hue" | "hue" => (Color, 0, "Tông màu"),
+        "color.brilliance" => (Color, 0, "Độ rực rỡ"),
+        "color.highlights" => (Color, 0, "Vùng sáng"),
+        "color.shadows" => (Color, 0, "Vùng tối"),
+        "color.sharpen" => (Color, 0, "Độ sắc nét"),
+        "color.vignette" => (Color, 0, "Tối góc"),
+        "color.fade" => (Color, 0, "Mờ dần"),
+        "color.grain" => (Color, 0, "Hạt phim"),
+        "color.hdr" => (Color, 0, "HDR thông minh"),
         "filter" | "fx" => (Effects, 0, ""),
         "anim_in" => (Anim, 0, ""),
         "anim_out" => (Anim, 1, ""),
@@ -320,15 +320,15 @@ impl App {
         let jeda = self.agent.jeda.load(Relaxed);
         let teks = match self.agent.langkah() {
             Some(l) => format!("{}/{} {}", l.nomor, l.total, l.nama),
-            None if jeda => "Berhenti sebelum langkah berikutnya".into(),
-            None => "Agent sedang berpikir…".into(),
+            None if jeda => "Tạm dừng trước bước tiếp theo".into(),
+            None => "Agent đang suy nghĩ…".into(),
         };
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if icon_btn(ui, true, ic::STOP, "Hentikan agent", "") {
+                if icon_btn(ui, true, ic::STOP, "Dừng agent", "") {
                     self.agent.cancel.store(true, Relaxed);
                 }
-                if icon_btn(ui, true, if jeda { ic::PLAY } else { ic::PAUSE }, if jeda { "Lanjutkan agent" } else { "Jeda agent" }, "") {
+                if icon_btn(ui, true, if jeda { ic::PLAY } else { ic::PAUSE }, if jeda { "Tiếp tục agent" } else { "Tạm dừng agent" }, "") {
                     self.agent.jeda.store(!jeda, Relaxed);
                 }
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {

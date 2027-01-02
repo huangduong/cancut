@@ -45,13 +45,13 @@ fn make_cover(p: &Project, lib: &Arc<crate::media::Library>, out: &Path) -> anyh
     let go = Default::default();
     for l in crate::scene::evaluate(p, at, None) {
         if let crate::scene::Source::Media { media, .. } = &l.source {
-            anyhow::ensure!(Path::new(&media.path).exists(), "File media hilang");
+            anyhow::ensure!(Path::new(&media.path).exists(), "Thiếu tệp media");
             lib.wait_ready(&lib.asset(media), &go)?;
         }
     }
     let (w, h) = p.ratio.size(360);
     let b = crate::export::Renderer::new(p, lib, w, h)?.still(at)?;
-    let i = image::DynamicImage::ImageRgba8(image::RgbaImage::from_raw(w, h, b).ok_or_else(|| anyhow::anyhow!("Gambar kosong"))?).thumbnail(400, 400).into_rgb8();
+    let i = image::DynamicImage::ImageRgba8(image::RgbaImage::from_raw(w, h, b).ok_or_else(|| anyhow::anyhow!("Ảnh trống"))?).thumbnail(400, 400).into_rgb8();
     let mut jpg = vec![];
     image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpg, 82).encode_image(&i)?;
     std::fs::create_dir_all(out.parent().unwrap())?;
@@ -65,11 +65,11 @@ fn quick_cover(p: &Project, out: &Path) -> anyhow::Result<()> {
     let (path, t) = crate::scene::evaluate(p, at, None)
         .into_iter()
         .find_map(|l| if let crate::scene::Source::Media { media, time } = l.source { Some((media.path.clone(), if media.kind == crate::model::MediaKind::Image { 0 } else { time })) } else { None })
-        .ok_or_else(|| anyhow::anyhow!("Tidak ada gambar"))?;
+        .ok_or_else(|| anyhow::anyhow!("Không có hình ảnh"))?;
     std::fs::create_dir_all(out.parent().unwrap())?;
     let tmp = out.with_extension("sementara.jpg");
     let s = crate::media::tool("ffmpeg")?.args(["-v", "error", "-y", "-ss", &format!("{:.3}", crate::model::secs(t)), "-i"]).arg(&path).args(["-frames:v", "1", "-vf", "scale=400:400:force_original_aspect_ratio=decrease", "-q:v", "4"]).arg(&tmp).output()?;
-    let r = if s.status.success() { std::fs::rename(&tmp, out).map_err(Into::into) } else { Err(anyhow::anyhow!("Sampul gagal dibuat")) };
+    let r = if s.status.success() { std::fs::rename(&tmp, out).map_err(Into::into) } else { Err(anyhow::anyhow!("Không thể tạo ảnh bìa")) };
     let _ = std::fs::remove_file(&tmp);
     r
 }
@@ -84,10 +84,10 @@ pub(crate) enum Prompt {
 pub(crate) fn ago(t: SystemTime) -> String {
     let s = t.elapsed().map_or(0, |d| d.as_secs());
     match s {
-        0..60 => "baru saja".into(),
-        60..3600 => format!("{} menit lalu", s / 60),
-        3600..86400 => format!("{} jam lalu", s / 3600),
-        _ => format!("{} hari lalu", s / 86400),
+        0..60 => "vừa xong".into(),
+        60..3600 => format!("{} phút trước", s / 60),
+        3600..86400 => format!("{} giờ trước", s / 3600),
+        _ => format!("{} ngày trước", s / 86400),
     }
 }
 
@@ -112,7 +112,7 @@ pub(crate) fn card(ui: &mut egui::Ui, small: bool, w: f32, k: Card, tools: impl 
     let art = if small { vec2(96.0, 60.0) } else { vec2(w, (w * 0.78).round()) };
     let size = if small { vec2(w, 76.0) } else { vec2(w, art.y + 44.0) };
     let (r, resp) = ui.allocate_exact_size(size, Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Proyek {}", k.name)));
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Dự án {}", k.name)));
     let hot = resp.hovered() || resp.has_focus();
     let p = ui.painter().clone();
     if small || hot {
@@ -295,24 +295,21 @@ impl App {
         let c = pal(ui.ctx());
         let small = self.small;
         ui.horizontal(|ui| {
-            ui.label(bold("Proyek").size(if small { 17.0 } else { 15.0 }));
+            ui.label(bold("Dự án").size(if small { 17.0 } else { 15.0 }));
             ui.label(RichText::new(self.entries.len().to_string()).color(c.dim));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if !small {
-                    if ui.button(format!("{} Cloud", ic::CLOUD)).on_hover_text("Proyek di cloud").clicked() {
-                        self.go(Shelf::Cloud);
-                    }
-                    if ui.button(format!("{} Sampah", ic::TRASH)).clicked() {
+                    if ui.button(format!("{} Thùng rác", ic::TRASH)).clicked() {
                         self.go(Shelf::Trash);
                     }
                 }
-                if ui.button(if small { format!("{} Buka file", ic::FOLDER_OPEN) } else { format!("{} Buka file proyek", ic::FOLDER_OPEN) }).clicked() {
+                if ui.button(if small { format!("{} Mở tệp", ic::FOLDER_OPEN) } else { format!("{} Mở tệp dự án", ic::FOLDER_OPEN) }).clicked() {
                     self.ask(Want::Project);
                 }
                 if !small {
                     let list = self.settings.list_view;
                     let r = ui.button(if list { ic::SQUARES_FOUR } else { ic::LIST });
-                    let l = if list { "Tampilkan sebagai kisi" } else { "Tampilkan sebagai daftar" };
+                    let l = if list { "Hiển thị dạng lưới" } else { "Hiển thị dạng danh sách" };
                     r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, l));
                     if r.on_hover_text(l).clicked() {
                         self.settings.list_view = !list;
@@ -321,8 +318,8 @@ impl App {
                 }
                 if self.entries.len() > 6 || !self.search.is_empty() {
                     let w = ui.available_width().min(190.0) - 8.0;
-                    let r = ui.add(egui::TextEdit::singleline(&mut self.search).desired_width(w).background_color(c.panel).hint_text("Cari proyek"));
-                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Nama yang dicari"));
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.search).desired_width(w).background_color(c.panel).hint_text("Tìm dự án"));
+                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tên cần tìm"));
                 }
             });
         });
@@ -330,8 +327,8 @@ impl App {
             ui.add_space(if small { 120.0 } else { 24.0 });
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new(ic::FILM_SLATE).size(44.0).color(c.dim));
-                ui.label(bold("Belum ada proyek").size(15.0));
-                ui.label(RichText::new(if small { "Tekan Video baru di tab Edit untuk mulai." } else { "Tekan Buat proyek, atau tarik video ke jendela ini." }).color(c.dim));
+                ui.label(bold("Chưa có dự án").size(15.0));
+                ui.label(RichText::new(if small { "Nhấn Video mới ở thẻ Chỉnh sửa để bắt đầu." } else { "Nhấn Tạo dự án hoặc kéo video vào cửa sổ này." }).color(c.dim));
             });
             return;
         }
@@ -339,11 +336,11 @@ impl App {
         let find = self.search.trim().to_lowercase();
         let entries: Vec<Entry> = self.entries.iter().filter(|e| find.is_empty() || e.name.to_lowercase().contains(&find)).cloned().collect();
         if entries.is_empty() {
-            ui.label(RichText::new("Tidak ada proyek dengan nama itu.").color(c.dim));
+            ui.label(RichText::new("Không có dự án nào mang tên đó.").color(c.dim));
         }
         let rows = small || self.settings.list_view;
         grid(ui, rows, &entries, |ui, w, e| {
-            let k = Card { name: &e.name, about: format!("{} klip · {}", e.clips, ago(e.modified)), badge: clock(ticks(e.seconds)), cover: self.cover(ui.ctx(), cover_path(&self.data, &e.id)) };
+            let k = Card { name: &e.name, about: format!("{} clip · {}", e.clips, ago(e.modified)), badge: clock(ticks(e.seconds)), cover: self.cover(ui.ctx(), cover_path(&self.data, &e.id)) };
             if card(ui, rows, w, k, |ui| self.project_tools(ui, e)) {
                 self.open_entry(&e.id);
             }
@@ -355,21 +352,21 @@ impl App {
                 ponsel::touch(ui);
             }
             let item = |ui: &mut egui::Ui, icon: &str, l: &str| ui.button(format!("{icon}  {l}")).clicked();
-            if item(ui, ic::PENCIL_SIMPLE, "Ganti nama") {
+            if item(ui, ic::PENCIL_SIMPLE, "Đổi tên") {
                 self.prompt = Some(Prompt::Rename(e.clone(), e.name.clone()));
             }
-            if item(ui, ic::COPY, "Gandakan") {
+            if item(ui, ic::COPY, "Nhân đôi") {
                 match self.store.duplicate(&e.id) {
                     Ok(id) => {
                         let _ = std::fs::copy(cover_path(&self.data, &e.id), cover_path(&self.data, &id));
                         self.entries = self.store.list();
                         self.covers.clear();
-                        self.say("Proyek digandakan");
+                        self.say("Đã nhân đôi dự án");
                     }
                     Err(x) => self.fail(format!("{x:#}")),
                 }
             }
-            if item(ui, ic::TRASH, "Hapus") {
+            if item(ui, ic::TRASH, "Xóa") {
                 self.confirm_delete = Some(e.clone());
             }
         });
@@ -381,36 +378,36 @@ impl App {
         let c = pal(ui.ctx());
         let small = self.small;
         ui.horizontal(|ui| {
-            ui.label(bold("Sampah").size(17.0));
+            ui.label(bold("Thùng rác").size(17.0));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if !self.trash.is_empty() && ui.button(RichText::new("Kosongkan sampah").color(c.danger)).clicked() {
+                if !self.trash.is_empty() && ui.button(RichText::new("Dọn sạch thùng rác").color(c.danger)).clicked() {
                     self.prompt = Some(Prompt::Purge(None));
                 }
             });
         });
-        ui.label(RichText::new("Proyek yang dihapus tetap di sini sampai Anda menghapusnya permanen.").color(c.dim));
+        ui.label(RichText::new("Dự án đã xóa sẽ nằm ở đây cho đến khi bạn xóa vĩnh viễn.").color(c.dim));
         ui.add_space(4.0);
         if self.trash.is_empty() {
             ui.add_space(ui.available_height() * 0.25);
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new(ic::TRASH).size(56.0).color(c.dim));
-                ui.label(bold("Sampah kosong").size(16.0));
+                ui.label(bold("Thùng rác trống").size(16.0));
             });
             return;
         }
         let trash = self.trash.clone();
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             grid(ui, small, &trash, |ui, w, e| {
-                let k = Card { name: &e.name, about: format!("dihapus {}", ago(e.modified)), badge: clock(ticks(e.seconds)), cover: self.cover(ui.ctx(), cover_path(&self.data, &e.id)) };
+                let k = Card { name: &e.name, about: format!("đã xóa {}", ago(e.modified)), badge: clock(ticks(e.seconds)), cover: self.cover(ui.ctx(), cover_path(&self.data, &e.id)) };
                 card(ui, small, w, k, |ui| {
                     let r = ui.button(ic::X);
-                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Hapus permanen {}", e.name)));
-                    if r.on_hover_text("Hapus permanen").clicked() {
+                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Xóa vĩnh viễn {}", e.name)));
+                    if r.on_hover_text("Xóa vĩnh viễn").clicked() {
                         self.prompt = Some(Prompt::Purge(Some(e.clone())));
                     }
-                    if ui.button("Pulihkan").clicked() {
+                    if ui.button("Khôi phục").clicked() {
                         match self.store.restore(&e.id) {
-                            Ok(()) => self.say(format!("\"{}\" dipulihkan", e.name)),
+                            Ok(()) => self.say(format!("Đã khôi phục \"{}\"", e.name)),
                             Err(x) => self.fail(format!("{x:#}")),
                         }
                         self.entries = self.store.list();
@@ -426,7 +423,7 @@ impl App {
         self.account_card(ui);
         ui.add_space(10.0);
         let c = pal(ui.ctx());
-        for (icon, l, what) in [(ic::CLOUD, "Cloud", Shelf::Cloud), (ic::TRASH, "Sampah", Shelf::Trash), (ic::GEAR, "Setelan aplikasi", Shelf::Me)] {
+        for (icon, l, what) in [(ic::CLOUD, "Đám mây", Shelf::Cloud), (ic::TRASH, "Thùng rác", Shelf::Trash), (ic::GEAR, "Cài đặt ứng dụng", Shelf::Me)] {
             let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 52.0), Sense::click());
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, l));
             ui.painter().rect_filled(r, 10, if resp.hovered() { c.raised } else { c.panel });
@@ -443,17 +440,17 @@ impl App {
         if let Some(e) = self.confirm_delete.clone() {
             modal(ctx, "hapus").show(ctx, |ui| {
                 fit(ui, 380.0);
-                ui.heading("Hapus proyek?");
-                ui.label(format!("\"{}\" dipindah ke Sampah dan bisa dipulihkan. Video, foto, dan musik aslinya tidak ikut terhapus.", e.name));
+                ui.heading("Xóa dự án?");
+                ui.label(format!("\"{}\" sẽ được chuyển vào Thùng rác và có thể khôi phục. Video, ảnh và nhạc gốc sẽ không bị xóa.", e.name));
                 ui.horizontal(|ui| {
-                    if ui.button(RichText::new("Hapus").color(pal(ui.ctx()).danger)).clicked() {
+                    if ui.button(RichText::new("Xóa").color(pal(ui.ctx()).danger)).clicked() {
                         if let Err(x) = self.store.delete(&e.id) {
                             self.fail(format!("{x:#}"));
                         }
                         self.entries = self.store.list();
                         self.confirm_delete = None;
                     }
-                    if ui.button("Batal").clicked() {
+                    if ui.button("Hủy").clicked() {
                         self.confirm_delete = None;
                     }
                 });
@@ -466,25 +463,25 @@ impl App {
             let mut yes = false;
             match &mut p {
                 Prompt::Rename(_, name) => {
-                    ui.heading("Ganti nama proyek");
+                    ui.heading("Đổi tên dự án");
                     let r = ui.add(egui::TextEdit::singleline(name).desired_width(f32::INFINITY).char_limit(120));
-                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Nama baru"));
+                    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tên mới"));
                     yes = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 }
                 Prompt::Purge(e) => {
-                    ui.heading(if e.is_some() { "Hapus permanen?" } else { "Kosongkan sampah?" });
-                    let what = e.as_ref().map_or(format!("{} proyek", self.trash.len()), |e| format!("\"{}\"", e.name));
-                    ui.label(format!("{what} tidak bisa dipulihkan lagi dari {PERANGKAT} ini. Media yang diunduh dari cloud untuknya ikut dihapus; video, foto, dan musik asli Anda tidak."));
+                    ui.heading(if e.is_some() { "Xóa vĩnh viễn?" } else { "Dọn sạch thùng rác?" });
+                    let what = e.as_ref().map_or(format!("{} dự án", self.trash.len()), |e| format!("\"{}\"", e.name));
+                    ui.label(format!("{what} sẽ không thể khôi phục lại từ {PERANGKAT} này. Media đã tải từ đám mây cho dự án cũng sẽ bị xóa; video, ảnh và nhạc gốc của bạn vẫn giữ nguyên."));
                 }
             }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let (l, on, col) = match &p {
-                    Prompt::Rename(_, n) => ("Simpan", !n.trim().is_empty(), c.text),
-                    Prompt::Purge(_) => ("Hapus permanen", true, c.danger),
+                    Prompt::Rename(_, n) => ("Lưu", !n.trim().is_empty(), c.text),
+                    Prompt::Purge(_) => ("Xóa vĩnh viễn", true, c.danger),
                 };
                 yes = (yes && on) || ui.add_enabled(on, egui::Button::new(RichText::new(l).color(col))).clicked();
-                (yes, ui.button("Batal").clicked())
+                (yes, ui.button("Hủy").clicked())
             })
             .inner
         });

@@ -5,7 +5,7 @@ fn main() {
         return;
     }
     let mut r = winresource::WindowsResource::new();
-    r.set_icon("assets/cancut.ico").set("ProductName", "CanCut").set("FileDescription", "CanCut - editor video").set_language(0x0421);
+    r.set_icon("assets/cancut.ico").set("ProductName", "CanCut").set("FileDescription", "CanCut - trình dựng video").set_language(0x042a);
     // Tanpa Windows SDK program tetap jadi, hanya tanpa ikon di file exe.
     if let Err(e) = r.compile() {
         println!("cargo:warning=ikon exe dilewati: {e}");

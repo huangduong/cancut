@@ -26,7 +26,7 @@ pub fn voices() -> Vec<VoiceInfo> {
 pub fn speak(dir: &Path, text: &str, by: &Sumber, rate: f32, cancel: &AtomicBool) -> Result<Media> {
     let text = text.trim();
     if text.is_empty() {
-        bail!("Tulis dulu kalimatnya");
+        bail!("Hãy nhập câu văn trước");
     }
     std::fs::create_dir_all(dir)?;
     let out = match by {
@@ -42,7 +42,7 @@ pub fn speak(dir: &Path, text: &str, by: &Sumber, rate: f32, cancel: &AtomicBool
     };
     let mut m = probe(&out)?;
     let short: String = text.chars().take(28).collect();
-    m.name = format!("Suara: {short}{}", if text.chars().count() > 28 { "…" } else { "" });
+    m.name = format!("Giọng nói: {short}{}", if text.chars().count() > 28 { "…" } else { "" });
     Ok(m)
 }
 /// Ubah tempo di perangkat ini, supaya menggeser tempo tidak memakai jatah lagi.

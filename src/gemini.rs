@@ -19,51 +19,51 @@ const PANJANG: usize = 3000;
 
 /// Suara bawaan Gemini dan sifatnya menurut Google.
 pub const SUARA: [(&str, &str); 30] = [
-    ("Kore", "tegas"),
-    ("Puck", "riang"),
-    ("Zephyr", "cerah"),
-    ("Charon", "informatif"),
-    ("Fenrir", "bersemangat"),
-    ("Leda", "muda"),
-    ("Orus", "tegas"),
-    ("Aoede", "ringan"),
-    ("Callirrhoe", "santai"),
-    ("Autonoe", "cerah"),
-    ("Enceladus", "lirih"),
-    ("Iapetus", "jernih"),
-    ("Umbriel", "santai"),
-    ("Algieba", "halus"),
-    ("Despina", "halus"),
-    ("Erinome", "jernih"),
-    ("Algenib", "serak"),
-    ("Rasalgethi", "informatif"),
-    ("Laomedeia", "riang"),
-    ("Achernar", "lembut"),
-    ("Alnilam", "tegas"),
-    ("Schedar", "rata"),
-    ("Gacrux", "dewasa"),
-    ("Pulcherrima", "lugas"),
-    ("Achird", "ramah"),
-    ("Zubenelgenubi", "kasual"),
-    ("Vindemiatrix", "kalem"),
-    ("Sadachbia", "lincah"),
-    ("Sadaltager", "berwawasan"),
-    ("Sulafat", "hangat"),
+    ("Kore", "dứt khoát"),
+    ("Puck", "vui tươi"),
+    ("Zephyr", "tươi sáng"),
+    ("Charon", "rõ thông tin"),
+    ("Fenrir", "nhiệt huyết"),
+    ("Leda", "trẻ trung"),
+    ("Orus", "mạnh mẽ"),
+    ("Aoede", "nhẹ nhàng"),
+    ("Callirrhoe", "thoải mái"),
+    ("Autonoe", "sáng sủa"),
+    ("Enceladus", "dịu nhẹ"),
+    ("Iapetus", "trong trẻo"),
+    ("Umbriel", "thư thả"),
+    ("Algieba", "mượt mà"),
+    ("Despina", "êm ái"),
+    ("Erinome", "rõ nét"),
+    ("Algenib", "khàn trầm"),
+    ("Rasalgethi", "thuyết minh"),
+    ("Laomedeia", "tươi vui"),
+    ("Achernar", "mềm mại"),
+    ("Alnilam", "cứng cáp"),
+    ("Schedar", "đều giọng"),
+    ("Gacrux", "trưởng thành"),
+    ("Pulcherrima", "thẳng thắn"),
+    ("Achird", "thân thiện"),
+    ("Zubenelgenubi", "tự nhiên"),
+    ("Vindemiatrix", "điềm tĩnh"),
+    ("Sadachbia", "linh hoạt"),
+    ("Sadaltager", "am hiểu"),
+    ("Sulafat", "ấm áp"),
 ];
 /// Nama gaya dan isi kolom `style`. Google menyarankan gaya yang pendek, atau kosong.
 pub const GAYA: [(&str, &str); 9] = [
-    ("Biasa", ""),
-    ("Ceria", "cheerful and friendly"),
-    ("Tenang", "calm and relaxed"),
-    ("Semangat", "energetic and enthusiastic"),
-    ("Hangat", "warm and reassuring"),
-    ("Serius", "serious and steady"),
-    ("Sedih", "sad and quiet"),
-    ("Berbisik", "whispering"),
-    ("Seperti pembaca berita", "clear, professional news delivery"),
+    ("Thường", ""),
+    ("Vui vẻ", "cheerful and friendly"),
+    ("Bình tĩnh", "calm and relaxed"),
+    ("Hào hứng", "energetic and enthusiastic"),
+    ("Ấm áp", "warm and reassuring"),
+    ("Nghiêm túc", "serious and steady"),
+    ("Buồn", "sad and quiet"),
+    ("Thì thầm", "whispering"),
+    ("Phát thanh viên", "clear, professional news delivery"),
 ];
 /// Kalimat untuk tombol dengar contoh.
-pub const CONTOH: &str = "Halo, ini contoh suara untuk video kamu.";
+pub const CONTOH: &str = "Xin chào, đây là giọng nói mẫu cho video của bạn.";
 
 fn nama_kunci() -> String {
     // Hanya di versi uji, supaya tes tidak menyentuh kunci pengguna.
@@ -94,7 +94,7 @@ pub fn hapus_kunci() -> Result<()> {
 pub fn rapikan_kunci(s: &str) -> Result<String> {
     let s = s.trim();
     let ok = (20..=300).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) && s.bytes().any(|b| b.is_ascii_digit());
-    ensure!(ok, "Yang disalin bukan API key. Salin kuncinya di Google AI Studio, lalu tekan Tempel lagi.");
+    ensure!(ok, "Nội dung đã sao chép không phải API key. Hãy sao chép khóa trong Google AI Studio rồi nhấn Dán lại.");
     Ok(s.into())
 }
 
@@ -175,20 +175,20 @@ impl Gemini {
                     Some(b) => a.post(&url).header("x-goog-api-key", &kunci).send_json(b),
                     None => a.get(&url).header("x-goog-api-key", &kunci).call(),
                 };
-                let mut r = r.map_err(|_| anyhow!("Tidak bisa terhubung ke Google. Periksa sambungan internet, lalu coba lagi."))?;
-                let b = r.body_mut().with_config().limit(100 << 20).read_to_vec().map_err(|_| anyhow!("Sambungan terputus sebelum jawabannya selesai diterima. Coba lagi."))?;
+                let mut r = r.map_err(|_| anyhow!("Không thể kết nối tới Google. Hãy kiểm tra mạng internet rồi thử lại."))?;
+                let b = r.body_mut().with_config().limit(100 << 20).read_to_vec().map_err(|_| anyhow!("Kết nối bị ngắt trước khi nhận xong phản hồi. Vui lòng thử lại."))?;
                 Ok((r.status().as_u16(), b))
             })();
             let _ = tx.send(r);
         });
         let (st, b) = loop {
             if batal.load(Relaxed) {
-                bail!("Dibatalkan");
+                bail!("Đã hủy");
             }
             match rx.recv_timeout(Duration::from_millis(50)) {
                 Ok(r) => break r?,
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                Err(_) => bail!("Permintaan ke Google gagal dijalankan"),
+                Err(_) => bail!("Không thể thực hiện yêu cầu tới Google"),
             }
         };
         let v: Value = serde_json::from_slice(&b).unwrap_or(Value::Null);
@@ -201,7 +201,7 @@ impl Gemini {
     /// Ucapkan `teks` ke file WAV di `dir`. Yang sudah pernah dibuat diambil dari simpanan.
     pub fn ucapkan(&self, dir: &Path, teks: &str, suara: &str, gaya: &str, batal: &AtomicBool) -> Result<PathBuf> {
         let teks = polos(teks);
-        ensure!(!teks.is_empty(), "Tulis dulu kalimatnya");
+        ensure!(!teks.is_empty(), "Hãy nhập câu văn trước");
         std::fs::create_dir_all(dir)?;
         let bagian = potong(&teks);
         if let [satu] = &bagian[..] {
@@ -212,8 +212,8 @@ impl Gemini {
             let (mut pcm, mut laju) = (vec![], 0);
             for b in &bagian {
                 let f = std::fs::read(self.bagian(dir, b, suara, gaya, batal)?)?;
-                let (l, d) = baca_wav(&f).context("Suara di simpanan rusak")?;
-                ensure!(laju == 0 || laju == l, "Bagian suaranya tidak sejenis");
+                let (l, d) = baca_wav(&f).context("Âm thanh đã lưu bị hỏng")?;
+                ensure!(laju == 0 || laju == l, "Các đoạn âm thanh không cùng định dạng");
                 laju = l;
                 pcm.extend_from_slice(d);
             }
@@ -242,8 +242,8 @@ impl Gemini {
             })),
             batal,
         )?;
-        ensure!(v["status"] != "incomplete", "Suaranya terpotong karena teksnya terlalu panjang. Pendekkan teksnya.");
-        let kosong = "Gemini tidak mengirim suara untuk teks ini. Ubah sedikit teksnya, lalu coba lagi.";
+        ensure!(v["status"] != "incomplete", "Âm thanh bị cắt ngang do văn bản quá dài. Hãy rút ngắn văn bản.");
+        let kosong = "Gemini không trả về âm thanh cho văn bản này. Hãy chỉnh sửa nhẹ văn bản rồi thử lại.";
         let a = v["steps"].as_array().into_iter().flatten().filter(|s| s["type"] == "model_output").flat_map(|s| s["content"].as_array().into_iter().flatten()).filter(|c| c["type"] == "audio").last().context(kosong)?;
         let b = a["data"].as_str().and_then(dari_base64).context(kosong)?;
         let (laju, pcm) = match baca_wav(&b) {
@@ -263,22 +263,22 @@ fn galat(st: u16, e: &Value, periksa: bool) -> String {
     // Bentuk lama Google: `code` berupa angka dan namanya di `status`, dengan huruf besar.
     let kode = e["code"].as_str().or(e["status"].as_str()).unwrap_or("").to_lowercase();
     let pesan = e["message"].as_str().unwrap_or("").to_lowercase();
-    let tolak = "API key ditolak Google. Salin lagi kuncinya. Kunci yang baru dibuat kadang butuh satu menit sampai aktif.";
+    let tolak = "Google từ chối API key. Hãy sao chép lại khóa. Khóa mới tạo đôi khi cần một phút để kích hoạt.";
     match (st, &kode[..]) {
         (401, _) => tolak.into(),
         // Didahulukan: kuncinya benar, jadi pengguna jangan disuruh menyalinnya lagi.
-        (400, k) if k == "failed_precondition" || pesan.contains("location is not supported") => "Google menolak akun atau wilayah ini. Suara Gemini gratis tidak tersedia di semua negara.".into(),
+        (400, k) if k == "failed_precondition" || pesan.contains("location is not supported") => "Google từ chối tài khoản hoặc khu vực này. Giọng Gemini miễn phí chưa hỗ trợ ở mọi quốc gia.".into(),
         (400, _) if periksa || pesan.contains("api key") => tolak.into(),
-        (403, _) => "API key ini tidak diizinkan memakai Gemini. Periksa proyeknya di Google AI Studio.".into(),
-        (402, _) => "Saldo Gemini di akun Google Anda habis. Isi saldonya, atau pakai suara perangkat.".into(),
-        (429, "quota_exceeded") => "Jatah Gemini hari ini habis. Coba lagi besok, atau pakai suara perangkat.".into(),
-        (429, _) if pesan.contains("per day") || pesan.contains("perday") => "Jatah Gemini hari ini habis. Coba lagi besok, atau pakai suara perangkat.".into(),
-        (429, _) => "Terlalu banyak permintaan ke Gemini. Tunggu satu menit, lalu coba lagi. Yang sudah jadi tidak diminta ulang.".into(),
-        (404, _) => "Model suara Gemini tidak ditemukan. Perbarui CanCut.".into(),
-        (_, "safety" | "recitation" | "language" | "prohibited_content" | "spii" | "blocklist" | "content_blocked") => format!("Gemini menolak membacakan teks ini ({kode}). Ubah teksnya, atau pakai suara perangkat."),
-        (300..=399, _) => "Google mengalihkan ke alamat lain, jadi permintaannya dihentikan.".into(),
-        (500.., _) => "Layanan Gemini sedang bermasalah. Coba lagi nanti.".into(),
-        _ => format!("Gemini menolak permintaan ini ({st}{}{kode}).", if kode.is_empty() { "" } else { ", " }),
+        (403, _) => "API key này không được phép sử dụng Gemini. Hãy kiểm tra dự án trong Google AI Studio.".into(),
+        (402, _) => "Số dư Gemini trong tài khoản Google của bạn đã hết. Hãy nạp thêm hoặc dùng giọng thiết bị.".into(),
+        (429, "quota_exceeded") => "Hạn mức Gemini hôm nay đã hết. Hãy thử lại vào ngày mai hoặc dùng giọng thiết bị.".into(),
+        (429, _) if pesan.contains("per day") || pesan.contains("perday") => "Hạn mức Gemini hôm nay đã hết. Hãy thử lại vào ngày mai hoặc dùng giọng thiết bị.".into(),
+        (429, _) => "Gửi quá nhiều yêu cầu tới Gemini. Hãy chờ một phút rồi thử lại. Các đoạn đã tạo sẽ không bị yêu cầu lại.".into(),
+        (404, _) => "Không tìm thấy mô hình giọng nói Gemini. Hãy cập nhật CanCut.".into(),
+        (_, "safety" | "recitation" | "language" | "prohibited_content" | "spii" | "blocklist" | "content_blocked") => format!("Gemini từ chối đọc văn bản này ({kode}). Hãy chỉnh sửa văn bản hoặc dùng giọng thiết bị."),
+        (300..=399, _) => "Google chuyển hướng sang địa chỉ khác nên yêu cầu đã bị dừng.".into(),
+        (500.., _) => "Dịch vụ Gemini đang gặp sự cố. Vui lòng thử lại sau.".into(),
+        _ => format!("Gemini từ chối yêu cầu này ({st}{}{kode}).", if kode.is_empty() { "" } else { ", " }),
     }
 }
 

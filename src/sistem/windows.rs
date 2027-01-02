@@ -13,8 +13,8 @@ use windows::Win32::Security::Credentials::*;
 use windows::core::{HSTRING, PWSTR};
 
 pub const NAMA: &str = "Windows";
-pub const PERANGKAT: &str = "komputer";
-pub const IZIN_MIK: &str = "Periksa izin mikrofon di Setelan Windows.";
+pub const PERANGKAT: &str = "máy tính";
+pub const IZIN_MIK: &str = "Hãy kiểm tra quyền micrô trong Cài đặt Windows.";
 
 /// Pembuat dan nama semua GPU menurut Windows. Hanya membaca daftar: driver grafisnya tidak dimuat.
 pub fn kartu_grafis() -> Vec<(u32, String)> {
@@ -144,7 +144,7 @@ pub fn font(name: &str) -> &str {
 // ---------- File pilihan pengguna ----------
 
 pub fn pick(title: &str, label: &str, ext: &[&str], many: bool) -> Option<Vec<PathBuf>> {
-    let d = rfd::FileDialog::new().set_title(title).add_filter(label, ext).add_filter("Semua file", &["*"]);
+    let d = rfd::FileDialog::new().set_title(title).add_filter(label, ext).add_filter("Tất cả tệp", &["*"]);
     Some(if many { d.pick_files() } else { d.pick_file().map(|f| vec![f]) }.unwrap_or_default())
 }
 pub fn save_as(name: &str, label: &str, ext: &str, dir: Option<&Path>) -> Option<PathBuf> {
@@ -168,7 +168,7 @@ pub fn browse(url: &str) -> Result<()> {
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     let r = unsafe { ShellExecuteW(None, windows::core::w!("open"), &HSTRING::from(url), None, None, SW_SHOWNORMAL) };
     // Sesuai aturan Windows: di atas 32 berarti berhasil.
-    if r.0 as usize > 32 { Ok(()) } else { bail!("Browser tidak bisa dibuka") }
+    if r.0 as usize > 32 { Ok(()) } else { bail!("Không thể mở trình duyệt") }
 }
 pub fn news() -> Vec<News> {
     vec![]
@@ -205,7 +205,7 @@ pub fn secret_save(name: &str, secret: &str) -> Result<()> {
     };
     let r = unsafe { CredWriteW(&c, 0) };
     blob.fill(0);
-    r.context("API key tidak bisa disimpan di Windows Credential Manager")
+    r.context("Không thể lưu API key vào Windows Credential Manager")
 }
 pub fn secret_load(name: &str) -> Option<String> {
     let mut p: *mut CREDENTIALW = std::ptr::null_mut();
@@ -221,7 +221,7 @@ pub fn secret_load(name: &str) -> Option<String> {
 pub fn secret_delete(name: &str) -> Result<()> {
     match unsafe { CredDeleteW(&target(name), CRED_TYPE_GENERIC, None) } {
         Err(e) if e.code() == ERROR_NOT_FOUND.to_hresult() => Ok(()),
-        r => r.context("API key tidak bisa dihapus"),
+        r => r.context("Không thể xóa API key"),
     }
 }
 
@@ -262,9 +262,9 @@ pub fn speak(out: &Path, text: &str, voice: &str, rate: f32) -> Result<()> {
         r.ReadBytes(&mut b)?;
         Ok(b)
     })()
-    .context("Suara Windows tidak bisa dipakai")?;
+    .context("Không thể sử dụng giọng đọc Windows")?;
     if bytes.len() < 1000 {
-        bail!("Suara ini tidak menghasilkan ucapan. Coba suara lain.");
+        bail!("Giọng đọc này không tạo ra âm thanh. Hãy thử giọng khác.");
     }
     crate::store::write_atomic(out, &bytes)
 }
@@ -283,13 +283,13 @@ pub fn install_on_exit(p: &Path) -> Result<()> {
     Ok(())
 }
 fn run_installer(p: &Path, how: &str) -> Result<bool> {
-    let here = home().context("Lokasi program tidak diketahui")?;
+    let here = home().context("Không xác định được vị trí chương trình")?;
     let installed = here.join("uninstall.exe").exists();
     let mut c = Command::new(p);
     if installed {
         // /D harus paling akhir dan tanpa tanda kutip.
         c.args(["/S", how]).raw_arg(format!("/D={}", here.display()));
     }
-    c.current_dir(p.parent().unwrap_or(p)).spawn().context("Installer tidak bisa dijalankan")?;
+    c.current_dir(p.parent().unwrap_or(p)).spawn().context("Không thể chạy trình cài đặt")?;
     Ok(installed)
 }

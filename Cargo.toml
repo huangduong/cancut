@@ -34,6 +34,8 @@ pollster = "0.4"
 sha2 = "0.10"
 ring = "0.17"
 rustfft = "6"
+flate2 = "1"
+tinyasr = { path = "crates/tinyasr" }
 
 [target.'cfg(windows)'.dependencies]
 eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard"] }

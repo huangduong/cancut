@@ -112,8 +112,8 @@ impl Finder {
     /// `w`,`h`: ukuran gambar yang akan diperiksa.
     pub fn new(w: u32, h: u32) -> Result<Finder> {
         let open = |file: &str, dims: &[usize]| -> Result<Plan> {
-            let p = crate::tools::find("models", file).ok_or_else(|| anyhow!("Model pengenal wajah tidak ditemukan. Pasang ulang CanCut."))?;
-            tract_onnx::onnx().model_for_path(p).context("Model pengenal wajah rusak")?.with_input_fact(0, f32::fact(dims).into())?.into_optimized()?.into_runnable()
+            let p = crate::tools::find("models", file).ok_or_else(|| anyhow!("Không tìm thấy mô hình nhận diện khuôn mặt. Hãy cài đặt lại CanCut."))?;
+            tract_onnx::onnx().model_for_path(p).context("Mô hình nhận diện khuôn mặt bị hỏng")?.with_input_fact(0, f32::fact(dims).into())?.into_optimized()?.into_runnable()
         };
         let _ = (w, h);
         let size = (640, 640);
@@ -204,7 +204,7 @@ impl Finder {
                 sure = v.iter().copied().next().unwrap_or(0.0);
             }
         }
-        let pts = pts.ok_or_else(|| anyhow!("Model pengenal wajah rusak"))?;
+        let pts = pts.ok_or_else(|| anyhow!("Mô hình nhận diện khuôn mặt bị hỏng"))?;
         Ok((sure > 0.4).then(|| pts.chunks(3).map(|p| to(p[0], p[1])).collect()))
     }
     /// Semua wajah di satu gambar. `before`: wajah di frame sebelumnya (piksel), supaya titiknya tidak bergetar.
@@ -277,10 +277,10 @@ pub fn start(lib: &Arc<Library>, a: &Arc<Asset>) {
     if a.faces.read().unwrap().is_some() || a.media.kind == MediaKind::Audio {
         return;
     }
-    lib.job(a, "faces", format!("Mencari wajah di {}", a.media.name), |l, a, j| {
+    lib.job(a, "faces", format!("Đang tìm khuôn mặt trong {}", a.media.name), |l, a, j| {
         let r = if a.media.kind == MediaKind::Image {
             l.wait_ready(a, &j.cancel)?;
-            let f = a.image.read().unwrap().clone().ok_or_else(|| anyhow!("Gambar belum siap"))?;
+            let f = a.image.read().unwrap().clone().ok_or_else(|| anyhow!("Ảnh chưa sẵn sàng"))?;
             Faces { fps: 1.0, frames: vec![Finder::new(f.w, f.h)?.picture(&f)?] }
         } else {
             scan(l, a, j)?
@@ -306,7 +306,7 @@ fn scan(l: &Arc<Library>, a: &Arc<Asset>, j: &Job) -> Result<Faces> {
             let mut out: Vec<Vec<Vec<[f32; 2]>>> = vec![];
             for (i, &k) in v.iter().enumerate() {
                 if j.cancelled() {
-                    bail!("Dibatalkan");
+                    bail!("Đã hủy");
                 }
                 let f = reel.decode(k)?;
                 let old = out.last().cloned().unwrap_or_default();

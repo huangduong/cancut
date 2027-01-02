@@ -17,8 +17,8 @@ pub struct Recorder {
 
 impl Recorder {
     pub fn start() -> Result<Recorder> {
-        let dev = cpal::default_host().default_input_device().ok_or_else(|| anyhow!("Mikrofon tidak ditemukan"))?;
-        let cfg = dev.default_input_config().map_err(|_| anyhow!("Mikrofon tidak bisa dibuka. {}", crate::sistem::IZIN_MIK))?;
+        let dev = cpal::default_host().default_input_device().ok_or_else(|| anyhow!("Không tìm thấy micro"))?;
+        let cfg = dev.default_input_config().map_err(|_| anyhow!("Không thể mở micro. {}", crate::sistem::IZIN_MIK))?;
         let (rate, channels) = (cfg.sample_rate(), cfg.channels());
         let buf: Arc<Mutex<Vec<f32>>> = Default::default();
         let level: Arc<AtomicU32> = Default::default();
@@ -33,9 +33,9 @@ impl Recorder {
         let stream = match cfg.sample_format() {
             cpal::SampleFormat::F32 => dev.build_input_stream(cfg.config(), move |d: &[f32], _: &cpal::InputCallbackInfo| push(&mut d.iter().copied()), |_| {}, None),
             cpal::SampleFormat::I16 => dev.build_input_stream(cfg.config(), move |d: &[i16], _: &cpal::InputCallbackInfo| push(&mut d.iter().map(|v| *v as f32 / 32768.0)), |_| {}, None),
-            _ => bail!("Format mikrofon ini tidak didukung"),
+            _ => bail!("Định dạng micro này không được hỗ trợ"),
         }
-        .map_err(|_| anyhow!("Mikrofon tidak bisa dibuka. {}", crate::sistem::IZIN_MIK))?;
+        .map_err(|_| anyhow!("Không thể mở micro. {}", crate::sistem::IZIN_MIK))?;
         stream.play()?;
         Ok(Recorder { stream, buf, level, rate, channels })
     }
@@ -47,7 +47,7 @@ impl Recorder {
     }
     pub fn stop(self, dir: &Path) -> Result<Media> {
         drop(self.stream);
-        let b = std::mem::take(&mut *self.buf.lock().map_err(|_| anyhow!("Rekaman rusak"))?);
+        let b = std::mem::take(&mut *self.buf.lock().map_err(|_| anyhow!("Bản ghi âm bị hỏng"))?);
         save(dir, &b, self.rate, self.channels)
     }
 }
@@ -55,7 +55,7 @@ impl Recorder {
 /// Simpan sampel mentah sebagai WAV 48 kHz stereo.
 pub fn save(dir: &Path, samples: &[f32], rate: u32, channels: u16) -> Result<Media> {
     if samples.len() < rate as usize / 10 * channels.max(1) as usize {
-        bail!("Rekamannya terlalu pendek");
+        bail!("Bản ghi âm quá ngắn");
     }
     std::fs::create_dir_all(dir)?;
     let id = crate::store::new_id();
@@ -66,7 +66,7 @@ pub fn save(dir: &Path, samples: &[f32], rate: u32, channels: u16) -> Result<Med
     let _ = std::fs::remove_file(&raw);
     let r = r?;
     if !r.status.success() {
-        bail!("Rekaman tidak bisa disimpan: {}", tail(&String::from_utf8_lossy(&r.stderr)));
+        bail!("Không thể lưu bản ghi âm: {}", tail(&String::from_utf8_lossy(&r.stderr)));
     }
-    Ok(Media { name: "Rekaman suara".into(), ..probe(&out)? })
+    Ok(Media { name: "Bản ghi âm".into(), ..probe(&out)? })
 }

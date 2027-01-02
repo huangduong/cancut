@@ -36,7 +36,7 @@ impl App {
         }
     }
     pub(crate) fn ratio_name(&self) -> String {
-        if self.p.follow { "Asli".into() } else { self.p.ratio.label() }
+        if self.p.follow { "Gốc".into() } else { self.p.ratio.label() }
     }
     fn own_aspect(&self) -> f32 {
         self.p.main_size().map_or(16.0 / 9.0, |(w, h)| w as f32 / h.max(1) as f32).clamp(0.25, 4.0)
@@ -44,13 +44,13 @@ impl App {
     /// Daftar rasio. `wide` = daftar ke bawah (komputer), selain itu berderet ke samping (HP).
     pub(crate) fn ratio_list(&mut self, ui: &mut egui::Ui, wide: bool) -> bool {
         let mut hit = false;
-        if tile(ui, self.own_aspect(), "Asli", "Rasio Asli", self.p.follow, wide) {
+        if tile(ui, self.own_aspect(), "Gốc", "Tỉ lệ Gốc", self.p.follow, wide) {
             self.set_ratio(None);
             hit = true;
         }
         for r in Ratio::ALL {
             let l = r.label();
-            if tile(ui, r.aspect() as f32, &l, &format!("Rasio {l}"), !self.p.follow && self.p.ratio == r, wide) {
+            if tile(ui, r.aspect() as f32, &l, &format!("Tỉ lệ {l}"), !self.p.follow && self.p.ratio == r, wide) {
                 self.set_ratio(Some(r));
                 hit = true;
             }
@@ -62,13 +62,13 @@ impl App {
         let id = egui::Id::unique("rasio-khusus");
         let (mut w, mut h) = ui.data(|d| d.get_temp::<(u32, u32)>(id)).unwrap_or_else(|| self.p.ratio.size(1080));
         ui.horizontal(|ui| {
-            ui.label("Khusus");
+            ui.label("Tùy chỉnh");
             let a = ui.add(egui::DragValue::new(&mut w).range(64..=8192).speed(4.0));
-            a.widget_info(|| egui::WidgetInfo::labeled(egui::Role::SpinButton, true, "Lebar kanvas"));
+            a.widget_info(|| egui::WidgetInfo::labeled(egui::Role::SpinButton, true, "Chiều rộng khung vẽ"));
             ui.label("x");
             let b = ui.add(egui::DragValue::new(&mut h).range(64..=8192).speed(4.0));
-            b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::SpinButton, true, "Tinggi kanvas"));
-            if ui.button("Pakai").clicked() {
+            b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::SpinButton, true, "Chiều cao khung vẽ"));
+            if ui.button("Áp dụng").clicked() {
                 self.set_ratio(Some(Ratio::of(w, h)));
             }
         });

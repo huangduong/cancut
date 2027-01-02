@@ -82,10 +82,10 @@ impl Rangkaian {
     }
     fn sambung(&mut self, dari: u32, ke: u32) -> Result<()> {
         if dari == KELUAR || ke == MASUK || dari == ke || !self.ada(dari) || !self.ada(ke) {
-            bail!("Sambungan ini tidak bisa dibuat");
+            bail!("Không thể tạo kết nối này");
         }
         if self.sampai(ke, dari) {
-            bail!("Sambungan ini akan membentuk lingkaran");
+            bail!("Kết nối này sẽ tạo thành vòng lặp");
         }
         if !self.mixer(ke) {
             self.links.retain(|l| l.1 != ke);
@@ -220,9 +220,9 @@ pub fn isi_mut(g: &mut Grade, id: u32) -> Option<&mut Grade> {
 pub fn tambah(g: &mut Grade, dari: u32, sejajar: bool) -> Result<u32> {
     let r = buka(g);
     if r.banyak() >= MAKS {
-        bail!("Paling banyak {MAKS} node untuk satu klip");
+        bail!("Tối đa {MAKS} điểm nút cho một clip");
     }
-    let Some(i) = r.info(dari).cloned().filter(|_| !r.mixer(dari)) else { bail!("Pilih satu node dulu") };
+    let Some(i) = r.info(dari).cloned().filter(|_| !r.mixer(dari)) else { bail!("Hãy chọn một điểm nút trước") };
     let id = r.nomor();
     let t = r.tujuan(dari);
     if !sejajar {
@@ -256,10 +256,10 @@ pub fn tambah(g: &mut Grade, dari: u32, sejajar: bool) -> Result<u32> {
 pub fn hapus(g: &mut Grade, id: u32) -> Result<()> {
     let r = buka(g);
     if r.mixer(id) || r.info(id).is_none() {
-        bail!("Penggabung hilang sendiri saat cabangnya tinggal satu");
+        bail!("Bộ gộp tự biến mất khi chỉ còn một nhánh");
     }
     if r.banyak() < 2 {
-        bail!("Node terakhir tidak bisa dihapus. Pakai atur ulang.");
+        bail!("Không thể xóa điểm nút cuối cùng. Hãy dùng đặt lại.");
     }
     let (s, t) = (r.sumber(id), r.tujuan(id));
     let pangkal: Vec<Option<u32>> = t.iter().map(|t| if r.mixer(*t) { r.pangkal(*t, &mut HashMap::new()) } else { None }).collect();

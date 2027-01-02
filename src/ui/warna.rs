@@ -17,8 +17,8 @@ use std::sync::{Arc, Mutex};
 const MERAH: Color32 = Color32::from_rgb(226, 58, 58);
 const HIJAU: Color32 = Color32::from_rgb(58, 178, 72);
 const BIRU: Color32 = Color32::from_rgb(66, 98, 236);
-const RODA: [(&str, &str); 4] = [("Lift", "bagian gelap"), ("Gamma", "bagian tengah"), ("Gain", "bagian terang"), ("Offset", "seluruh gambar")];
-const SALURAN: [(&str, &str, Color32); 4] = [("Y", "terang", Color32::from_rgb(214, 214, 218)), ("R", "merah", MERAH), ("G", "hijau", HIJAU), ("B", "biru", BIRU)];
+const RODA: [(&str, &str); 4] = [("Lift", "vùng tối"), ("Gamma", "vùng giữa"), ("Gain", "vùng sáng"), ("Offset", "toàn bộ hình")];
+const SALURAN: [(&str, &str, Color32); 4] = [("Y", "độ sáng", Color32::from_rgb(214, 214, 218)), ("R", "đỏ", MERAH), ("G", "xanh lá", HIJAU), ("B", "xanh dương", BIRU)];
 /// Merah ada di kiri atas roda, seperti di vectorscope.
 const PUTAR: f32 = 103.0;
 /// Jarak antar-kolom dan antar-baris node, serta ukuran kotaknya.
@@ -200,8 +200,8 @@ fn ikon(ui: &mut egui::Ui, on: bool, i: &str, nama: &str, tip: &str) -> bool {
 fn saklar(ui: &mut egui::Ui, on: &mut bool, i: &str, nama: &str) {
     let c = if *on { NETRAL.text } else { NETRAL.dim };
     let r = ui.add(egui::Button::new(RichText::new(format!("{i} {nama}")).size(11.5).color(c)).fill(if *on { NETRAL.hover } else { Color32::TRANSPARENT }).corner_radius(3));
-    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, *on, format!("Panel {nama}")));
-    if r.on_hover_text(format!("Tampilkan atau sembunyikan panel {nama}")).clicked() {
+    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, *on, format!("Bảng {nama}")));
+    if r.on_hover_text(format!("Hiện hoặc ẩn bảng {nama}")).clicked() {
         *on = !*on;
     }
 }
@@ -247,7 +247,7 @@ fn rel(ui: &mut egui::Ui, r: Rect, nama: &str, v: &mut f32, a: f32, b: f32, bawa
     p.hline(g, r.center().y, Stroke::new(1.5, Color32::from_gray(20)));
     let x = g.min + (*v - a) / (b - a) * g.span();
     p.circle(pos2(x, r.center().y), 4.0, warna, Stroke::new(1.0, if resp.hovered() || resp.has_focus() { Color32::WHITE } else { NETRAL.line }));
-    resp.on_hover_text(format!("{nama}. Klik dua kali untuk mengembalikan."));
+    resp.on_hover_text(format!("{nama}. Nhấp đúp để đặt lại."));
     o
 }
 
@@ -279,7 +279,7 @@ impl App {
     /// Keterangan di panel Penyesuaian mode biasa. Tombolnya hanya di HP; di laptop letaknya di atas pratinjau.
     pub(super) fn catatan_lanjutan(&mut self, ui: &mut egui::Ui, cl: &Clip) {
         if lanjutan(cl) {
-            super::inspector::note(ui, "Klip ini memakai node atau roda warna dari mode lanjutan. Hasilnya tetap tampil dan ikut diekspor.");
+            super::inspector::note(ui, "Clip này sử dụng điểm nút hoặc bánh xe màu từ chế độ nâng cao. Kết quả vẫn hiển thị và được xuất cùng.");
         }
         if self.small {
             self.tombol_lanjutan(ui, false);
@@ -287,10 +287,10 @@ impl App {
     }
     /// `ringkas` = ikon saja, untuk tempat yang sempit.
     pub(super) fn tombol_lanjutan(&mut self, ui: &mut egui::Ui, ringkas: bool) {
-        let r = ui.button(if ringkas { ic::PALETTE.to_string() } else { format!("{} Mode lanjutan", ic::PALETTE) });
-        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Mode lanjutan"));
-        let isi = "Buka layar Warna: roda, kurva besar, node, dan scopes sekaligus";
-        if r.on_hover_text(if ringkas { format!("Mode lanjutan. {isi}") } else { isi.into() }).clicked() {
+        let r = ui.button(if ringkas { ic::PALETTE.to_string() } else { format!("{} Chế độ nâng cao", ic::PALETTE) });
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Chế độ nâng cao"));
+        let isi = "Mở màn hình Màu: bánh xe, đường cong lớn, điểm nút và scopes cùng lúc";
+        if r.on_hover_text(if ringkas { format!("Chế độ nâng cao. {isi}") } else { isi.into() }).clicked() {
             self.buka_warna(true);
         }
     }
@@ -581,25 +581,25 @@ impl App {
                 saklar(ui, &mut self.warna.media, ic::IMAGES, "Media");
                 let (ok, galat) = self.store.status();
                 match galat {
-                    Some(e) => ui.label(RichText::new(format!("{} Gagal menyimpan", ic::WARNING)).color(NETRAL.danger)).on_hover_text(e),
-                    None => ui.label(RichText::new(if ok { "Tersimpan otomatis" } else { "Menyimpan…" }).color(NETRAL.dim).small()),
+                    Some(e) => ui.label(RichText::new(format!("{} Lưu thất bại", ic::WARNING)).color(NETRAL.danger)).on_hover_text(e),
+                    None => ui.label(RichText::new(if ok { "Đã tự động lưu" } else { "Đang lưu…" }).color(NETRAL.dim).small()),
                 };
             });
             ui.scope_builder(egui::UiBuilder::new().max_rect(isi).layout(egui::Layout::right_to_left(egui::Align::Center)), |ui| {
-                saklar(ui, &mut self.warna.pustaka, ic::SPARKLE, "Pustaka");
-                saklar(ui, &mut self.warna.simpul, ic::GRAPH, "Node");
-                saklar(ui, &mut self.warna.klip, ic::FILM_STRIP, "Klip");
+                saklar(ui, &mut self.warna.pustaka, ic::SPARKLE, "Thư viện");
+                saklar(ui, &mut self.warna.simpul, ic::GRAPH, "Điểm nút");
+                saklar(ui, &mut self.warna.klip, ic::FILM_STRIP, "Clip");
             });
         });
     }
 
     fn media_warna(&mut self, ui: &mut egui::Ui, r: Rect) {
         ui.painter().rect_filled(r, 0, NETRAL.panel);
-        const FOLDER: [&str; 6] = ["Semua media", "Video", "Foto", "Audio", "Dipakai", "Belum dipakai"];
+        const FOLDER: [&str; 6] = ["Tất cả media", "Video", "Ảnh", "Âm thanh", "Đã dùng", "Chưa dùng"];
         let (a, isi) = kepala(ui, r, "");
         ui.painter().text(a.center(), Align2::CENTER_CENTER, FOLDER[self.warna.folder], FontId::proportional(11.5), NETRAL.text);
         petak(ui, "impor", Rect::from_min_max(pos2(a.right() - 30.0, a.top()), a.max), |ui| {
-            if ikon(ui, false, ic::PLUS, "Impor media", "Impor media (Ctrl+I)") {
+            if ikon(ui, false, ic::PLUS, "Nhập media", "Nhập media (Ctrl+I)") {
                 self.pick_files();
             }
         });
@@ -614,11 +614,11 @@ impl App {
                         ui.add_space(10.0);
                     }
                     let (q, _) = ui.allocate_exact_size(vec2(lebar, 20.0), Sense::hover());
-                    ui.painter().text(q.left_center() + vec2(8.0, 0.0), Align2::LEFT_CENTER, if i == 0 { "Proyek" } else { "Saringan" }, FontId::proportional(11.0), NETRAL.dim);
+                    ui.painter().text(q.left_center() + vec2(8.0, 0.0), Align2::LEFT_CENTER, if i == 0 { "Dự án" } else { "Bộ lọc" }, FontId::proportional(11.0), NETRAL.dim);
                 }
                 let (q, resp) = ui.allocate_exact_size(vec2(lebar, 21.0), Sense::click());
                 let on = self.warna.folder == i;
-                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Folder {l}")));
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Thư mục {l}")));
                 if on || resp.hovered() || resp.has_focus() {
                     ui.painter().rect_filled(q, 0, if on { NETRAL.bg } else { NETRAL.hover });
                 }
@@ -647,7 +647,7 @@ impl App {
                 })
                 .collect();
             if v.is_empty() {
-                ui.label(RichText::new("Tidak ada media di sini.").color(NETRAL.dim));
+                ui.label(RichText::new("Không có media nào ở đây.").color(NETRAL.dim));
                 return;
             }
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
@@ -690,12 +690,12 @@ impl App {
                             self.pilih_klip(c);
                         }
                         resp.context_menu(|ui| {
-                            if ui.button("Tambahkan ke timeline").clicked() {
+                            if ui.button("Thêm vào timeline").clicked() {
                                 self.run(Command::AddClip { media: m.id, track: None, start: None, src_in: None, src_out: None });
                                 ui.close();
                             }
                         });
-                        resp.on_hover_text(format!("{}\n{}", m.name, if klip.is_some() { "Klik untuk membuka klipnya" } else { "Belum dipakai. Klik kanan untuk menambahkannya ke timeline" }));
+                        resp.on_hover_text(format!("{}\n{}", m.name, if klip.is_some() { "Nhấp để mở clip" } else { "Chưa dùng. Nhấp chuột phải để thêm vào timeline" }));
                     }
                 });
             });
@@ -707,7 +707,7 @@ impl App {
         let kendali = Rect::from_min_max(pos2(r.left(), r.bottom() - 30.0), r.max);
         let garis = Rect::from_min_max(pos2(r.left(), kendali.top() - 12.0), kendali.right_top());
         let layar = Rect::from_min_max(isi.min, garis.right_top());
-        ui.painter().text(a.center(), Align2::CENTER_CENTER, if self.warna.sebelum { "Sebelum koreksi" } else { "Pratinjau" }, FontId::proportional(11.5), if self.warna.sebelum { NETRAL.accent } else { NETRAL.text });
+        ui.painter().text(a.center(), Align2::CENTER_CENTER, if self.warna.sebelum { "Trước chỉnh màu" } else { "Xem trước" }, FontId::proportional(11.5), if self.warna.sebelum { NETRAL.accent } else { NETRAL.text });
         let ctx = ui.ctx().clone();
         petak(ui, "judul", a.shrink2(vec2(6.0, 1.0)), |ui| {
             let kotak = ui.max_rect();
@@ -716,7 +716,7 @@ impl App {
                 let pas = layar.height().min(layar.width() / asp);
                 let kini = self.warna.zoom.unwrap_or(self.persen(&ctx, pas));
                 let m = ui.menu_button(RichText::new(format!("{:.0}% {}", kini * 100.0, ic::CARET_DOWN)).size(11.5), |ui| {
-                    if ui.button("Pas di layar").clicked() {
+                    if ui.button("Vừa màn hình").clicked() {
                         self.warna.zoom = None;
                         ui.close();
                     }
@@ -727,20 +727,20 @@ impl App {
                         }
                     }
                 });
-                m.response.on_hover_text("Perbesar gambar. Bisa juga dengan roda tetikus; tarik gambarnya untuk menggeser.");
+                m.response.on_hover_text("Phóng to hình. Có thể dùng con lăn chuột; kéo hình để di chuyển.");
             });
             ui.scope_builder(egui::UiBuilder::new().max_rect(kotak).layout(egui::Layout::right_to_left(egui::Align::Center)), |ui| {
-                if ikon(ui, false, ic::CORNERS_OUT, "Layar penuh", "") {
+                if ikon(ui, false, ic::CORNERS_OUT, "Toàn màn hình", "") {
                     self.set_full(&ctx, true);
                 }
-                ui.label(RichText::new(timecode(self.tayang.duration(), self.p.fps)).size(11.5).color(NETRAL.dim)).on_hover_text("Lama proyek");
+                ui.label(RichText::new(timecode(self.tayang.duration(), self.p.fps)).size(11.5).color(NETRAL.dim)).on_hover_text("Thời lượng dự án");
             });
         });
         petak(ui, "layar", layar, |ui| self.preview_panel(ui));
         // Garis waktu.
         ui.painter().rect_filled(Rect::from_min_max(garis.min, r.max), 0, NETRAL.panel);
         let resp = ui.interact(garis, ui.scope_id().with("garis-waktu"), Sense::click_and_drag());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Garis waktu"));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Thanh thời gian"));
         let lama = self.tayang.duration().max(1);
         let x = garis.x_range().shrink(6.0);
         if (resp.dragged() || resp.clicked())
@@ -754,7 +754,7 @@ impl App {
         petak(ui, "kendali", kendali.shrink2(vec2(6.0, 3.0)), |ui| {
             let kotak = ui.max_rect();
             ui.scope_builder(egui::UiBuilder::new().max_rect(kotak).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
-                if ikon(ui, self.warna.sebelum, ic::SQUARE_SPLIT_HORIZONTAL, "Sebelum dan sesudah", "Lihat klip ini tanpa koreksi warna, lalu tekan lagi untuk kembali") {
+                if ikon(ui, self.warna.sebelum, ic::SQUARE_SPLIT_HORIZONTAL, "Trước và sau", "Xem clip này chưa chỉnh màu, nhấn lại để quay về") {
                     self.warna.sebelum = !self.warna.sebelum;
                 }
             });
@@ -762,34 +762,34 @@ impl App {
             let tengah = Rect::from_center_size(kotak.center(), vec2(8.0 * 24.0 + 7.0 * 6.0, kotak.height()));
             let f = self.p.frame_ticks();
             ui.scope_builder(egui::UiBuilder::new().max_rect(tengah).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
-                if ikon(ui, false, ic::SKIP_BACK, "Klip sebelumnya", "") {
+                if ikon(ui, false, ic::SKIP_BACK, "Clip trước", "") {
                     self.lompat(-1);
                 }
-                if ikon(ui, false, ic::CARET_LEFT, "Mundur satu gambar", "Mundur satu gambar (panah kiri)") {
+                if ikon(ui, false, ic::CARET_LEFT, "Lùi một khung", "Lùi một khung (mũi tên trái)") {
                     self.seek((self.playhead / f - 1) * f);
                 }
-                if ikon(ui, self.warna.mundur.is_some(), ic::REWIND, "Putar mundur", "Putar mundur, tanpa suara") {
+                if ikon(ui, self.warna.mundur.is_some(), ic::REWIND, "Phát lùi", "Phát lùi, không tiếng") {
                     self.player.pause();
                     let kini = ui.input(|i| i.time);
                     self.warna.mundur = if self.warna.mundur.is_some() { None } else { Some((kini, self.playhead)) };
                 }
-                if ikon(ui, false, ic::STOP, "Berhenti", "Berhenti dan kembali ke awal klip") {
+                if ikon(ui, false, ic::STOP, "Dừng", "Dừng và quay về đầu clip") {
                     self.player.pause();
                     self.warna.mundur = None;
                     if let Some(a) = self.selection.first().and_then(|id| self.p.clip(*id)).map(|c| c.start) {
                         self.seek(a);
                     }
                 }
-                if ikon(ui, main, if main { ic::PAUSE } else { ic::PLAY }, if main { "Jeda" } else { "Putar" }, "Putar atau jeda (Spasi)") {
+                if ikon(ui, main, if main { ic::PAUSE } else { ic::PLAY }, if main { "Tạm dừng" } else { "Phát" }, "Phát hoặc tạm dừng (Phím cách)") {
                     self.toggle_play();
                 }
-                if ikon(ui, false, ic::CARET_RIGHT, "Maju satu gambar", "Maju satu gambar (panah kanan)") {
+                if ikon(ui, false, ic::CARET_RIGHT, "Tiến một khung", "Tiến một khung (mũi tên phải)") {
                     self.seek((self.playhead / f + 1) * f);
                 }
-                if ikon(ui, false, ic::SKIP_FORWARD, "Klip berikutnya", "") {
+                if ikon(ui, false, ic::SKIP_FORWARD, "Clip tiếp theo", "") {
                     self.lompat(1);
                 }
-                if ikon(ui, self.warna.ulang.is_some(), ic::REPEAT, "Ulangi klip", "Putar klip ini berulang-ulang") {
+                if ikon(ui, self.warna.ulang.is_some(), ic::REPEAT, "Lặp lại clip", "Phát lặp đi lặp lại clip này") {
                     self.warna.ulang = if self.warna.ulang.is_some() { None } else { self.selection.first().copied() };
                 }
             });
@@ -837,9 +837,9 @@ impl App {
 
     fn panel_node(&mut self, ui: &mut egui::Ui, r: Rect, cl: Option<&Clip>) {
         ui.painter().rect_filled(r, 0, NETRAL.panel);
-        let (a, isi) = kepala(ui, r, "Node");
+        let (a, isi) = kepala(ui, r, "Điểm nút");
         let Some(cl) = cl else {
-            ui.painter().text(isi.center(), Align2::CENTER_CENTER, "Pilih satu klip", FontId::proportional(12.0), NETRAL.dim);
+            ui.painter().text(isi.center(), Align2::CENTER_CENTER, "Chọn một clip", FontId::proportional(12.0), NETRAL.dim);
             return;
         };
         let g = cl.grade.clone().unwrap_or_default();
@@ -849,22 +849,22 @@ impl App {
         petak(ui, "alat-node", a.shrink2(vec2(4.0, 1.0)), |ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 1.0;
-                if ikon(ui, false, ic::TRASH, "Hapus node", "Hapus node terpilih (Delete)") {
+                if ikon(ui, false, ic::TRASH, "Xóa điểm nút", "Xóa điểm nút đang chọn (Delete)") {
                     self.hapus_node(cl.id, sel);
                 }
                 let mati = node.iter().any(|n| n.id == sel && n.info.off);
-                if ikon(ui, mati, ic::POWER, if mati { "Nyalakan node" } else { "Matikan node" }, "Matikan atau nyalakan node terpilih, untuk melihat pengaruhnya") {
+                if ikon(ui, mati, ic::POWER, if mati { "Bật điểm nút" } else { "Tắt điểm nút" }, "Bật hoặc tắt điểm nút đang chọn để xem ảnh hưởng") {
                     self.matikan_node(cl.id, sel);
                 }
-                if ikon(ui, false, ic::ROWS_PLUS_BOTTOM, "Tambah node paralel", "Node paralel: dikerjakan berdampingan dari gambar yang sama, lalu hasilnya digabung (Alt+P)") {
+                if ikon(ui, false, ic::ROWS_PLUS_BOTTOM, "Thêm nút song song", "Nút song song: xử lý đồng thời từ cùng hình gốc rồi gộp kết quả (Alt+P)") {
                     self.tambah_node(cl.id, sel, true);
                 }
-                if ikon(ui, false, ic::COLUMNS_PLUS_RIGHT, "Tambah node serial", "Node serial: dikerjakan sesudah node terpilih (Alt+S)") {
+                if ikon(ui, false, ic::COLUMNS_PLUS_RIGHT, "Thêm nút nối tiếp", "Nút nối tiếp: xử lý sau điểm nút đang chọn (Alt+S)") {
                     self.tambah_node(cl.id, sel, false);
                 }
             });
         });
-        let isi = if self.warna.bantuan { self.petunjuk(ui, isi, "Tiap kotak adalah satu tahap koreksi. Tarik titik hijau untuk menyambung.") } else { isi };
+        let isi = if self.warna.bantuan { self.petunjuk(ui, isi, "Mỗi ô là một bước chỉnh màu. Kéo chấm xanh lá để nối.") } else { isi };
         // Semua node muat di panel; tampilannya tidak berubah selama ada yang ditarik.
         if self.warna.tarik.is_none() {
             let k = |n: &simpul::Tampil| pos2(n.info.x * PETAK.x, n.info.y * PETAK.y);
@@ -908,13 +908,13 @@ impl App {
         for (n, (_, q)) in node.iter().zip(&kotak) {
             let resp = ui.interact(*q, ui.scope_id().with(("node", n.id)), Sense::click_and_drag());
             if n.mixer {
-                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Penggabung node"));
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Bộ gộp nút"));
                 paint.rect(*q, 3, NETRAL.hover, Stroke::new(1.0, Color32::from_gray(110)), StrokeKind::Inside);
                 paint.text(q.center(), Align2::CENTER_CENTER, ic::GIT_MERGE, FontId::proportional(12.0 * s), NETRAL.text);
             } else {
                 let nomor = format!("{:02}", n.id);
                 let on = n.id == sel;
-                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, format!("Node {nomor}{}", if n.info.off { " mati" } else { "" })));
+                resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, format!("Điểm nút {nomor}{}", if n.info.off { " đã tắt" } else { "" })));
                 let t = self.gambar_kecil(ui, cl, n.id);
                 paint.rect_filled(*q, 2, if n.info.off { NETRAL.bg } else { Color32::from_gray(70) });
                 let gb = Rect::from_min_max(q.min + vec2(2.0, 2.0), pos2(q.right() - 2.0, q.bottom() - 15.0 * s));
@@ -947,17 +947,17 @@ impl App {
                 }
                 resp.context_menu(|ui| {
                     let mut tutup = true;
-                    if ui.button("Tambah node serial").clicked() {
+                    if ui.button("Thêm nút nối tiếp").clicked() {
                         self.tambah_node(cl.id, n.id, false);
-                    } else if ui.button("Tambah node paralel").clicked() {
+                    } else if ui.button("Thêm nút song song").clicked() {
                         self.tambah_node(cl.id, n.id, true);
-                    } else if ui.button(if n.info.off { "Nyalakan" } else { "Matikan" }).clicked() {
+                    } else if ui.button(if n.info.off { "Bật" } else { "Tắt" }).clicked() {
                         self.matikan_node(cl.id, n.id);
-                    } else if ui.button("Beri nama…").clicked() {
+                    } else if ui.button("Đặt tên…").clicked() {
                         self.warna.namai = Some((cl.id, n.id, n.info.name.clone()));
-                    } else if ui.button("Kosongkan koreksinya").clicked() {
+                    } else if ui.button("Xóa chỉnh màu").clicked() {
                         self.kosongkan_node(cl.id, n.id);
-                    } else if ui.button(RichText::new("Hapus node").color(NETRAL.danger)).clicked() {
+                    } else if ui.button(RichText::new("Xóa điểm nút").color(NETRAL.danger)).clicked() {
                         self.hapus_node(cl.id, n.id);
                     } else {
                         tutup = false;
@@ -989,9 +989,9 @@ impl App {
             let q = colok(id, kanan);
             let resp = ui.interact(Rect::from_center_size(q, Vec2::splat(if jari(ui) { 26.0 } else { 14.0 })), ui.scope_id().with(("colok", id, kanan)), Sense::drag());
             let nama = match id {
-                MASUK => "Gambar masuk".into(),
-                KELUAR => "Hasil akhir".into(),
-                _ => format!("{} node {id:02}", if kanan { "Keluaran" } else { "Masukan" }),
+                MASUK => "Hình vào".into(),
+                KELUAR => "Kết quả cuối".into(),
+                _ => format!("{} nút {id:02}", if kanan { "Đầu ra" } else { "Đầu vào" }),
             };
             resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &nama));
             paint.circle(q, if resp.hovered() { 5.0 } else { 3.5 }, Color32::from_rgb(96, 190, 80), Stroke::new(1.0, NETRAL.line));
@@ -999,10 +999,10 @@ impl App {
                 self.warna.tarik = if kanan { Some(Tarik::Kabel(id, None)) } else { rk.links.iter().find(|l| l.1 == id).map(|l| Tarik::Kabel(l.0, Some(id))) };
             }
             resp.on_hover_text(match id {
-                MASUK => "Gambar sebelum koreksi",
-                KELUAR => "Hasil akhir",
-                _ if kanan => "Tarik ke titik kiri node lain untuk menyambung",
-                _ => "Tarik menjauh untuk mencabut sambungan",
+                MASUK => "Hình trước khi chỉnh màu",
+                KELUAR => "Kết quả cuối",
+                _ if kanan => "Kéo sang chấm bên trái nút khác để nối",
+                _ => "Kéo ra xa để ngắt nối",
             });
         }
         if let (Some(Tarik::Kabel(dari, _)), Some(q)) = (self.warna.tarik, penunjuk) {
@@ -1025,7 +1025,7 @@ impl App {
         }
         // Tanpa jalan sampai hasil akhir, koreksinya tidak dipakai.
         if g.graph.is_some() && !rk.links.iter().any(|l| l.1 == KELUAR) {
-            paint.text(isi.center_bottom() - vec2(0.0, 8.0), Align2::CENTER_BOTTOM, "Belum tersambung ke hasil akhir", FontId::proportional(11.5), NETRAL.accent);
+            paint.text(isi.center_bottom() - vec2(0.0, 8.0), Align2::CENTER_BOTTOM, "Chưa nối tới kết quả cuối", FontId::proportional(11.5), NETRAL.accent);
         }
         if let Some((c, n, mut t)) = self.warna.namai.take_if(|x| x.0 == cl.id)
             && let Some((_, q)) = kotak.iter().find(|k| k.0 == n)
@@ -1033,8 +1033,8 @@ impl App {
             let id = ui.scope_id().with("nama-node");
             let w = 110.0f32.min(isi.width() - 8.0);
             let k = Rect::from_min_size(pos2(q.left().clamp(isi.left() + 4.0, isi.right() - w - 4.0), q.bottom() + 2.0), vec2(w, 20.0));
-            let resp = ui.place(k, egui::TextEdit::singleline(&mut t).id(id).char_limit(24).hint_text("Nama node"));
-            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Nama node"));
+            let resp = ui.place(k, egui::TextEdit::singleline(&mut t).id(id).char_limit(24).hint_text("Tên điểm nút"));
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tên điểm nút"));
             if resp.lost_focus() {
                 self.ubah_rangkaian(c, "node-nama", |g| {
                     simpul::namai(g, n, t.trim());
@@ -1060,11 +1060,11 @@ impl App {
     fn pustaka_warna(&mut self, ui: &mut egui::Ui, r: Rect, cl: Option<&Clip>) {
         ui.painter().rect_filled(r, 0, NETRAL.panel);
         let (a, isi) = kepala(ui, r, "");
-        for (i, l) in ["Pustaka", "Pengaturan"].into_iter().enumerate() {
+        for (i, l) in ["Thư viện", "Cài đặt"].into_iter().enumerate() {
             let q = Rect::from_min_size(a.min + vec2(a.width() * 0.5 * i as f32, 0.0), vec2(a.width() * 0.5, a.height()));
             let on = self.warna.pengaturan == (i == 1);
             let resp = ui.interact(q, ui.scope_id().with(("tab", i)), Sense::click());
-            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Tab {l}")));
+            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, on, format!("Thẻ {l}")));
             ui.painter().text(q.center(), Align2::CENTER_CENTER, l, FontId::proportional(11.5), if on || resp.hovered() { NETRAL.text } else { NETRAL.dim });
             if on {
                 ui.painter().hline(q.x_range().shrink(6.0), q.bottom() - 1.0, Stroke::new(1.5, NETRAL.accent));
@@ -1075,7 +1075,7 @@ impl App {
         }
         petak(ui, "isi-pustaka", isi.shrink2(vec2(7.0, 6.0)), |ui| {
             let Some(cl) = cl else {
-                ui.label(RichText::new("Pilih satu klip.").color(NETRAL.dim));
+                ui.label(RichText::new("Chọn một clip.").color(NETRAL.dim));
                 return;
             };
             if self.warna.pengaturan {
@@ -1083,7 +1083,7 @@ impl App {
                     ui.set_max_width(ui.available_width() - 8.0);
                     if let Some(f) = cl.filter.clone() {
                         let nama = crate::look::recipe(&f.name).map_or("", |r| r.label);
-                        self.kekuatan(ui, cl, &format!("Filter {nama}"), f.amount, |v| ClipPatch { filter: Some(Some(Filter { amount: v, ..f.clone() })), ..Default::default() }, ClipPatch { filter: Some(None), ..Default::default() });
+                        self.kekuatan(ui, cl, &format!("Bộ lọc {nama}"), f.amount, |v| ClipPatch { filter: Some(Some(Filter { amount: v, ..f.clone() })), ..Default::default() }, ClipPatch { filter: Some(None), ..Default::default() });
                     }
                     if let Some(l) = cl.lut.clone() {
                         self.kekuatan(ui, cl, &format!("LUT {}", nama_file(&l.path)), l.amount, |v| ClipPatch { lut: Some(Some(Lut { amount: v, ..l.clone() })), ..Default::default() }, ClipPatch { lut: Some(None), ..Default::default() });
@@ -1092,8 +1092,8 @@ impl App {
                 });
                 return;
             }
-            let cari = ui.add(egui::TextEdit::singleline(&mut self.warna.cari).hint_text(format!("{} Cari efek, filter, LUT", ic::MAGNIFYING_GLASS)).desired_width(ui.available_width()));
-            cari.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Cari pustaka"));
+            let cari = ui.add(egui::TextEdit::singleline(&mut self.warna.cari).hint_text(format!("{} Tìm hiệu ứng, bộ lọc, LUT", ic::MAGNIFYING_GLASS)).desired_width(ui.available_width()));
+            cari.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Tìm trong thư viện"));
             ui.add_space(4.0);
             let q = self.warna.cari.trim().to_lowercase();
             let mut hasil = None;
@@ -1125,7 +1125,7 @@ impl App {
                         }
                         ui.painter().text(b.left_center() + vec2(7.0, 0.0), Align2::LEFT_CENTER, k.ikon(), FontId::proportional(13.0), if on { NETRAL.accent } else { NETRAL.dim });
                         ui.painter().text(b.left_center() + vec2(27.0, 0.0), Align2::LEFT_CENTER, &l, FontId::proportional(11.5), if on { Color32::WHITE } else { NETRAL.text });
-                        if resp.on_hover_text(if on { "Terpasang. Klik untuk melepas" } else { "Klik untuk memasang ke klip ini" }).clicked() {
+                        if resp.on_hover_text(if on { "Đã áp dụng. Nhấp để gỡ" } else { "Nhấp để áp dụng vào clip này" }).clicked() {
                             match k {
                                 Isi::Kartu(k) => hasil = Some(k),
                                 Isi::Lut(l) => lut = Some(l),
@@ -1140,18 +1140,18 @@ impl App {
                     }
                 }
                 let mut v: Vec<_> = luts.into_iter().map(|l| (nama_file(&l), cl.lut.as_ref().is_some_and(|x| x.path == l), Isi::Lut(Some(l)))).collect();
-                v.push(("Pilih file .cube…".into(), false, Isi::Lut(None)));
+                v.push(("Chọn tệp .cube…".into(), false, Isi::Lut(None)));
                 grup(ui, "LUT".into(), v);
-                for g in super::panels::filter_groups().into_iter().filter(|g| *g != "Semua") {
+                for g in super::panels::filter_groups().into_iter().filter(|g| *g != "Tất cả") {
                     let v = (0..FILTERS.len()).filter(|i| FILTERS[*i].group == g).map(|i| (FILTERS[i].label.to_string(), cl.filter.as_ref().is_some_and(|f| f.name == FILTERS[i].id), Isi::Kartu(Card::Filter(i)))).collect();
-                    grup(ui, format!("Filter {g}"), v);
+                    grup(ui, format!("Bộ lọc {g}"), v);
                 }
-                for (g, isi) in super::panels::FX_GROUPS.iter().filter(|g| g.0 != "Semua") {
+                for (g, isi) in super::panels::FX_GROUPS.iter().filter(|g| g.0 != "Tất cả") {
                     let v = isi.iter().map(|k| (k.label().to_string(), cl.fx.iter().any(|f| f.kind == *k), Isi::Kartu(Card::Fx(*k)))).collect();
-                    grup(ui, format!("Efek {g}"), v);
+                    grup(ui, format!("Hiệu ứng {g}"), v);
                 }
                 if !ada {
-                    ui.label(RichText::new("Tidak ada yang cocok.").color(NETRAL.dim));
+                    ui.label(RichText::new("Không có mục phù hợp.").color(NETRAL.dim));
                 }
             });
             if let Some(k) = hasil {
@@ -1170,13 +1170,13 @@ impl App {
     fn kekuatan(&mut self, ui: &mut egui::Ui, cl: &Clip, nama: &str, v: f32, set: impl Fn(f32) -> ClipPatch, lepas: ClipPatch) {
         ui.horizontal(|ui| {
             ui.add(egui::Label::new(bold(nama)).truncate());
-            if ikon(ui, false, ic::TRASH, &format!("Lepas {nama}"), "") {
+            if ikon(ui, false, ic::TRASH, &format!("Gỡ {nama}"), "") {
                 self.run(Command::SetClip { clip: cl.id, set: lepas });
             }
         });
         let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 20.0), Sense::hover());
         let mut k = v;
-        let (ch, end) = rel(ui, Rect::from_min_max(r.min, r.max - vec2(40.0, 0.0)), &format!("Kekuatan {nama}"), &mut k, 0.0, 1.0, 1.0, NETRAL.text);
+        let (ch, end) = rel(ui, Rect::from_min_max(r.min, r.max - vec2(40.0, 0.0)), &format!("Cường độ {nama}"), &mut k, 0.0, 1.0, 1.0, NETRAL.text);
         ui.painter().text(r.right_center(), Align2::RIGHT_CENTER, format!("{:.0}%", k * 100.0), FontId::proportional(11.0), NETRAL.text);
         if ch {
             self.patch(cl.id, set(k), &format!("kuat-{nama}"));
@@ -1189,7 +1189,7 @@ impl App {
 
     fn kodek(&self, m: &Media) -> String {
         if m.kind == MediaKind::Image {
-            return std::path::Path::new(&m.path).extension().map_or("Foto".into(), |e| e.to_string_lossy().to_uppercase());
+            return std::path::Path::new(&m.path).extension().map_or("Ảnh".into(), |e| e.to_string_lossy().to_uppercase());
         }
         let mut k = self.warna.kodek.lock().unwrap();
         if let Some(s) = k.get(&m.path) {
@@ -1214,7 +1214,7 @@ impl App {
         ui.painter().rect_filled(r, 0, NETRAL.panel);
         let v = self.deret();
         if v.is_empty() {
-            ui.painter().text(r.center(), Align2::CENTER_CENTER, "Belum ada klip video di timeline", FontId::proportional(12.0), NETRAL.dim);
+            ui.painter().text(r.center(), Align2::CENTER_CENTER, "Chưa có clip video trên timeline", FontId::proportional(12.0), NETRAL.dim);
             return;
         }
         // Di layar 1920 muat 17 klip, seperti di contohnya.
@@ -1228,11 +1228,11 @@ impl App {
                     let nama = clip_name(&self.p, c);
                     let jenis = match &c.content {
                         Content::Media(m) => self.p.media(*m).map(|m| self.kodek(m)).unwrap_or_default(),
-                        Content::Adjust => "Penyesuaian".into(),
-                        Content::Group(_) => "Gabungan".into(),
+                        Content::Adjust => "Điều chỉnh".into(),
+                        Content::Group(_) => "Nhóm gộp".into(),
                         _ => String::new(),
                     };
-                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, format!("Klip {:02} {nama} {jenis}", i + 1)));
+                    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, format!("Clip {:02} {nama} {jenis}", i + 1)));
                     if on && self.warna.terlihat != Some(c.id) {
                         self.warna.terlihat = Some(c.id);
                         resp.scroll_to_me(None);
@@ -1282,50 +1282,50 @@ impl App {
         let bagian = |a: f32, b: f32| Rect::from_min_max(pos2(r.left() + w * a + 6.0, r.top()), pos2(r.left() + w * b - 6.0, r.bottom()));
         let kiri = egui::Layout::left_to_right(egui::Align::Center);
         ui.scope_builder(egui::UiBuilder::new().max_rect(bagian(0.0, b1)).layout(kiri), |ui| {
-            if ikon(ui, self.warna.kiri == Kiri::Roda, ic::CIRCLES_FOUR, "Roda warna", "Roda warna: Lift, Gamma, Gain, Offset") {
+            if ikon(ui, self.warna.kiri == Kiri::Roda, ic::CIRCLES_FOUR, "Bánh xe màu", "Bánh xe màu: Lift, Gamma, Gain, Offset") {
                 self.warna.kiri = Kiri::Roda;
             }
-            if ikon(ui, self.warna.kiri == Kiri::Dasar, ic::SLIDERS_HORIZONTAL, "Pengaturan dasar", "Pengaturan dasar: suhu, terang, ketajaman, dan lainnya, sama dengan mode biasa") {
+            if ikon(ui, self.warna.kiri == Kiri::Dasar, ic::SLIDERS_HORIZONTAL, "Chỉnh cơ bản", "Chỉnh cơ bản: nhiệt độ, độ sáng, độ nét,… giống chế độ thường") {
                 self.warna.kiri = Kiri::Dasar;
             }
             let lama = cl.is_some_and(|c| self.klip_node(c).grade.is_some_and(|g| g.wheels != <[[f32; 3]; 3]>::default()));
-            if lama && ikon(ui, self.warna.kiri == Kiri::RodaLama, ic::CIRCLES_THREE, "Roda lama", "Roda gelap, sedang, dan terang dari mode biasa, yang sudah dipakai klip ini") {
+            if lama && ikon(ui, self.warna.kiri == Kiri::RodaLama, ic::CIRCLES_THREE, "Bánh xe cũ", "Bánh xe tối, giữa, sáng từ chế độ thường đang dùng cho clip này") {
                 self.warna.kiri = Kiri::RodaLama;
             }
             if !lama && self.warna.kiri == Kiri::RodaLama {
                 self.warna.kiri = Kiri::Roda;
             }
             let Some(cl) = cl.filter(|c| c.media_id().is_some()) else { return };
-            if ikon(ui, false, ic::MAGIC_WAND, "Warna otomatis", "Perbaiki terang dan keseimbangan warna otomatis") {
+            if ikon(ui, false, ic::MAGIC_WAND, "Tự động chỉnh màu", "Tự động cân bằng độ sáng và màu sắc") {
                 self.run(Command::AutoColor { clip: cl.id });
             }
         });
         ui.scope_builder(egui::UiBuilder::new().max_rect(bagian(b1, b2)).layout(kiri), |ui| {
-            if ikon(ui, self.warna.tengah == Tengah::Kurva, ic::BEZIER_CURVE, "Kurva", "Kurva: atur terang dan warna di tiap tingkat gelap-terang") {
+            if ikon(ui, self.warna.tengah == Tengah::Kurva, ic::BEZIER_CURVE, "Đường cong", "Đường cong: chỉnh sáng và màu theo từng mức tối–sáng") {
                 self.warna.tengah = Tengah::Kurva;
             }
-            if ikon(ui, self.warna.tengah == Tengah::Hsl, ic::PALETTE, "HSL", "HSL: ubah satu warna saja, misalnya hanya biru") {
+            if ikon(ui, self.warna.tengah == Tengah::Hsl, ic::PALETTE, "HSL", "HSL: chỉ chỉnh riêng một màu, ví dụ chỉ màu xanh dương") {
                 self.warna.tengah = Tengah::Hsl;
             }
             let Some(cl) = cl else { return };
             ui.separator();
-            if ikon(ui, false, ic::COPY, "Salin warna", "Salin semua koreksi warna klip ini") {
+            if ikon(ui, false, ic::COPY, "Sao chép màu", "Sao chép toàn bộ chỉnh màu của clip này") {
                 self.warna.salinan = Some(salinan(cl));
-                self.say("Warna klip disalin. Pilih klip lain, lalu tekan Tempel warna.");
+                self.say("Đã sao chép màu clip. Chọn clip khác rồi nhấn Dán màu.");
             }
             let ada = self.warna.salinan.is_some();
-            if ada && ikon(ui, false, ic::CLIPBOARD_TEXT, "Tempel warna", "Tempel koreksi yang disalin ke klip ini") {
+            if ada && ikon(ui, false, ic::CLIPBOARD_TEXT, "Dán màu", "Dán chỉnh màu đã sao chép vào clip này") {
                 let set = self.warna.salinan.clone().unwrap();
                 self.run(Command::SetClip { clip: cl.id, set });
             }
-            if ikon(ui, false, ic::STACK, "Terapkan ke semua klip", "Salin warna klip ini ke semua klip video dan gambar") {
+            if ikon(ui, false, ic::STACK, "Áp dụng cho tất cả clip", "Sao chép màu của clip này sang mọi clip video và ảnh") {
                 let set = salinan(cl);
                 let commands = self.p.tracks.iter().filter(|t| t.kind == TrackKind::Video && !t.locked).flat_map(|t| &t.clips).filter(|c| c.media_id().is_some() && c.id != cl.id).map(|c| Command::SetClip { clip: c.id, set: set.clone() }).collect();
-                self.run(Command::Batch { label: "Warna semua klip".into(), commands, atomic: true });
+                self.run(Command::Batch { label: "Màu cho tất cả clip".into(), commands, atomic: true });
             }
         });
         ui.scope_builder(egui::UiBuilder::new().max_rect(bagian(b2, 1.0)).layout(egui::Layout::right_to_left(egui::Align::Center)), |ui| {
-            if ikon(ui, self.warna.bantuan, ic::INFO, "Penjelasan", "Tampilkan penjelasan singkat tiap panel") {
+            if ikon(ui, self.warna.bantuan, ic::INFO, "Chú thích", "Hiện giải thích ngắn cho từng bảng") {
                 self.warna.bantuan = !self.warna.bantuan;
             }
             for (j, i, l) in [(Jenis::Vektor, ic::CROSSHAIR, "Vectorscope"), (Jenis::Histogram, ic::CHART_BAR, "Histogram"), (Jenis::Waveform, ic::WAVEFORM, "Waveform"), (Jenis::Parade, ic::CHART_LINE, "Parade")] {
@@ -1338,21 +1338,21 @@ impl App {
 
     fn panel_kiri(&mut self, ui: &mut egui::Ui, r: Rect, asli: Option<&Clip>, cl: Option<&Clip>) {
         ui.painter().rect_filled(r, 0, NETRAL.panel);
-        let (a, isi) = kepala(ui, r, match self.warna.kiri { Kiri::Roda => "Roda warna", Kiri::RodaLama => "Roda lama", Kiri::Dasar => "Pengaturan dasar" });
+        let (a, isi) = kepala(ui, r, match self.warna.kiri { Kiri::Roda => "Bánh xe màu", Kiri::RodaLama => "Bánh xe cũ", Kiri::Dasar => "Chỉnh cơ bản" });
         let (Some(asli), Some(cl)) = (asli, cl) else { return };
         if self.warna.kiri != Kiri::Dasar {
             let n = self.node_terpilih(asli);
-            ui.painter().text(a.right_center() - vec2(34.0, 0.0), Align2::RIGHT_CENTER, format!("Node {n:02}"), FontId::proportional(11.0), NETRAL.dim);
+            ui.painter().text(a.right_center() - vec2(34.0, 0.0), Align2::RIGHT_CENTER, format!("Nút {n:02}"), FontId::proportional(11.0), NETRAL.dim);
         }
         petak(ui, "ulang", Rect::from_min_max(pos2(a.right() - 28.0, a.top()), a.max), |ui| {
-            if self.warna.kiri == Kiri::Roda && ikon(ui, false, ic::ARROW_COUNTER_CLOCKWISE, "Atur ulang roda", "") {
+            if self.warna.kiri == Kiri::Roda && ikon(ui, false, ic::ARROW_COUNTER_CLOCKWISE, "Đặt lại bánh xe", "") {
                 self.ubah_utama(cl, "utama-ulang", |u| *u = Utama::default());
                 self.seal();
             }
         });
         match self.warna.kiri {
             Kiri::Roda => {
-                let isi = if self.warna.bantuan { self.petunjuk(ui, isi, "Lift mengatur bagian gelap, Gamma bagian tengah, Gain bagian terang, Offset seluruh gambar. Tarik titik di roda ke arah warna yang diinginkan.") } else { isi };
+                let isi = if self.warna.bantuan { self.petunjuk(ui, isi, "Lift chỉnh vùng tối, Gamma vùng giữa, Gain vùng sáng, Offset toàn bộ hình. Kéo chấm trong bánh xe về phía màu mong muốn.") } else { isi };
                 self.roda(ui, isi, cl)
             }
             k => petak(ui, "gulir", isi.shrink2(vec2(10.0, 6.0)), |ui| {
@@ -1386,7 +1386,7 @@ impl App {
         let mut ubah = None;
         let mut selesai = false;
         petak(ui, nama, Rect::from_min_size(pos2(k.right() - if besar { 46.0 } else { 30.0 }, k.top() + 1.0), if besar { vec2(42.0, 38.0) } else { vec2(26.0, 20.0) }), |ui| {
-            if ikon(ui, false, ic::ARROW_COUNTER_CLOCKWISE, &format!("Atur ulang {nama}"), "") {
+            if ikon(ui, false, ic::ARROW_COUNTER_CLOCKWISE, &format!("Đặt lại {nama}"), "") {
                 ubah = Some([netral; 4]);
                 selesai = true;
             }
@@ -1400,7 +1400,7 @@ impl App {
         let o = pos2(k.center().x, (k.top() + kepala + jog.top() - 7.0) / 2.0);
         let (luar, dalam) = (d / 2.0, d / 2.0 - (d * 0.062).max(5.0));
         let resp = ui.interact(Rect::from_center_size(o, vec2(d, d)), ui.scope_id().with(("roda", i)), Sense::click_and_drag());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, format!("Roda {nama}")));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, format!("Bánh xe {nama}")));
         let p = ui.painter();
         p.circle_filled(o, luar, NETRAL.raised);
         let mut m = egui::Mesh::default();
@@ -1446,10 +1446,10 @@ impl App {
             ubah = Some(v);
         }
         selesai |= resp.drag_stopped();
-        resp.on_hover_text(format!("{nama}: warna {arti}. Tarik untuk mengubah, klik dua kali untuk mengembalikan."));
+        resp.on_hover_text(format!("{nama}: màu {arti}. Kéo để chỉnh, nhấp đúp để đặt lại."));
         // Pengatur terang bergerigi.
         let rj = ui.interact(jog.expand2(vec2(0.0, 3.0)), ui.scope_id().with(("terang", i)), Sense::click_and_drag());
-        rj.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, format!("Terang {nama}")));
+        rj.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, format!("Độ sáng {nama}")));
         let p = ui.painter();
         p.rect_filled(jog, 2, NETRAL.raised);
         let geser = if i < 3 { v[0] - netral } else { (v[1] + v[2] + v[3]) / 3.0 } * 200.0;
@@ -1473,7 +1473,7 @@ impl App {
             ubah = Some(v);
         }
         selesai |= rj.drag_stopped();
-        rj.on_hover_text(format!("Terang {arti}. Tarik ke kiri untuk menggelapkan, ke kanan untuk menerangkan."));
+        rj.on_hover_text(format!("Độ sáng {arti}. Kéo sang trái để tối hơn, sang phải để sáng hơn."));
         // Angka Y R G B.
         let awal = if i < 3 { 0 } else { 1 };
         let n = 4 - awal;
@@ -1516,11 +1516,11 @@ impl App {
         let mut n = u;
         type Baris<'a> = (&'a str, &'a str, &'a mut f32, (f32, f32), f64, usize);
         let v: [Baris; 5] = [
-            ("Kontras", "Beda antara gelap dan terang", &mut n.contrast, (1.0, 0.0), 0.004, 3),
-            ("Pivot", "Tingkat terang yang tidak berubah saat kontras digeser", &mut n.pivot, (1.0, 0.0), 0.002, 3),
-            ("Saturasi", "Kepekatan warna. 50 = tidak berubah, 0 = hitam putih", &mut n.saturation, (50.0, 0.0), 0.2, 2),
-            ("Rona", "Putar semua warna. 50 = tidak berubah", &mut n.hue, (50.0, 50.0), 0.2, 2),
-            ("Camp. terang", "Campuran terang. 100 = roda warna tidak mengubah terang gambar", &mut n.lum_mix, (100.0, 0.0), 0.4, 2),
+            ("Tương phản", "Chênh lệch giữa tối và sáng", &mut n.contrast, (1.0, 0.0), 0.004, 3),
+            ("Pivot", "Mức sáng giữ nguyên khi đổi tương phản", &mut n.pivot, (1.0, 0.0), 0.002, 3),
+            ("Bão hòa", "Độ đậm màu. 50 = giữ nguyên, 0 = đen trắng", &mut n.saturation, (50.0, 0.0), 0.2, 2),
+            ("Sắc độ", "Xoay tất cả màu. 50 = giữ nguyên", &mut n.hue, (50.0, 50.0), 0.2, 2),
+            ("Trộn sáng", "Trộn độ sáng. 100 = bánh xe màu không làm đổi độ sáng hình", &mut n.lum_mix, (100.0, 0.0), 0.4, 2),
         ];
         let lebar = b.width() / 5.0;
         let sempit = lebar < 118.0;
@@ -1529,7 +1529,7 @@ impl App {
         for (i, (l, tip, x, tampil, laju, des)) in v.into_iter().enumerate() {
             let q = Rect::from_min_size(b.min + vec2(lebar * i as f32, 0.0), vec2(lebar, b.height()));
             let a = Rect::from_min_max(pos2(q.right() - if sempit { 42.0 } else { 48.0 }, q.center().y - 8.5), pos2(q.right() - 5.0, q.center().y + 8.5));
-            ui.painter().text(pos2(a.left() - 4.0, q.center().y), Align2::RIGHT_CENTER, if sempit { ["Kontras", "Pivot", "Satur.", "Rona", "Terang"][i] } else { l }, FontId::proportional(11.0), NETRAL.dim);
+            ui.painter().text(pos2(a.left() - 4.0, q.center().y), Align2::RIGHT_CENTER, if sempit { ["Tương phản", "Pivot", "Bão hòa", "Sắc độ", "Sáng"][i] } else { l }, FontId::proportional(11.0), NETRAL.dim);
             let (ch, end) = angka(ui, a, l, tip, x, tampil, laju, des);
             if ch {
                 ubah = Some(format!("utama-{l}"));
@@ -1546,7 +1546,7 @@ impl App {
 
     fn panel_tengah(&mut self, ui: &mut egui::Ui, r: Rect, cl: Option<&Clip>) {
         ui.painter().rect_filled(r, 0, NETRAL.panel);
-        let (a, isi) = kepala(ui, r, if self.warna.tengah == Tengah::Kurva { "Kurva" } else { "HSL" });
+        let (a, isi) = kepala(ui, r, if self.warna.tengah == Tengah::Kurva { "Đường cong" } else { "HSL" });
         let Some(cl) = cl else { return };
         let g = cl.grade.clone().unwrap_or_default();
         if self.warna.tengah == Tengah::Hsl {
@@ -1557,12 +1557,12 @@ impl App {
             return;
         }
         petak(ui, "ulang-kurva", Rect::from_min_max(pos2(a.right() - 28.0, a.top()), a.max), |ui| {
-            if ikon(ui, false, ic::ARROW_COUNTER_CLOCKWISE, "Atur ulang kurva", "Kembalikan kurva, kekuatannya, dan Soft Clip") {
+            if ikon(ui, false, ic::ARROW_COUNTER_CLOCKWISE, "Đặt lại đường cong", "Đặt lại đường cong, cường độ và Soft Clip") {
                 self.set_grade(cl.id, Grade { curves: Default::default(), curve_mix: [1.0; 4], soft_clip: Default::default(), ..g.clone() }, "kurva-ulang");
                 self.seal();
             }
         });
-        let isi = if self.warna.bantuan { self.petunjuk(ui, isi, "Kiri = bagian gelap, kanan = terang. Tarik garis ke atas untuk menerangkan. Klik dua kali pada titik untuk menghapusnya.") } else { isi };
+        let isi = if self.warna.bantuan { self.petunjuk(ui, isi, "Trái = vùng tối, phải = vùng sáng. Kéo đường lên để làm sáng. Nhấp đúp vào điểm để xóa.") } else { isi };
         let sisi = (isi.width() * 0.26).clamp(150.0, 200.0);
         let q = Rect::from_min_max(isi.min + vec2(6.0, 5.0), isi.max - vec2(sisi + 4.0, 5.0));
         self.kanvas_besar(ui, q, cl);
@@ -1591,19 +1591,19 @@ impl App {
         let ulang = |ui: &mut egui::Ui, b: Rect, nama: &str| {
             let q = Rect::from_center_size(pos2(b.right() - 6.0, b.center().y), vec2(14.0, 16.0));
             let resp = ui.interact(q, ui.scope_id().with(("ulang", nama)), Sense::click());
-            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Atur ulang {nama}")));
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Đặt lại {nama}")));
             ui.painter().text(q.center(), Align2::CENTER_CENTER, ic::ARROW_COUNTER_CLOCKWISE, FontId::proportional(12.0), if resp.hovered() || resp.has_focus() { NETRAL.text } else { NETRAL.dim });
-            resp.on_hover_text(format!("Atur ulang {nama}")).clicked()
+            resp.on_hover_text(format!("Đặt lại {nama}")).clicked()
         };
-        judul(ui, baris(0), "Edit");
+        judul(ui, baris(0), "Chỉnh");
         for i in 0..4 {
-            if kotak(ui, petak_kecil(baris(0), i), i, self.warna.saluran == i, format!("Kurva {}", SALURAN[i].1), &format!("Atur kurva {}", SALURAN[i].1)) {
+            if kotak(ui, petak_kecil(baris(0), i), i, self.warna.saluran == i, format!("Đường cong {}", SALURAN[i].1), &format!("Chỉnh đường cong {}", SALURAN[i].1)) {
                 self.warna.saluran = i;
             }
             let b = baris(i + 1);
-            let nama = format!("Kekuatan kurva {}", SALURAN[i].1);
+            let nama = format!("Cường độ đường cong {}", SALURAN[i].1);
             let (ch, end) = rel(ui, Rect::from_min_max(b.min, pos2(b.right() - 50.0, b.bottom())), &nama, &mut n.curve_mix[i], 0.0, 1.0, 1.0, SALURAN[i].2);
-            let (ch2, end2) = angka(ui, Rect::from_center_size(pos2(b.right() - 32.0, b.center().y), vec2(30.0, 16.0)), &format!("Angka {nama}"), &nama, &mut n.curve_mix[i], (100.0, 0.0), 0.5, 0);
+            let (ch2, end2) = angka(ui, Rect::from_center_size(pos2(b.right() - 32.0, b.center().y), vec2(30.0, 16.0)), &format!("Giá trị {nama}"), &nama, &mut n.curve_mix[i], (100.0, 0.0), 0.5, 0);
             if ulang(ui, b, &nama) {
                 n.curve_mix[i] = 1.0;
                 n.curves[i].clear();
@@ -1617,7 +1617,7 @@ impl App {
         let b = baris(6);
         judul(ui, b, "Soft Clip");
         for i in 0..3 {
-            if kotak(ui, petak_kecil(b, i + 1), i + 1, self.warna.lunak[i], format!("Soft Clip {}", SALURAN[i + 1].1), "Pilih warna yang ikut diatur") {
+            if kotak(ui, petak_kecil(b, i + 1), i + 1, self.warna.lunak[i], format!("Soft Clip {}", SALURAN[i + 1].1), "Chọn màu áp dụng") {
                 self.warna.lunak[i] = !self.warna.lunak[i];
                 if self.warna.lunak == [false; 3] {
                     self.warna.lunak[i] = true;
@@ -1630,7 +1630,7 @@ impl App {
         }
         let pertama = self.warna.lunak.iter().position(|x| *x).unwrap_or(0);
         let acuan = SoftClip::default();
-        for (i, (l, tip, lo, hi)) in [("Low", "Batas bagian paling gelap", 0.0, 0.45), ("Low Soft", "Kelembutan di batas gelap", 0.0, 1.0), ("High", "Batas bagian paling terang", 0.55, 1.0), ("High Soft", "Kelembutan di batas terang", 0.0, 1.0)].into_iter().enumerate() {
+        for (i, (l, tip, lo, hi)) in [("Low", "Ngưỡng vùng tối nhất", 0.0, 0.45), ("Low Soft", "Độ mềm ở ngưỡng tối", 0.0, 1.0), ("High", "Ngưỡng vùng sáng nhất", 0.55, 1.0), ("High Soft", "Độ mềm ở ngưỡng sáng", 0.0, 1.0)].into_iter().enumerate() {
             let b = baris(i + 7);
             let ambil = |s: &SoftClip| [s.low, s.low_soft, s.high, s.high_soft][i];
             ui.painter().text(b.left_center(), Align2::LEFT_CENTER, l, FontId::proportional(11.0), NETRAL.dim);
@@ -1704,12 +1704,12 @@ impl App {
         let mut tab = self.warna.tab_hp;
         egui::ScrollArea::horizontal().id_salt("tab-warna-hp").auto_shrink([false, true]).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
             ui.horizontal(|ui| {
-                if ui.button(format!("{} Mode biasa", ic::ARROW_LEFT)).clicked() {
+                if ui.button(format!("{} Chế độ thường", ic::ARROW_LEFT)).clicked() {
                     self.buka_warna(false);
                 }
-                for (i, l) in ["Roda", "Kurva", "Node", "Scopes", "HSL", "Dasar"].into_iter().enumerate() {
+                for (i, l) in ["Bánh xe", "Đường cong", "Điểm nút", "Scopes", "HSL", "Cơ bản"].into_iter().enumerate() {
                     let r = ui.add(egui::Button::selectable(tab == i, l));
-                    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, tab == i, format!("Warna {l}")));
+                    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, tab == i, format!("Màu {l}")));
                     if r.clicked() {
                         tab = i;
                     }
@@ -1718,7 +1718,7 @@ impl App {
         });
         self.warna.tab_hp = tab;
         if tab != 2 && simpul::semua(&asli.grade.clone().unwrap_or_default()).len() > 1 {
-            note(ui, &format!("Mengatur node {:02}. Pilih node lain di tab Node.", self.node_terpilih(asli)));
+            note(ui, &format!("Đang chỉnh nút {:02}. Chọn nút khác trong thẻ Điểm nút.", self.node_terpilih(asli)));
         }
         egui::ScrollArea::vertical().id_salt(("warna-hp", tab)).auto_shrink(false).show(ui, |ui| {
             theme::reveal(ui);
@@ -1736,14 +1736,14 @@ impl App {
                     let mut u = g.primaries;
                     let mut selesai = false;
                     let mut key = None;
-                    for (l, v, a, b) in [("Kontras", &mut u.contrast, 0.0, 2.0), ("Pivot", &mut u.pivot, 0.0, 1.0), ("Saturasi", &mut u.saturation, 0.0, 2.0), ("Rona", &mut u.hue, -1.0, 1.0), ("Campuran terang", &mut u.lum_mix, 0.0, 1.0)] {
+                    for (l, v, a, b) in [("Tương phản", &mut u.contrast, 0.0, 2.0), ("Pivot", &mut u.pivot, 0.0, 1.0), ("Bão hòa", &mut u.saturation, 0.0, 2.0), ("Sắc độ", &mut u.hue, -1.0, 1.0), ("Trộn sáng", &mut u.lum_mix, 0.0, 1.0)] {
                         let (ch, end) = row(ui, l, v, a..=b, Unit::Percent);
                         if ch {
                             key = Some(l);
                         }
                         selesai |= end;
                     }
-                    if ui.button("Atur ulang roda").clicked() {
+                    if ui.button("Đặt lại bánh xe").clicked() {
                         u = Utama::default();
                         (key, selesai) = (Some("ulang"), true);
                     }
@@ -1756,18 +1756,18 @@ impl App {
                 }
                 1 => {
                     let mut i = self.warna.saluran;
-                    segments(ui, &[(0, "Semua"), (1, "Merah"), (2, "Hijau"), (3, "Biru")], &mut i);
+                    segments(ui, &[(0, "Tất cả"), (1, "Đỏ"), (2, "Xanh lá"), (3, "Xanh dương")], &mut i);
                     self.warna.saluran = i;
                     let (k, _) = ui.allocate_exact_size(vec2(w, (w * 0.7).clamp(200.0, 320.0)), Sense::hover());
                     self.kanvas_besar(ui, k, &cl);
-                    note(ui, "Kiri = gelap, kanan = terang. Ketuk dua kali pada titik untuk menghapusnya.");
+                    note(ui, "Trái = tối, phải = sáng. Chạm đúp vào điểm để xóa.");
                     // Kurva bisa baru saja ditarik, jadi isinya dibaca ulang.
                     let kini = self.p.clip(asli.id).map(|c| self.klip_node(c)).and_then(|c| c.grade).unwrap_or_default();
                     let mut n = kini.clone();
-                    let mut selesai = row(ui, "Kekuatan kurva", &mut n.curve_mix[i], 0.0..=1.0, Unit::Percent).1;
+                    let mut selesai = row(ui, "Cường độ đường cong", &mut n.curve_mix[i], 0.0..=1.0, Unit::Percent).1;
                     ui.add_space(6.0);
                     ui.label(bold("Soft Clip"));
-                    note(ui, "Melembutkan batas paling gelap dan paling terang.");
+                    note(ui, "Làm mềm ngưỡng tối nhất và sáng nhất.");
                     let mut s = n.soft_clip[0];
                     for (l, v, a, b) in [("Low", &mut s.low, 0.0, 0.45), ("Low Soft", &mut s.low_soft, 0.0, 1.0), ("High", &mut s.high, 0.55, 1.0), ("High Soft", &mut s.high_soft, 0.0, 1.0)] {
                         selesai |= row(ui, l, v, a..=b, Unit::Percent).1;
@@ -1775,7 +1775,7 @@ impl App {
                     if s != kini.soft_clip[0] {
                         n.soft_clip = [s; 3];
                     }
-                    if ui.button("Atur ulang kurva").clicked() {
+                    if ui.button("Đặt lại đường cong").clicked() {
                         n = Grade { curves: Default::default(), curve_mix: [1.0; 4], soft_clip: Default::default(), ..n };
                         selesai = true;
                     }
@@ -1789,7 +1789,7 @@ impl App {
                 2 => {
                     let (k, _) = ui.allocate_exact_size(vec2(w, 280.0), Sense::hover());
                     petak(ui, "node-hp", k, |ui| self.panel_node(ui, k, Some(asli)));
-                    note(ui, "Tiap kotak adalah satu tahap koreksi. Tarik titik hijau untuk menyambung, tahan sebuah node untuk pilihan lainnya.");
+                    note(ui, "Mỗi ô là một bước chỉnh màu. Kéo chấm xanh lá để nối, nhấn giữ một nút để xem tùy chọn.");
                 }
                 3 => {
                     let mut j = self.warna.skop;
@@ -1803,15 +1803,15 @@ impl App {
             }
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                if ui.selectable_label(self.warna.sebelum, "Lihat sebelum koreksi").clicked() {
+                if ui.selectable_label(self.warna.sebelum, "Xem trước chỉnh màu").clicked() {
                     self.warna.sebelum = !self.warna.sebelum;
                 }
-                if ui.button("Salin warna").clicked() {
+                if ui.button("Sao chép màu").clicked() {
                     self.warna.salinan = Some(salinan(asli));
-                    self.say("Warna klip disalin. Pilih klip lain, lalu ketuk Tempel warna.");
+                    self.say("Đã sao chép màu clip. Chọn clip khác rồi chạm Dán màu.");
                 }
                 if let Some(set) = self.warna.salinan.clone()
-                    && ui.button("Tempel warna").clicked()
+                    && ui.button("Dán màu").clicked()
                 {
                     self.run(Command::SetClip { clip: asli.id, set });
                 }
@@ -1837,10 +1837,10 @@ impl App {
         });
         let isi = if self.warna.bantuan {
             let t = match self.warna.skop {
-                Jenis::Parade => "Sebaran merah, hijau, dan biru dari kiri ke kanan gambar. Bila tingginya sama, warnanya seimbang. 0 = hitam, 1023 = putih.",
-                Jenis::Waveform => "Tingkat terang dari kiri ke kanan gambar. 0 = hitam, 1023 = putih.",
-                Jenis::Histogram => "Banyaknya titik di tiap tingkat terang.",
-                Jenis::Vektor => "Arah = rona, jarak dari tengah = kepekatan. Kulit sebaiknya di dekat garis miring.",
+                Jenis::Parade => "Phân bố đỏ, xanh lá và xanh dương từ trái sang phải hình. Khi chiều cao bằng nhau, màu cân bằng. 0 = đen, 1023 = trắng.",
+                Jenis::Waveform => "Mức độ sáng từ trái sang phải hình. 0 = đen, 1023 = trắng.",
+                Jenis::Histogram => "Số lượng điểm ảnh ở mỗi mức sáng.",
+                Jenis::Vektor => "Hướng = sắc độ, khoảng cách từ tâm = độ bão hòa. Màu da nên nằm gần đường chéo.",
             };
             self.petunjuk(ui, isi, t)
         } else {
@@ -1854,10 +1854,10 @@ impl App {
         ui.painter().rect_filled(r, 0, NETRAL.bg);
         ui.painter().image(self.logo.id(), Rect::from_center_size(r.left_center() + vec2(18.0, 0.0), vec2(18.0, 18.0)), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         ui.painter().text(r.left_center() + vec2(32.0, 0.0), Align2::LEFT_CENTER, "CanCut", FontId::proportional(11.5), NETRAL.dim);
-        for (i, (g, l, tip)) in [(ic::SCISSORS, "Edit", "Kembali ke mode biasa"), (ic::PALETTE, "Warna", "Layar yang sedang dibuka"), (ic::EXPORT, "Ekspor", "Simpan video jadi (Ctrl+E)")].into_iter().enumerate() {
+        for (i, (g, l, tip)) in [(ic::SCISSORS, "Chỉnh sửa", "Quay lại chế độ thường"), (ic::PALETTE, "Màu sắc", "Màn hình đang mở"), (ic::EXPORT, "Xuất", "Lưu video hoàn chỉnh (Ctrl+E)")].into_iter().enumerate() {
             let q = Rect::from_center_size(r.center() + vec2((i as f32 - 1.0) * 92.0, 0.0), vec2(90.0, r.height()));
             let resp = ui.interact(q, ui.scope_id().with(("halaman", i)), Sense::click());
-            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, i == 1, format!("Halaman {l}")));
+            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, i == 1, format!("Trang {l}")));
             if i == 1 {
                 ui.painter().rect_filled(q, 0, Color32::BLACK);
                 ui.painter().hline(q.x_range(), q.top(), Stroke::new(1.5, NETRAL.accent));
@@ -1872,7 +1872,7 @@ impl App {
             }
         }
         petak(ui, "atur", Rect::from_min_max(pos2(r.right() - 34.0, r.top() + 3.0), r.max), |ui| {
-            if ikon(ui, false, ic::GEAR, "Pengaturan", "") {
+            if ikon(ui, false, ic::GEAR, "Cài đặt", "") {
                 self.show_settings = true;
             }
         });

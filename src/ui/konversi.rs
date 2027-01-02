@@ -57,7 +57,7 @@ impl App {
         let r = modal(ctx, "konversi").show(ctx, |ui| {
             super::theme::fit(ui, 470.0);
             let s = &mut self.konversi;
-            ui.heading(if s.shrink { "Perkecil video" } else { "Ubah format" });
+            ui.heading(if s.shrink { "Giảm dung lượng video" } else { "Chuyển đổi định dạng" });
             if let Some(r) = &s.run {
                 let done = r.done.lock().unwrap().clone();
                 egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
@@ -65,7 +65,7 @@ impl App {
                         match d {
                             Ok((f, a, b)) => {
                                 ui.label(RichText::new(format!("{} {}", ic::CHECK_CIRCLE, f.file_name().unwrap_or_default().to_string_lossy())).color(c.ok));
-                                ui.label(RichText::new(format!("{} menjadi {}", human(*a), human(*b))).color(c.dim).small());
+                                ui.label(RichText::new(format!("{} thành {}", human(*a), human(*b))).color(c.dim).small());
                             }
                             Err(e) => {
                                 ui.label(RichText::new(format!("{} {e}", ic::WARNING)).color(c.danger));
@@ -75,13 +75,13 @@ impl App {
                 });
                 if done.len() < r.count {
                     let k = r.progress.fraction();
-                    ui.label(format!("File {} dari {}", done.len() + 1, r.count));
+                    ui.label(format!("Tệp {} / {}", done.len() + 1, r.count));
                     ui.add(egui::ProgressBar::new(k).text(format!("{:.0}%", k * 100.0)));
                     ui.horizontal(|ui| {
-                        if ui.button("Batalkan").clicked() {
+                        if ui.button("Hủy bỏ").clicked() {
                             r.progress.cancel.store(true, Relaxed);
                         }
-                        if ui.button("Sembunyikan").on_hover_text("Tetap berjalan").clicked() {
+                        if ui.button("Ẩn").on_hover_text("Vẫn tiếp tục chạy").clicked() {
                             close = true;
                         }
                     });
@@ -90,36 +90,36 @@ impl App {
                     let last = done.iter().rev().find_map(|d| d.as_ref().ok()).map(|d| d.0.clone());
                     ui.horizontal(|ui| {
                         if let Some(f) = last {
-                            if ui.add(egui::Button::new(bold(if crate::sistem::PONSEL { "Buka" } else { "Buka folder" }).color(c.on_accent)).fill(c.accent)).clicked() {
+                            if ui.add(egui::Button::new(bold(if crate::sistem::PONSEL { "Mở" } else { "Mở thư mục" }).color(c.on_accent)).fill(c.accent)).clicked() {
                                 crate::sistem::reveal(&f.to_string_lossy());
                             }
                             #[cfg(target_os = "android")]
-                            if ui.button("Bagikan").clicked() {
+                            if ui.button("Chia sẻ").clicked() {
                                 crate::sistem::share(&f.to_string_lossy(), "");
                             }
                         }
-                        if ui.button("File lain").clicked() {
+                        if ui.button("Tệp khác").clicked() {
                             s.run = None;
                             s.files.clear();
                         }
-                        if ui.button("Tutup").clicked() {
+                        if ui.button("Đóng").clicked() {
                             close = true;
                         }
                     });
                 }
                 return;
             }
-            ui.label(RichText::new(if s.shrink { "Pilih ukuran paling besar; mutunya disesuaikan supaya pas. File asli tidak diubah." } else { "Video atau suara apa pun menjadi format lain. File asli tidak diubah." }).color(c.dim));
+            ui.label(RichText::new(if s.shrink { "Chọn dung lượng tối đa; chất lượng sẽ tự điều chỉnh cho vừa. Tệp gốc không bị thay đổi." } else { "Chuyển đổi mọi video hoặc âm thanh sang định dạng khác. Tệp gốc không bị thay đổi." }).color(c.dim));
             ui.horizontal(|ui| {
-                pick = ui.button(format!("{} Pilih file…", ic::FOLDER_OPEN)).clicked();
+                pick = ui.button(format!("{} Chọn tệp…", ic::FOLDER_OPEN)).clicked();
                 ui.add(egui::Label::new(match s.files.len() {
-                    0 => "Belum ada file".to_string(),
+                    0 => "Chưa có tệp nào".to_string(),
                     1 => s.files[0].file_name().unwrap_or_default().to_string_lossy().into_owned(),
-                    n => format!("{n} file"),
+                    n => format!("{n} tệp"),
                 }).truncate());
             });
             egui::Grid::new("atur-konversi").num_columns(2).spacing([16.0, 10.0]).show(ui, |ui| {
-                ui.label("Format");
+                ui.label("Định dạng");
                 egui::ComboBox::from_id_salt("format-hasil").width(170.0).selected_text(s.format.label()).show_ui(ui, |ui| {
                     for f in usable().iter().filter(|f| !s.shrink || !matches!(f, Format::Gif | Format::Wav | Format::Flac)) {
                         ui.selectable_value(&mut s.format, *f, f.label());
@@ -127,9 +127,9 @@ impl App {
                 });
                 ui.end_row();
                 if s.format.picture() {
-                    ui.label("Resolusi");
+                    ui.label("Độ phân giải");
                     ui.horizontal_wrapped(|ui| {
-                        ui.selectable_value(&mut s.short, None, if s.shrink { "Otomatis" } else { "Seperti asli" });
+                        ui.selectable_value(&mut s.short, None, if s.shrink { "Tự động" } else { "Giữ nguyên gốc" });
                         for (v, l) in [(1080, "1080p"), (720, "720p"), (480, "480p"), (360, "360p")] {
                             ui.selectable_value(&mut s.short, Some(v), l);
                         }
@@ -137,7 +137,7 @@ impl App {
                     ui.end_row();
                 }
                 if s.shrink {
-                    ui.label("Paling besar");
+                    ui.label("Tối đa");
                     ui.horizontal_wrapped(|ui| {
                         for (v, l) in LIMITS {
                             ui.selectable_value(&mut s.limit, Some(v), l);
@@ -150,17 +150,17 @@ impl App {
                     ui.end_row();
                 }
                 if !crate::sistem::PONSEL {
-                    ui.label("Simpan ke");
+                    ui.label("Lưu vào");
                     ui.horizontal(|ui| {
                         let at = s.dir.clone().or_else(|| s.files.first().and_then(|f| f.parent()).map(|p| p.to_path_buf()));
-                        ui.add(egui::Label::new(at.map_or("Folder yang sama".into(), |d| d.display().to_string())).truncate());
+                        ui.add(egui::Label::new(at.map_or("Cùng thư mục".into(), |d| d.display().to_string())).truncate());
                     });
                     ui.end_row();
                 }
             });
             ui.horizontal(|ui| {
-                start = ui.add_enabled(!s.files.is_empty(), egui::Button::new(bold(if s.shrink { "Perkecil" } else { "Ubah" }).color(c.on_accent)).fill(c.accent).min_size(vec2(120.0, 32.0))).clicked();
-                close |= ui.add(egui::Button::new("Batal").min_size(vec2(70.0, 32.0))).clicked();
+                start = ui.add_enabled(!s.files.is_empty(), egui::Button::new(bold(if s.shrink { "Giảm dung lượng" } else { "Chuyển đổi" }).color(c.on_accent)).fill(c.accent).min_size(vec2(120.0, 32.0))).clicked();
+                close |= ui.add(egui::Button::new("Hủy").min_size(vec2(70.0, 32.0))).clicked();
             });
         });
         if pick {
@@ -196,7 +196,7 @@ impl App {
                     let new = std::fs::metadata(&out)?.len();
                     Ok((PathBuf::from(crate::sistem::publish(&out)?), old, new))
                 }))
-                .unwrap_or_else(|_| Err(anyhow::anyhow!("Terjadi galat di dalam program")));
+                .unwrap_or_else(|_| Err(anyhow::anyhow!("Đã xảy ra lỗi trong chương trình")));
                 let name = f.file_name().unwrap_or_default().to_string_lossy().into_owned();
                 done.lock().unwrap().push(v.map_err(|e| format!("{name}: {e:#}")));
                 lib.ping();

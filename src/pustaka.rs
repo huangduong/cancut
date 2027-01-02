@@ -31,7 +31,7 @@ fn agent() -> ureq::Agent {
 pub fn search(words: &str, music: bool, page: u32) -> Result<(Vec<Hit>, u64)> {
     let words = words.trim();
     if words.is_empty() {
-        bail!("Tulis dulu apa yang dicari");
+        bail!("Hãy nhập nội dung cần tìm trước");
     }
     let mut r = agent()
         .get(API)
@@ -43,10 +43,10 @@ pub fn search(words: &str, music: bool, page: u32) -> Result<(Vec<Hit>, u64)> {
         .query(if music { "category" } else { "source" }, if music { "music" } else { "freesound" })
         .call()
         .map_err(|e| match e {
-            ureq::Error::StatusCode(429) => anyhow::anyhow!("Terlalu banyak pencarian. Coba lagi beberapa menit lagi."),
-            _ => anyhow::anyhow!("Pustaka daring tidak bisa dihubungi. Periksa internet."),
+            ureq::Error::StatusCode(429) => anyhow::anyhow!("Tìm kiếm quá nhiều. Hãy thử lại sau vài phút."),
+            _ => anyhow::anyhow!("Không thể kết nối tới thư viện trực tuyến. Hãy kiểm tra internet."),
         })?;
-    let j: serde_json::Value = r.body_mut().read_json().context("Jawaban pustaka daring tidak dikenal")?;
+    let j: serde_json::Value = r.body_mut().read_json().context("Phản hồi từ thư viện trực tuyến không xác định")?;
     Ok(parse(&j))
 }
 
@@ -62,14 +62,14 @@ pub fn parse(j: &serde_json::Value) -> (Vec<Hit>, u64) {
                     return None;
                 }
                 let license = match code.as_str() {
-                    "cc0" => "CC0 (bebas)".to_string(),
-                    "pdm" => "Domain publik".to_string(),
+                    "cc0" => "CC0 (miễn phí)".to_string(),
+                    "pdm" => "Miền công cộng".to_string(),
                     c => format!("CC {} {}", c.to_uppercase(), s(&x["license_version"])),
                 };
-                let title = Some(s(&x["title"])).filter(|t| !t.is_empty()).unwrap_or("Tanpa judul".into());
-                let creator = Some(s(&x["creator"])).filter(|t| !t.is_empty()).unwrap_or("Tanpa nama".into());
+                let title = Some(s(&x["title"])).filter(|t| !t.is_empty()).unwrap_or("Không có tiêu đề".into());
+                let creator = Some(s(&x["creator"])).filter(|t| !t.is_empty()).unwrap_or("Không rõ tên".into());
                 let page = s(&x["foreign_landing_url"]);
-                Some(Hit { credit: format!("\"{title}\" oleh {creator}, {license}, {page}"), title, creator, license, url, page, seconds: x["duration"].as_f64().unwrap_or(0.0) as f32 / 1000.0 })
+                Some(Hit { credit: format!("\"{title}\" của {creator}, {license}, {page}"), title, creator, license, url, page, seconds: x["duration"].as_f64().unwrap_or(0.0) as f32 / 1000.0 })
             })
             .collect()
     });
@@ -84,18 +84,18 @@ pub fn fetch(h: &Hit, dir: &Path, cancel: &AtomicBool, progress: &dyn Fn(f32)) -
     let out = dir.join(format!("{id}.audio"));
     if !out.exists() {
         let tmp = dir.join(format!("{id}.part"));
-        let r = agent().get(&h.url).call().map_err(|_| anyhow::anyhow!("Suara ini tidak bisa diunduh sekarang"))?;
+        let r = agent().get(&h.url).call().map_err(|_| anyhow::anyhow!("Hiện không thể tải âm thanh này"))?;
         let size = r.body().content_length();
         let mut b = r.into_body().into_reader();
         let mut f = std::fs::File::create(&tmp)?;
         let (mut buf, mut n) = (vec![0u8; 1 << 16], 0u64);
         loop {
-            let k = b.read(&mut buf).context("Unduhan terputus")?;
+            let k = b.read(&mut buf).context("Tải xuống bị gián đoạn")?;
             n += k as u64;
             if cancel.load(Relaxed) || n > MOST {
                 drop(f);
                 let _ = std::fs::remove_file(&tmp);
-                bail!("{}", if n > MOST { "Filenya terlalu besar" } else { "Dibatalkan" });
+                bail!("{}", if n > MOST { "Tệp quá lớn" } else { "Đã hủy" });
             }
             if k == 0 {
                 break;
@@ -108,7 +108,7 @@ pub fn fetch(h: &Hit, dir: &Path, cancel: &AtomicBool, progress: &dyn Fn(f32)) -
         // Yang bukan suara tidak disimpan.
         if !probe(&tmp).is_ok_and(|m| m.has_audio) {
             let _ = std::fs::remove_file(&tmp);
-            bail!("File yang diterima bukan suara");
+            bail!("Tệp nhận được không phải là âm thanh");
         }
         std::fs::rename(&tmp, &out)?;
     }
@@ -132,19 +132,19 @@ pub enum Rights {
 /// Periksa satu media bersuara. Kamera dan rekaman suara biasanya tidak punya keterangan lagu.
 pub fn rights(m: &Media, own: &[&Path]) -> (Rights, String) {
     if !m.credit.is_empty() {
-        return if m.credit.contains("CC0") || m.credit.contains("Domain publik") { (Rights::Own, m.credit.clone()) } else { (Rights::Credit, m.credit.clone()) };
+        return if m.credit.contains("CC0") || m.credit.contains("Miền công cộng") { (Rights::Own, m.credit.clone()) } else { (Rights::Credit, m.credit.clone()) };
     }
     let p = Path::new(&m.path);
     if own.iter().any(|d| p.starts_with(d)) {
-        return (Rights::Own, "Dibuat atau direkam di CanCut".into());
+        return (Rights::Own, "Được tạo hoặc ghi âm trong CanCut".into());
     }
     let tags = tags(p);
     let get = |k: &str| tags.iter().find(|t| t.0.eq_ignore_ascii_case(k)).map(|t| t.1.clone()).filter(|v| !v.trim().is_empty());
     let who = get("copyright").or_else(|| get("artist")).or_else(|| get("album_artist")).or_else(|| get("tsrc")).or_else(|| get("isrc")).or_else(|| get("publisher"));
     match (who, m.kind) {
-        (Some(w), _) => (Rights::Risk, format!("Filenya mencantumkan: {}{}", get("title").map_or(String::new(), |t| format!("{t}, ")), w)),
-        (None, MediaKind::Audio) => (Rights::Unknown, "File suara dari luar tanpa keterangan hak".into()),
-        (None, _) => (Rights::Unknown, "Suara bawaan video. Aman bila video ini rekamanmu sendiri".into()),
+        (Some(w), _) => (Rights::Risk, format!("Tệp có ghi nhận: {}{}", get("title").map_or(String::new(), |t| format!("{t}, ")), w)),
+        (None, MediaKind::Audio) => (Rights::Unknown, "Tệp âm thanh bên ngoài không có thông tin bản quyền".into()),
+        (None, _) => (Rights::Unknown, "Âm thanh có sẵn trong video. An toàn nếu video này do chính bạn quay".into()),
     }
 }
 /// Keterangan di dalam file (judul, artis, hak cipta).

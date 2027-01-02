@@ -20,7 +20,7 @@ const APLIKASI: &str = "10.1";
 const FORMAT: &str = "199.0.0";
 /// Folder CapCut tiruan untuk menguji; hanya dibaca versi pengembangan.
 pub const UJI: &str = "CANCUT_CAPCUT_UJI";
-const SARAN: &str = "Pakai \"Simpan paket cadangan\": isinya klip, suara, dan subtitle yang bisa diimpor sendiri.";
+const SARAN: &str = "Hãy dùng \"Lưu gói sao lưu\": gồm clip, âm thanh và phụ đề để bạn tự nhập.";
 
 pub fn versi_beta(v: &str) -> bool {
     v.contains("-beta")
@@ -51,14 +51,14 @@ pub struct Tujuan(PathBuf);
 pub fn siap(pangkal: &Path) -> Result<Tujuan> {
     let r = folder_draft(pangkal);
     if !r.join("root_meta_info.json").is_file() {
-        bail!("Folder proyek CapCut tidak ditemukan di tempat biasanya. Buka CapCut sekali lalu coba lagi.\n{SARAN}");
+        bail!("Không tìm thấy thư mục dự án CapCut ở vị trí mặc định. Hãy mở CapCut một lần rồi thử lại.\n{SARAN}");
     }
     let angka = |s: &str| s.split('.').map(|x| x.parse::<u32>().ok()).collect::<Option<Vec<_>>>().filter(|v| v.len() >= 2);
     let versi = std::fs::read_dir(pangkal.join("Apps")).into_iter().flatten().flatten().filter_map(|e| angka(&e.file_name().to_string_lossy())).max();
-    let Some(v) = versi else { bail!("Versi CapCut tidak diketahui, jadi pengirimannya tidak dilanjutkan.\n{SARAN}") };
+    let Some(v) = versi else { bail!("Không xác định được phiên bản CapCut nên không thể tiếp tục gửi.\n{SARAN}") };
     if format!("{}.{}", v[0], v[1]) != APLIKASI {
         let v: Vec<String> = v.iter().take(3).map(u32::to_string).collect();
-        bail!("CapCut di komputer ini versi {}, sedangkan pengiriman baru dikenal untuk versi {APLIKASI}.\n{SARAN}", v.join("."));
+        bail!("CapCut trên máy tính này là phiên bản {}, trong khi tính năng gửi mới chỉ hỗ trợ phiên bản {APLIKASI}.\n{SARAN}", v.join("."));
     }
     // Proyek yang terakhir disimpan menunjukkan format yang benar-benar dipakai, kecuali bila asalnya CapCut yang lebih lama.
     let terbaru = std::fs::read_dir(&r)?.flatten().map(|e| e.path().join("draft_content.json")).filter_map(|f| Some((f.metadata().ok()?.modified().ok()?, f))).max();
@@ -66,7 +66,7 @@ pub fn siap(pangkal: &Path) -> Result<Tujuan> {
         let j: Option<Value> = std::fs::read(&f).ok().and_then(|b| serde_json::from_slice(&b).ok());
         let kenal = j.is_some_and(|j| j["new_version"] == FORMAT || j["last_modified_platform"]["app_version"].as_str().and_then(angka).is_some_and(|x| x[..2] < v[..2]));
         if !kenal {
-            bail!("CapCut di komputer ini menyimpan proyek dengan format yang belum dikenal.\n{SARAN}");
+            bail!("CapCut trên máy tính này lưu dự án theo định dạng chưa được hỗ trợ.\n{SARAN}");
         }
     }
     Ok(Tujuan(r))
@@ -104,13 +104,13 @@ pub fn ringkas(asli: &Project) -> (Vec<String>, Vec<String>) {
     }
     let mut ya = vec![];
     if klip > 0 {
-        ya.push(format!("{klip} klip video dan foto: potongan, urutan, kecepatan, volume, posisi, skala, dan rotasi"));
+        ya.push(format!("{klip} clip video và ảnh: đoạn cắt, thứ tự, tốc độ, âm lượng, vị trí, tỷ lệ và xoay"));
     }
     if teks > 0 {
-        ya.push(format!("{teks} teks dan subtitle: isi, waktu, letak, warna, dan ukuran kira-kira"));
+        ya.push(format!("{teks} văn bản và phụ đề: nội dung, thời gian, vị trí, màu sắc và kích thước ước tính"));
     }
     if suara > 0 {
-        ya.push(format!("{suara} musik dan suara: potongan, waktu, kecepatan, dan volume"));
+        ya.push(format!("{suara} nhạc và âm thanh: đoạn cắt, thời gian, tốc độ và âm lượng"));
     }
     let semua: Vec<&Clip> = p.clips().collect();
     let mut tidak = vec![];
@@ -121,35 +121,35 @@ pub fn ringkas(asli: &Project) -> (Vec<String>, Vec<String>) {
         }
     };
     let gaya = |c: &Clip, f: &dyn Fn(&TextStyle) -> bool| c.text().is_some_and(f);
-    catat("Efek", &|c| !c.fx.is_empty());
-    catat("Filter dan LUT", &|c| c.filter.is_some() || c.lut.is_some());
-    catat("Pengaturan warna", &|c| c.color != ColorAdj::default() || c.grade.is_some());
-    catat("Transisi", &|c| c.transition.is_some());
-    catat("Animasi masuk, keluar, dan berulang", &|c| c.anim_in.is_some() || c.anim_out.is_some() || c.anim_loop.is_some());
-    catat("Gerak keyframe (yang dibawa nilai di awal klip)", &|c| c.keys.values().any(|k| !k.is_empty()));
-    catat("Fade gambar dan suara", &|c| c.fade_in + c.fade_out + c.video_fade_in + c.video_fade_out > 0);
-    catat("Kurva kecepatan (menjadi kecepatan rata-rata)", &|c| matches!(c.speed, Speed::Ramp(_)));
-    catat("Hapus latar, masker, dan mode campuran", &|c| c.remove_bg || c.chroma.is_some() || c.mask.is_some() || c.cutout.is_some() || c.bg_blur > 0.0 || c.blend != Blend::Normal);
-    catat("Retouch, bentuk tubuh, dan cahaya", &|c| c.skin > 0.0 || c.skin_bright != 0.0 || c.skin_tone != 0.0 || c.figure != Default::default() || c.relight.is_some());
-    catat("Stabilisasi, buram gerak, dan redam noise gambar", &|c| c.stabilize > 0.0 || c.motion_blur > 0.0 || c.denoise_video > 0.0);
-    catat("Pengubah dan pembersih suara", &|c| c.sound != Default::default() || c.denoise_audio);
-    catat("Mengikuti pelacakan gerak", &|c| c.follow.is_some());
-    catat("Lapisan penyesuaian", &|c| c.content == Content::Adjust);
-    catat("Jenis huruf (CapCut memakai huruf bawaannya)", &|c| c.text().is_some());
-    catat("Bayangan, neon, gradasi, sorotan kata, dan balon teks", &|c| gaya(c, &|s| s.shadow || s.glow.is_some() || s.gradient.is_some() || s.highlight.is_some() || s.bubble.is_some() || s.spacing != 0.0));
+    catat("Hiệu ứng", &|c| !c.fx.is_empty());
+    catat("Bộ lọc và LUT", &|c| c.filter.is_some() || c.lut.is_some());
+    catat("Điều chỉnh màu", &|c| c.color != ColorAdj::default() || c.grade.is_some());
+    catat("Chuyển cảnh", &|c| c.transition.is_some());
+    catat("Hoạt ảnh vào, ra và lặp lại", &|c| c.anim_in.is_some() || c.anim_out.is_some() || c.anim_loop.is_some());
+    catat("Chuyển động keyframe (chỉ giữ giá trị đầu clip)", &|c| c.keys.values().any(|k| !k.is_empty()));
+    catat("Mờ dần hình ảnh và âm thanh", &|c| c.fade_in + c.fade_out + c.video_fade_in + c.video_fade_out > 0);
+    catat("Đường cong tốc độ (chuyển thành tốc độ trung bình)", &|c| matches!(c.speed, Speed::Ramp(_)));
+    catat("Xóa nền, mặt nạ và chế độ hòa trộn", &|c| c.remove_bg || c.chroma.is_some() || c.mask.is_some() || c.cutout.is_some() || c.bg_blur > 0.0 || c.blend != Blend::Normal);
+    catat("Làm đẹp, dáng người và ánh sáng", &|c| c.skin > 0.0 || c.skin_bright != 0.0 || c.skin_tone != 0.0 || c.figure != Default::default() || c.relight.is_some());
+    catat("Chống rung, nhòe chuyển động và khử nhiễu hình", &|c| c.stabilize > 0.0 || c.motion_blur > 0.0 || c.denoise_video > 0.0);
+    catat("Biến đổi và làm sạch giọng nói", &|c| c.sound != Default::default() || c.denoise_audio);
+    catat("Theo dõi chuyển động", &|c| c.follow.is_some());
+    catat("Lớp điều chỉnh", &|c| c.content == Content::Adjust);
+    catat("Phông chữ (CapCut dùng phông mặc định)", &|c| c.text().is_some());
+    catat("Bóng đổ, phát sáng, chuyển màu, tô sáng từ và khung bóng thoại", &|c| gaya(c, &|s| s.shadow || s.glow.is_some() || s.gradient.is_some() || s.highlight.is_some() || s.bubble.is_some() || s.spacing != 0.0));
     if gagal > 0 {
-        tidak.push(format!("Klip gabungan yang kecepatannya diubah ({gagal} klip)"));
+        tidak.push(format!("Clip nhóm đã đổi tốc độ ({gagal} clip)"));
     }
     if asli.clips().any(|c| matches!(c.content, Content::Group(_)) && *c != Clip { transform: Transform::default(), ..c.clone() }) {
-        tidak.push("Letak dan ukuran klip gabungan sebagai satu kesatuan".into());
+        tidak.push("Vị trí và kích thước của clip nhóm như một khối thống nhất".into());
     }
     if asli.background != [0; 3] || asli.background_blur > 0.0 {
-        tidak.push("Warna dan buram latar kanvas".into());
+        tidak.push("Màu nền và độ mờ nền canvas".into());
     }
     if let Some(t) = p.tracks.iter().find(|t| t.kind == TrackKind::Video && !t.clips.is_empty())
         && t.clips.iter().scan(0, |a, c| Some(c.start - std::mem::replace(a, c.end()))).any(|x| x > p.frame_ticks())
     {
-        tidak.push("Celah di track utama mungkin dirapatkan oleh CapCut".into());
+        tidak.push("Khoảng trống trên track chính có thể bị CapCut tự khép lại".into());
     }
     (ya, tidak)
 }
@@ -163,7 +163,7 @@ fn us(t: Ticks) -> i64 {
 fn uuid() -> Result<String> {
     use ring::rand::SecureRandom;
     let mut b = [0u8; 16];
-    ring::rand::SystemRandom::new().fill(&mut b).ok().context("Bilangan acak tidak tersedia")?;
+    ring::rand::SystemRandom::new().fill(&mut b).ok().context("Không tạo được số ngẫu nhiên")?;
     (b[6], b[8]) = (b[6] & 0x0f | 0x40, b[8] & 0x3f | 0x80);
     let h: String = b.iter().map(|x| format!("{x:02x}")).collect();
     Ok(format!("{}-{}-{}-{}-{}", &h[..8], &h[8..12], &h[12..16], &h[16..20], &h[20..]))
@@ -175,7 +175,7 @@ fn garis(p: &Path) -> String {
 fn nama_baru(dir: &Path, nama: &str, akhiran: &str) -> (String, PathBuf) {
     let v: String = nama.chars().map(|c| if "<>:\"/\\|?*".contains(c) || c.is_control() { '-' } else { c }).take(60).collect();
     let v = v.trim_matches(|c: char| c == '.' || c.is_whitespace());
-    let dasar = format!("{} {akhiran}", if v.is_empty() { "Proyek" } else { v });
+    let dasar = format!("{} {akhiran}", if v.is_empty() { "Dự án" } else { v });
     (1..).map(|i| if i == 1 { dasar.clone() } else { format!("{dasar} {i}") }).map(|n| (n.clone(), dir.join(n))).find(|x| std::fs::symlink_metadata(&x.1).is_err()).unwrap()
 }
 /// Folder yang dibuat di sini dan belum jadi; terhapus sendiri bila gagal di tengah.
@@ -183,7 +183,7 @@ struct Sementara(Option<PathBuf>);
 impl Sementara {
     fn baru(dir: &Path) -> Result<Sementara> {
         let d = dir.join(format!(".cancut-{}", crate::store::new_id()));
-        std::fs::create_dir(&d).context("Folder tujuan tidak bisa ditulis")?;
+        std::fs::create_dir(&d).context("Không thể ghi vào thư mục đích")?;
         Ok(Sementara(Some(d)))
     }
     fn di(&self) -> &Path {
@@ -192,9 +192,9 @@ impl Sementara {
     /// Pasang dengan nama akhirnya. Folder yang sudah ada tidak pernah ditimpa.
     fn jadi(mut self, ke: &Path) -> Result<()> {
         if std::fs::symlink_metadata(ke).is_ok() {
-            bail!("Folder dengan nama itu baru saja dibuat program lain. Coba lagi.");
+            bail!("Thư mục có tên đó vừa được chương trình khác tạo ra. Vui lòng thử lại.");
         }
-        std::fs::rename(self.di(), ke).context("Folder hasil tidak bisa diberi nama")?;
+        std::fs::rename(self.di(), ke).context("Không thể đổi tên thư mục kết quả")?;
         self.0 = None;
         Ok(())
     }
@@ -209,10 +209,10 @@ impl Drop for Sementara {
 fn cek_media(p: &Project) -> Result<()> {
     let hilang = p.media.iter().filter(|m| p.clips().any(|c| c.media_id() == Some(m.id)) && !Path::new(&m.path).is_file()).count();
     if hilang > 0 {
-        bail!("{hilang} file media tidak ditemukan. Hubungkan ulang dulu di tab Media.");
+        bail!("Không tìm thấy {hilang} tệp phương tiện. Hãy liên kết lại trong tab Phương tiện.");
     }
     if p.clips().next().is_none() {
-        bail!("Timeline masih kosong");
+        bail!("Dòng thời gian đang trống");
     }
     Ok(())
 }
@@ -372,11 +372,11 @@ fn isi_draft(p: &Project, id: &str, lokasi: HashMap<u64, String>) -> Result<Valu
 pub fn kirim(asli: &Project, ke: &Tujuan, milik: &[PathBuf]) -> Result<PathBuf> {
     let akar = &ke.0;
     if cfg!(debug_assertions) && sungguhan().is_some_and(|s| akar.starts_with(s)) {
-        bail!("Versi pengembangan hanya boleh menulis ke folder uji");
+        bail!("Bản phát triển chỉ được ghi vào thư mục thử nghiệm");
     }
     cek_media(asli)?;
     let (p, _) = urai(asli);
-    let (nama, tujuan) = nama_baru(akar, &p.name, "(dari CanCut)");
+    let (nama, tujuan) = nama_baru(akar, &p.name, "(từ CanCut)");
     let tmp = Sementara::baru(akar)?;
     let di = tmp.di().to_path_buf();
     let mut lokasi = HashMap::new();
@@ -385,7 +385,7 @@ pub fn kirim(asli: &Project, ke: &Tujuan, milik: &[PathBuf]) -> Result<PathBuf> 
         let f = if milik.iter().any(|d| f.starts_with(d)) {
             let n = format!("{}-{}", m.id, f.file_name().unwrap_or_default().to_string_lossy());
             std::fs::create_dir_all(di.join("Resources/CanCut"))?;
-            std::fs::copy(f, di.join("Resources/CanCut").join(&n)).context("Media buatan CanCut tidak bisa disalin")?;
+            std::fs::copy(f, di.join("Resources/CanCut").join(&n)).context("Không thể sao chép phương tiện do CanCut tạo")?;
             tujuan.join("Resources").join("CanCut").join(n)
         } else {
             f.to_path_buf()
@@ -439,8 +439,8 @@ fn meta(nama: &str, tujuan: &Path, akar: &Path, kini: i64, lama: i64) -> Result<
 pub fn paket(asli: &Project, lib: &Arc<Library>, dir: &Path, pr: &Progress) -> Result<PathBuf> {
     cek_media(asli)?;
     let (p, _) = urai(asli);
-    std::fs::create_dir_all(dir).context("Folder tujuan tidak bisa dipakai")?;
-    let (_, tujuan) = nama_baru(dir, &p.name, "(paket)");
+    std::fs::create_dir_all(dir).context("Không thể dùng thư mục đích")?;
+    let (_, tujuan) = nama_baru(dir, &p.name, "(gói)");
     let tmp = Sementara::baru(dir)?;
     let di = tmp.di().to_path_buf();
     let mut klip: Vec<(usize, &Clip, &Media)> = p.tracks.iter().filter(|t| t.kind != TrackKind::Audio).enumerate().flat_map(|(i, t)| t.clips.iter().map(move |c| (i, c))).filter_map(|(i, c)| Some((i, c, p.media(c.media_id()?)?))).collect();
@@ -451,9 +451,9 @@ pub fn paket(asli: &Project, lib: &Arc<Library>, dir: &Path, pr: &Progress) -> R
     let jam = |t: Ticks| format!("{:02}:{:05.2}", t / TPS / 60, secs(t % (60 * TPS)));
     for (n, (i, c, m)) in klip.iter().enumerate() {
         if pr.cancel.load(Relaxed) {
-            bail!("Dibatalkan");
+            bail!("Đã hủy");
         }
-        *pr.stage.lock().unwrap() = format!("Memotong klip {} dari {}", n + 1, klip.len());
+        *pr.stage.lock().unwrap() = format!("Đang cắt clip {} / {}", n + 1, klip.len());
         std::fs::create_dir_all(di.join("klip"))?;
         let stem = Path::new(&m.name).file_stem().unwrap_or_default().to_string_lossy().chars().map(|c| if "<>:\"/\\|?*%".contains(c) || c.is_control() { '-' } else { c }).take(50).collect::<String>();
         let foto = m.kind == MediaKind::Image;
@@ -465,7 +465,7 @@ pub fn paket(asli: &Project, lib: &Arc<Library>, dir: &Path, pr: &Progress) -> R
         } else {
             potong(c, m, &f, pr)?;
         }
-        daftar += &format!("{} sampai {}  lapisan {}  klip/{nama}\r\n", jam(c.start), jam(c.end()), i + 1);
+        daftar += &format!("{} đến {}  lớp {}  klip/{nama}\r\n", jam(c.start), jam(c.end()), i + 1);
         pr.done.store(n as u64 + 1, Relaxed);
     }
     // Suara tiap klip video sudah ada di filenya; ini gabungan semuanya, seperti yang terdengar di CanCut.
@@ -490,12 +490,12 @@ pub fn paket(asli: &Project, lib: &Arc<Library>, dir: &Path, pr: &Progress) -> R
     }
     let (_, tidak) = ringkas(asli);
     let baca = format!(
-        "Paket cadangan dari CanCut\r\n\r\nCara memakainya di CapCut atau editor lain:\r\n1. Impor semua file di folder klip, lalu taruh menurut daftar di bawah.\r\n2. Impor suara.wav dan taruh di detik 0. Isinya semua suara yang sudah digabung, jadi bisukan suara klip supaya tidak terdengar dua kali.\r\n3. Impor subtitle.srt dan judul.srt lewat menu impor teks.\r\n\r\nLetak klip (mulai sampai selesai, lapisan dari bawah):\r\n{daftar}\r\nTidak ikut di paket ini: posisi dan ukuran klip.\r\n{}",
+        "Gói sao lưu từ CanCut\r\n\r\nCách dùng trong CapCut hoặc trình dựng khác:\r\n1. Nhập tất cả tệp trong thư mục klip, sau đó sắp xếp theo danh sách bên dưới.\r\n2. Nhập suara.wav và đặt ở giây 0. Tệp này gồm toàn bộ âm thanh đã trộn, hãy tắt tiếng của các clip để tránh nghe lặp hai lần.\r\n3. Nhập subtitle.srt và judul.srt qua menu nhập văn bản.\r\n\r\nVị trí clip (bắt đầu đến kết thúc, lớp từ dưới lên):\r\n{daftar}\r\nKhông bao gồm trong gói này: vị trí và kích thước của clip.\r\n{}",
         tidak.iter().map(|x| format!("- {x}\r\n")).collect::<String>()
     );
     std::fs::write(di.join("BACA SAYA.txt"), baca)?;
     if pr.cancel.load(Relaxed) {
-        bail!("Dibatalkan");
+        bail!("Đã hủy");
     }
     tmp.jadi(&tujuan)?;
     Ok(tujuan)
@@ -518,5 +518,5 @@ fn potong(c: &Clip, m: &Media, f: &Path, pr: &Progress) -> Result<()> {
         x.args(["-af", &v.join(",")]);
     }
     x.args(["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-movflags", "+faststart", "-t", &format!("{:.6}", secs(c.duration()))]).arg(f);
-    run_stream(x, &pr.cancel, |_| Ok(())).with_context(|| format!("Klip dari \"{}\" tidak bisa dipotong", m.name))
+    run_stream(x, &pr.cancel, |_| Ok(())).with_context(|| format!("Không thể cắt clip từ \"{}\"", m.name))
 }

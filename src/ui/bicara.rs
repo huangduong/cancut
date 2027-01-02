@@ -42,7 +42,7 @@ impl App {
         }
         let Some(mesin) = Gemini::tersimpan() else {
             self.bicara.ada_kunci = Some(false);
-            self.fail("API key Gemini belum dipasang. Pasang di Audio, Teks jadi suara.");
+            self.fail("Chưa gắn API key Gemini. Hãy thiết lập trong mục Âm thanh → Văn bản thành giọng nói.");
             return None;
         };
         if !self.settings.gemini_setuju {
@@ -69,7 +69,7 @@ impl App {
     /// Suara perangkat atau Gemini; mengembalikan benar bila Gemini yang dipakai.
     fn pilih_sumber(&mut self, ui: &mut egui::Ui) -> bool {
         let mut g = self.pakai_gemini();
-        if segments(ui, &[(false, &format!("Suara {}", crate::sistem::NAMA)), (true, "Suara Gemini (AI)")], &mut g) {
+        if segments(ui, &[(false, &format!("Giọng {}", crate::sistem::NAMA)), (true, "Giọng Gemini (AI)")], &mut g) {
             self.settings.sumber_suara = if g { "gemini" } else { "perangkat" }.into();
             self.save_settings();
         }
@@ -81,8 +81,8 @@ impl App {
             return self.voice_picker(ui);
         }
         if !self.ada_kunci_suara() {
-            ui.label("Suara Gemini memakai API key Google Anda sendiri.");
-            if wide(ui, true, "Pasang API key Gemini") {
+            ui.label("Giọng Gemini sử dụng API key Google của riêng bạn.");
+            if wide(ui, true, "Gắn API key Gemini") {
                 self.tab = Tab::Audio;
                 self.sub.insert(Tab::Audio, 4);
                 self.sheet = Some(Sheet::Tools);
@@ -104,32 +104,32 @@ impl App {
                 }
                 self.pilih_gemini(ui);
             } else {
-                ui.label(RichText::new(format!("Dibacakan oleh suara {} di {} ini.", crate::sistem::NAMA, crate::sistem::PERANGKAT)).color(c.dim).small());
+                ui.label(RichText::new(format!("Đọc bằng giọng {} trên {} này.", crate::sistem::NAMA, crate::sistem::PERANGKAT)).color(c.dim).small());
             }
             // Teks panjang bergulir di kotaknya sendiri, supaya tombol di bawahnya tetap dekat.
             egui::ScrollArea::vertical().id_salt("kotak-suara").max_height(140.0).show(ui, |ui| {
-                let r = ui.add(egui::TextEdit::multiline(&mut self.speech.text).desired_rows(4).desired_width(f32::INFINITY).hint_text("Tulis kalimat yang dibacakan"));
-                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Kalimat yang dibacakan"));
+                let r = ui.add(egui::TextEdit::multiline(&mut self.speech.text).desired_rows(4).desired_width(f32::INFINITY).hint_text("Nhập câu cần đọc"));
+                r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Câu cần đọc"));
             });
             let ok = g || self.voice_picker(ui);
             if g {
                 self.tempo_bicara(ui);
             }
-            if wide(ui, ok && !self.speech.text.trim().is_empty(), "Buat suara") {
+            if wide(ui, ok && !self.speech.text.trim().is_empty(), "Tạo giọng nói") {
                 self.speak(vec![(self.playhead, None, self.speech.text.clone())]);
             }
             let subs = self.baris_ucapan();
             if !subs.is_empty() {
-                let nama = if g { format!("Bacakan semua subtitle ({} permintaan)", gemini::kelompok(&subs).len()) } else { "Bacakan semua subtitle".into() };
+                let nama = if g { format!("Đọc toàn bộ phụ đề ({} yêu cầu)", gemini::kelompok(&subs).len()) } else { "Đọc toàn bộ phụ đề".into() };
                 if ui.add_enabled(ok, egui::Button::new(nama)).clicked() {
                     self.speak(subs);
                 }
             }
             if g {
-                ui.label(RichText::new("Teks dikirim ke Google memakai API key Anda. Suara yang sudah jadi disimpan di perangkat ini dan tidak diminta ulang.").color(c.dim).small());
+                ui.label(RichText::new("Văn bản sẽ được gửi tới Google bằng API key của bạn. Âm thanh đã tạo được lưu trên thiết bị này và không bị yêu cầu lại.").color(c.dim).small());
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("{} API key Gemini tersimpan", ic::CHECK)).color(c.ok).small());
-                    if ui.small_button("Hapus kunci").clicked() {
+                    ui.label(RichText::new(format!("{} Đã lưu API key Gemini", ic::CHECK)).color(c.ok).small());
+                    if ui.small_button("Xóa khóa").clicked() {
                         match gemini::hapus_kunci() {
                             Ok(()) => self.bicara.ada_kunci = Some(false),
                             Err(e) => self.fail(format!("{e:#}")),
@@ -143,22 +143,22 @@ impl App {
     /// Langkah 1 dan 2: ambil kunci di browser, lalu tempel.
     fn pasang_kunci(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui.ctx());
-        ui.label("Suara Gemini memakai API key Google Anda sendiri. Kunci ini terpisah dari kunci Agent AI.");
+        ui.label("Giọng Gemini sử dụng API key Google của riêng bạn. Khóa này tách biệt với khóa của AI Agent.");
         ui.add_space(4.0);
-        ui.label(bold("1. Buka Google AI Studio, buat kunci, lalu salin"));
-        if ui.add_sized([ui.available_width(), 34.0], egui::Button::new(format!("{} Ambil API key gratis", ic::ARROW_SQUARE_OUT))).clicked()
+        ui.label(bold("1. Mở Google AI Studio, tạo khóa rồi sao chép"));
+        if ui.add_sized([ui.available_width(), 34.0], egui::Button::new(format!("{} Lấy API key miễn phí", ic::ARROW_SQUARE_OUT))).clicked()
             && let Err(e) = crate::sistem::browse(gemini::HALAMAN_KUNCI)
         {
             self.fail(format!("{e:#}"));
         }
         ui.add_space(4.0);
-        ui.label(bold("2. Kembali ke sini, lalu tekan Tempel"));
+        ui.label(bold("2. Quay lại đây rồi nhấn Dán"));
         if self.bicara.memeriksa {
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label("Memeriksa kunci ke Google…");
+                ui.label("Đang kiểm tra khóa với Google…");
             });
-        } else if wide(ui, true, "Tempel") {
+        } else if wide(ui, true, "Dán") {
             match crate::sistem::papan_klip(ui.ctx()) {
                 Ok(Some(t)) => self.periksa_kunci(t),
                 // Isinya datang sebagai kejadian tempel sesaat lagi.
@@ -179,24 +179,24 @@ impl App {
                 self.periksa_kunci(s);
             } else if ui.input(|i| i.time) - t > TUNGGU {
                 self.bicara.tempel = None;
-                self.fail("Tidak ada teks di papan klip. Salin dulu kuncinya di Google AI Studio.");
+                self.fail("Không có văn bản trong bộ nhớ tạm. Hãy sao chép khóa trong Google AI Studio trước.");
             } else {
                 ui.ctx().request_repaint();
             }
         }
-        ui.label(RichText::new(format!("Papan klip hanya dibaca saat Tempel ditekan. Kunci disimpan terenkripsi oleh {}, bukan di file proyek.", crate::sistem::NAMA)).color(c.dim).small());
+        ui.label(RichText::new(format!("Bộ nhớ tạm chỉ được đọc khi nhấn Dán. Khóa được {} lưu trữ mã hóa, không nằm trong tệp dự án.", crate::sistem::NAMA)).color(c.dim).small());
         self.syarat(ui);
     }
     fn periksa_kunci(&mut self, s: String) {
         self.bicara.memeriksa = true;
-        self.background("Memeriksa API key".into(), move |_, j| Gemini::pasang(&s, &j.cancel), Msg::KunciSuara);
+        self.background("Đang kiểm tra API key".into(), move |_, j| Gemini::pasang(&s, &j.cancel), Msg::KunciSuara);
     }
     pub(crate) fn kunci_diperiksa(&mut self, r: Result<(), String>) {
         self.bicara.memeriksa = false;
         match r {
             Ok(()) => {
                 self.bicara.ada_kunci = Some(true);
-                self.say("API key diterima");
+                self.say("API key hợp lệ");
             }
             Err(e) => self.fail(e),
         }
@@ -213,13 +213,13 @@ impl App {
                     ui.selectable_value(&mut suara, s.0, tampil(s));
                 }
             });
-            r.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Pilihan suara"));
+            r.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Chọn giọng nói"));
             match self.sounds.now.as_ref().filter(|n| n.0 == kunci).map(|n| n.1.is_some()) {
                 Some(false) => {
                     ui.add_sized(super::theme::finger(ui), egui::Spinner::new().size(16.0));
                 }
                 bunyi => {
-                    let (ikon, nama) = if bunyi.is_some() { (ic::STOP, "Hentikan contoh") } else { (ic::PLAY, "Dengar contoh") };
+                    let (ikon, nama) = if bunyi.is_some() { (ic::STOP, "Dừng nghe thử") } else { (ic::PLAY, "Nghe thử") };
                     if icon_btn(ui, true, ikon, nama, "") {
                         self.contoh_gemini();
                     }
@@ -227,13 +227,13 @@ impl App {
             }
         });
         ui.horizontal(|ui| {
-            ui.label("Gaya");
+            ui.label("Phong cách");
             let r = egui::ComboBox::from_id_salt("gaya-gemini").width(ui.available_width() - 10.0).selected_text(gaya).show_ui(ui, |ui| {
                 for g in &gemini::GAYA {
                     ui.selectable_value(&mut gaya, g.0, g.0);
                 }
             });
-            r.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Gaya bicara"));
+            r.response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Phong cách đọc"));
         });
         if (suara, gaya) != dulu {
             (self.settings.gemini_suara, self.settings.gemini_gaya) = (suara.into(), gaya.into());
@@ -242,10 +242,10 @@ impl App {
     }
 
     fn syarat(&mut self, ui: &mut egui::Ui) {
-        ui.label("Teks yang dibacakan dikirim ke Google. Video, gambar, dan nama file tidak ikut.");
-        ui.label("Di paket gratis, Google boleh memakai teksnya untuk mengembangkan produknya, dan bisa dibaca orang. Jangan kirim hal rahasia.");
-        ui.label("Hanya untuk 18 tahun ke atas. Paket gratis tidak berlaku di Wilayah Ekonomi Eropa, Inggris, dan Swiss.");
-        if ui.link("Baca ketentuan Google").clicked()
+        ui.label("Văn bản cần đọc sẽ được gửi tới Google. Video, hình ảnh và tên tệp không được gửi đi.");
+        ui.label("Ở gói miễn phí, Google có thể dùng văn bản để cải thiện sản phẩm và có thể có người đọc kiểm duyệt. Không gửi thông tin bí mật.");
+        ui.label("Chỉ dành cho người từ 18 tuổi trở lên. Gói miễn phí không áp dụng tại EEA, Vương quốc Anh và Thụy Sĩ.");
+        if ui.link("Xem điều khoản Google").clicked()
             && let Err(e) = crate::sistem::browse(KETENTUAN)
         {
             self.fail(format!("{e:#}"));
@@ -256,12 +256,12 @@ impl App {
         let Some(tunda) = self.bicara.tunda.clone() else { return };
         modal(ctx, "izin-gemini").show(ctx, |ui| {
             super::theme::fit(ui, 420.0);
-            ui.heading("Kirim teks ke Google?");
+            ui.heading("Gửi văn bản tới Google?");
             self.syarat(ui);
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let c = pal(ui.ctx());
-                if ui.add(egui::Button::new(bold("Setuju dan lanjutkan").color(c.on_accent)).fill(c.accent)).clicked() {
+                if ui.add(egui::Button::new(bold("Đồng ý và tiếp tục").color(c.on_accent)).fill(c.accent)).clicked() {
                     self.bicara.tunda = None;
                     self.settings.gemini_setuju = true;
                     self.save_settings();
@@ -269,7 +269,7 @@ impl App {
                         Tunda::Ucap(v) => self.speak(v),
                         Tunda::Contoh => self.contoh_gemini(),
                     }
-                } else if ui.button("Batal").clicked() {
+                } else if ui.button("Hủy").clicked() {
                     self.bicara.tunda = None;
                 }
             });
@@ -284,11 +284,11 @@ pub(super) fn bacakan(dir: &std::path::Path, items: Vec<(Ticks, Option<Ticks>, S
     let mut out = vec![];
     for (i, (at, room, text)) in items.into_iter().enumerate() {
         if batal.load(std::sync::atomic::Ordering::Relaxed) {
-            anyhow::bail!("Dibatalkan");
+            anyhow::bail!("Đã hủy");
         }
         let ucap = |rate| {
             crate::tts::speak(dir, &text, by, rate, batal).map_err(|e| match by {
-                Sumber::Gemini { .. } if i > 0 => anyhow::anyhow!("{e:#} {i} dari {n} bagian sudah jadi; tekan lagi nanti untuk melanjutkan."),
+                Sumber::Gemini { .. } if i > 0 => anyhow::anyhow!("{e:#} Đã xong {i}/{n} đoạn; nhấn lại sau để tiếp tục."),
                 _ => e,
             })
         };

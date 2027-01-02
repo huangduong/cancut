@@ -55,12 +55,12 @@ impl App {
     /// Pasang keyframe di garis putar, atau hapus yang sudah ada di sana.
     pub(super) fn ubah_kunci(&mut self) {
         let Some(c) = self.klip_kunci().cloned() else {
-            self.fail("Pilih dulu klip di timeline yang ingin diberi keyframe.");
+            self.fail("Hãy chọn một clip trên dòng thời gian để gắn keyframe.");
             return;
         };
         let at = self.playhead;
         if !(c.start..=c.end()).contains(&at) {
-            self.fail("Letakkan garis putar di atas klip yang dipilih, lalu pasang keyframe.");
+            self.fail("Đặt đầu phát lên trên clip đã chọn rồi gắn keyframe.");
             return;
         }
         let ada = self.kunci_di_sini(&c);
@@ -69,7 +69,7 @@ impl App {
                 let (ease, bezier) = super::gerak_di(&c, *p, at);
                 Command::SetKeyframe { clip: c.id, prop: *p, at: secs(at), value: c.value(*p, at), ease, bezier }
             });
-            Command::Batch { label: "Pasang keyframe".into(), commands: commands.collect(), atomic: true }
+            Command::Batch { label: "Gắn keyframe".into(), commands: commands.collect(), atomic: true }
         } else {
             let mut commands: Vec<Command> = ada.iter().map(|p| Command::RemoveKeyframe { clip: c.id, prop: *p, at: Some(secs(at)) }).collect();
             // Keyframe terakhir dihapus: nilainya dipertahankan supaya gambarnya tidak melompat.
@@ -77,7 +77,7 @@ impl App {
             if !sisa.is_empty() {
                 commands.push(Command::SetClip { clip: c.id, set: dasar(&c, &sisa) });
             }
-            Command::Batch { label: "Hapus keyframe".into(), commands, atomic: true }
+            Command::Batch { label: "Xóa keyframe".into(), commands, atomic: true }
         };
         self.run(c1);
     }
@@ -99,11 +99,11 @@ impl App {
             if lebar_panah.is_some() {
                 ui.spacing_mut().button_padding.x = 0.0;
             }
-            if panah(ui, self.kunci_tetangga(false).is_some(), ic::CARET_LEFT, "Keyframe sebelumnya") {
+            if panah(ui, self.kunci_tetangga(false).is_some(), ic::CARET_LEFT, "Keyframe trước") {
                 self.lompat_kunci(false);
             }
             let (r, resp) = ui.allocate_exact_size(finger(ui), Sense::click());
-            let nama = if ada { "Hapus keyframe" } else { "Pasang keyframe" };
+            let nama = if ada { "Xóa keyframe" } else { "Gắn keyframe" };
             resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, ada, nama));
             if resp.hovered() || resp.has_focus() {
                 ui.painter().rect_filled(r, 6, c.hover);
@@ -117,10 +117,10 @@ impl App {
             if !ada {
                 ui.painter().line_segment([o - vec2(0.0, 3.0), o + vec2(0.0, 3.0)], tanda);
             }
-            if resp.on_hover_text(if ada { "Hapus keyframe di garis putar" } else { "Pasang keyframe di garis putar untuk klip terpilih. Geser garis putar, ubah letak atau ukurannya, dan geraknya jadi sendiri." }).clicked() {
+            if resp.on_hover_text(if ada { "Xóa keyframe tại đầu phát" } else { "Gắn keyframe tại đầu phát cho clip đang chọn. Di chuyển đầu phát, chỉnh vị trí hoặc kích thước để tự tạo chuyển động." }).clicked() {
                 self.ubah_kunci();
             }
-            if panah(ui, self.kunci_tetangga(true).is_some(), ic::CARET_RIGHT, "Keyframe berikutnya") {
+            if panah(ui, self.kunci_tetangga(true).is_some(), ic::CARET_RIGHT, "Keyframe tiếp theo") {
                 self.lompat_kunci(true);
             }
         });
@@ -131,7 +131,7 @@ impl App {
 pub(super) fn kurva_bebas(ui: &mut egui::Ui, b: Bezier) -> (Option<Bezier>, bool) {
     let c = pal(ui.ctx());
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 170.0), Sense::click_and_drag());
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Kurva gerak bebas"));
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Slider, true, "Đường cong chuyển động tự do"));
     let paint = ui.painter_at(r);
     paint.rect_filled(r, 6, c.bg);
     // Ruang di atas dan bawah untuk gerak yang melewati tujuan.

@@ -45,7 +45,7 @@ pub fn tanpa_lokasi(s: &str) -> String {
         let windows = batas && b[i].is_ascii_alphabetic() && b.get(i + 1) == Some(&':') && matches!(b.get(i + 2), Some('\\' | '/'));
         let lain = batas && (b[i] == '/' && b.get(i + 1).is_some_and(|c| c.is_alphanumeric()) || b[i] == '\\' && b.get(i + 1) == Some(&'\\'));
         if windows || lain {
-            out.push_str("(lokasi file)");
+            out.push_str("(đường dẫn tệp)");
             i += if windows { 3 } else { 2 };
             // Nama folder boleh berisi spasi, jadi lokasi baru dianggap habis di tanda yang tidak bisa menjadi bagiannya.
             while i < b.len() && !matches!(b[i], ':' | '"' | '\n' | '<' | '>' | '|') {
@@ -61,12 +61,12 @@ pub fn tanpa_lokasi(s: &str) -> String {
 
 fn nama(p: &Project, c: &Clip) -> String {
     match &c.content {
-        Content::Media(m) => p.media(*m).map_or("Klip".into(), |m| format!("Klip \"{}\"", m.name)),
+        Content::Media(m) => p.media(*m).map_or("Clip".into(), |m| format!("Clip \"{}\"", m.name)),
         // Isi teks sengaja tidak dikutip: subtitle berisi ucapan, dan izinnya diatur terpisah.
-        Content::Text(s) if s.subtitle => "Subtitle".into(),
-        Content::Text(_) => "Teks".into(),
-        Content::Adjust => "Lapisan penyesuaian".into(),
-        Content::Group(_) => "Klip gabungan".into(),
+        Content::Text(s) if s.subtitle => "Phụ đề".into(),
+        Content::Text(_) => "Văn bản".into(),
+        Content::Adjust => "Lớp điều chỉnh".into(),
+        Content::Group(_) => "Clip nhóm".into(),
     }
 }
 fn diam(c: &Clip) -> bool {
@@ -149,26 +149,26 @@ fn lewat(p: &Project, c: &Clip, s: &TextStyle, r: &mut TextRenderer) -> f32 {
 pub fn masalah(p: &Project, lib: &Arc<Library>, mut teks: Option<&mut TextRenderer>, k: &Keadaan) -> Vec<Masalah> {
     let mut out = vec![];
     if let Some(e) = &k.galat_ekspor {
-        out.push(Masalah::baru("ekspor_gagal", false, format!("Ekspor terakhir gagal: {}", tanpa_lokasi(e)), "Periksa ruang kosong dan folder tujuan, tutup program yang sedang membuka file itu, lalu ekspor lagi. Bila gagal lagi, coba kualitas yang lebih rendah."));
+        out.push(Masalah::baru("ekspor_gagal", false, format!("Lần xuất gần nhất thất bại: {}", tanpa_lokasi(e)), "Kiểm tra dung lượng trống và thư mục đích, đóng chương trình đang mở tệp đó rồi xuất lại. Nếu vẫn lỗi, thử chất lượng thấp hơn."));
     }
     if let Some(e) = &k.efek_mati {
-        out.push(Masalah::baru("efek_dimatikan", false, format!("Sebagian tampilan tidak digambar di perangkat ini karena fiturnya dimatikan: {e}"), "Buka Pengaturan lalu nyalakan lagi. Fitur itu dimatikan setelah kartu grafis bermasalah, jadi simpan pekerjaan lain dulu."));
+        out.push(Masalah::baru("efek_dimatikan", false, format!("Một số hiệu ứng hình ảnh không được vẽ trên thiết bị này vì đã bị tắt: {e}"), "Mở Cài đặt rồi bật lại. Tính năng đó đã tắt sau khi card đồ họa gặp sự cố, nên hãy lưu các công việc khác trước."));
     }
     let pakai = |id: u64| p.all_clips().into_iter().find(|c| c.media_id() == Some(id));
     for m in &p.media {
         let mut j = if !std::path::Path::new(&m.path).exists() {
-            Masalah::baru("media_hilang", false, format!("File media \"{}\" tidak ditemukan", m.name), "File itu dipindah, diganti nama, atau dihapus. Buka tab Media lalu pilih Hubungkan ulang pada media itu.")
+            Masalah::baru("media_hilang", false, format!("Không tìm thấy tệp phương tiện \"{}\"", m.name), "Tệp đó đã bị di chuyển, đổi tên hoặc xóa. Mở tab Phương tiện rồi chọn Liên kết lại cho tệp đó.")
         } else {
             let a = lib.asset(m);
             let galat = a.error.lock().unwrap().is_some();
             let suara = m.has_audio && a.pcm.read().unwrap().is_none();
             let gambar = m.kind == MediaKind::Image && a.image.read().unwrap().is_none();
             if (suara && !lib.is_running(&a, "pcm")) || (gambar && !lib.is_running(&a, "image")) {
-                Masalah::baru("media_rusak", false, format!("Media \"{}\" tidak bisa dibaca", m.name), "Filenya mungkin rusak atau formatnya tidak didukung. Putar di aplikasi lain, atau impor versi lain dari file itu.")
+                Masalah::baru("media_rusak", false, format!("Không thể đọc tệp phương tiện \"{}\"", m.name), "Tệp có thể bị hỏng hoặc định dạng không được hỗ trợ. Hãy thử phát bằng ứng dụng khác hoặc nhập phiên bản khác của tệp.")
             } else if suara || gambar {
-                Masalah::baru("media_disiapkan", false, format!("Media \"{}\" masih disiapkan", m.name), "Tunggu sebentar sampai prosesnya selesai.")
+                Masalah::baru("media_disiapkan", false, format!("Phương tiện \"{}\" vẫn đang được chuẩn bị", m.name), "Chờ một lát cho đến khi xử lý xong.")
             } else if galat {
-                Masalah::baru("media_rusak", false, format!("Media \"{}\" bermasalah saat disiapkan, jadi pratinjaunya bisa patah-patah atau kosong", m.name), "Putar di aplikasi lain untuk memastikan filenya utuh, lalu impor lagi.")
+                Masalah::baru("media_rusak", false, format!("Phương tiện \"{}\" gặp lỗi khi chuẩn bị nên bản xem trước có thể giật hoặc trống", m.name), "Thử phát bằng ứng dụng khác để kiểm tra tệp còn nguyên vẹn rồi nhập lại.")
             } else {
                 continue;
             }
@@ -178,7 +178,7 @@ pub fn masalah(p: &Project, lib: &Arc<Library>, mut teks: Option<&mut TextRender
     }
     for t in p.tracks.iter().filter(|t| !t.clips.is_empty()) {
         if t.hidden && t.kind != TrackKind::Audio {
-            out.push(Masalah { track: Some(t.id), ..Masalah::baru("track_disembunyikan", true, format!("Track \"{}\" disembunyikan, jadi isinya tidak ikut terlihat dan diekspor", t.name), "Nyalakan lagi ikon mata di kepala track itu.") });
+            out.push(Masalah { track: Some(t.id), ..Masalah::baru("track_disembunyikan", true, format!("Track \"{}\" đang bị ẩn nên nội dung không hiển thị và không được xuất", t.name), "Bật lại biểu tượng con mắt ở đầu track đó.") });
         }
     }
     let punya_suara = |c: &Clip| c.media_id().and_then(|m| p.media(m)).is_some_and(|m| m.has_audio);
@@ -190,15 +190,15 @@ pub fn masalah(p: &Project, lib: &Arc<Library>, mut teks: Option<&mut TextRender
                 continue;
             }
             let sebab = if t.muted {
-                "track-nya dibisukan"
+                "track đang bị tắt tiếng"
             } else if c.muted {
-                "suara klipnya dimatikan"
+                "âm thanh của clip đang bị tắt"
             } else if c.volume <= 0.0 && c.keys.get(&Prop::Volume).is_none_or(|k| k.is_empty()) {
-                "volumenya 0%"
+                "âm lượng đang ở 0%"
             } else {
                 continue;
             };
-            out.push(Masalah { track: Some(t.id), ..Masalah::baru("suara_mati", true, format!("{} tidak terdengar karena {sebab}", nama(p, c)), "Nyalakan suaranya di pengaturan Audio atau kepala track. Bila memang disengaja, abaikan.").di(c) });
+            out.push(Masalah { track: Some(t.id), ..Masalah::baru("suara_mati", true, format!("{} không nghe thấy tiếng vì {sebab}", nama(p, c)), "Bật âm thanh trong phần Âm thanh hoặc ở đầu track. Nếu là chủ ý, bạn có thể bỏ qua.").di(c) });
         }
     }
     let gambar: Vec<&Track> = p.tracks.iter().filter(|t| t.kind != TrackKind::Audio && !t.hidden).collect();
@@ -207,8 +207,8 @@ pub fn masalah(p: &Project, lib: &Arc<Library>, mut teks: Option<&mut TextRender
             let tengah = c.start + c.duration() / 2;
             let o = &c.transform;
             if diam(c) && (o.opacity <= 0.01 || o.scale <= 0.01) {
-                let apa = if o.opacity <= 0.01 { "opasitasnya 0%" } else { "ukurannya hampir nol" };
-                out.push(Masalah::baru("tidak_terlihat", true, format!("{} tidak terlihat karena {apa}", nama(p, c)), "Naikkan nilainya di pengaturan klip, bagian Posisi dan ukuran atau Campuran.").di(c));
+                let apa = if o.opacity <= 0.01 { "độ mờ đục là 0%" } else { "kích thước gần như bằng 0" };
+                out.push(Masalah::baru("tidak_terlihat", true, format!("{} không hiển thị vì {apa}", nama(p, c)), "Tăng giá trị trong cài đặt clip, phần Vị trí và kích thước hoặc Hòa trộn.").di(c));
                 continue;
             }
             if let Some(s) = c.text() {
@@ -216,18 +216,18 @@ pub fn masalah(p: &Project, lib: &Arc<Library>, mut teks: Option<&mut TextRender
                     && c.follow.is_none()
                     && lewat(p, c, s, r) > 0.005
                 {
-                    out.push(Masalah::baru("teks_keluar", true, format!("{} melewati tepi layar", nama(p, c)), "Kecilkan ukuran teksnya atau geser ke tengah.").di(c));
+                    out.push(Masalah::baru("teks_keluar", true, format!("{} tràn ra ngoài mép khung hình", nama(p, c)), "Giảm cỡ chữ hoặc di chuyển vào giữa.").di(c));
                 }
             } else {
                 let (w, h) = ukuran(p, c, tengah);
                 if o.rotation == 0.0 && diam(c) && (o.x.abs() - w / 2.0 >= 0.5 || o.y.abs() - h / 2.0 >= 0.5) {
-                    out.push(Masalah::baru("tidak_terlihat", true, format!("{} berada di luar layar", nama(p, c)), "Kembalikan posisinya ke tengah di pengaturan klip.").di(c));
+                    out.push(Masalah::baru("tidak_terlihat", true, format!("{} nằm ngoài khung hình", nama(p, c)), "Đưa vị trí về giữa trong cài đặt clip.").di(c));
                     continue;
                 }
             }
             let atas: Vec<(Ticks, Ticks)> = gambar[i + 1..].iter().flat_map(|t| &t.clips).filter(|x| x.start < c.end() && x.end() > c.start && menutup(p, x)).map(|x| (x.start, x.end())).collect();
             if penuh(atas, c.start, c.end()) {
-                out.push(Masalah::baru("tertutup", true, format!("{} tidak terlihat karena tertutup klip di track atasnya", nama(p, c)), "Kecilkan atau pindahkan klip yang menutupinya, atau hapus salah satunya.").di(c));
+                out.push(Masalah::baru("tertutup", true, format!("{} không hiển thị vì bị clip ở track trên che khuất", nama(p, c)), "Thu nhỏ hoặc di chuyển clip đang che, hoặc xóa bớt một clip.").di(c));
             }
         }
     }
@@ -237,7 +237,7 @@ pub fn masalah(p: &Project, lib: &Arc<Library>, mut teks: Option<&mut TextRender
             if c.start - dari > 2 * p.frame_ticks() {
                 let lain: Vec<(Ticks, Ticks)> = gambar.iter().filter(|x| x.id != t.id).flat_map(|x| &x.clips).filter(|x| x.media_id().is_some()).map(|x| (x.start, x.end())).collect();
                 if !penuh(lain, dari, c.start) {
-                    out.push(Masalah { track: Some(t.id), di: Some(dari), ..Masalah::baru("celah", true, format!("Ada celah kosong {:.1} detik di track \"{}\"", secs(c.start - dari), t.name), "Rapatkan celahnya, atau isi dengan klip lain. Bila dibiarkan, layarnya kosong.") });
+                    out.push(Masalah { track: Some(t.id), di: Some(dari), ..Masalah::baru("celah", true, format!("Có khoảng trống {:.1} giây trên track \"{}\"", secs(c.start - dari), t.name), "Khép khoảng trống lại hoặc chèn clip khác vào. Nếu để nguyên, màn hình sẽ bị đen.") });
                 }
             }
             dari = dari.max(c.end());

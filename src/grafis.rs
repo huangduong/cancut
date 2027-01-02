@@ -24,7 +24,7 @@ pub enum Jalur {
 impl Jalur {
     pub fn label(self) -> &'static str {
         match self {
-            Jalur::Biasa => "pilihan otomatis",
+            Jalur::Biasa => "tự động chọn",
             Jalur::Dx12 => "DirectX 12",
             Jalur::Vulkan => "Vulkan",
             Jalur::Gl => "OpenGL",
@@ -327,7 +327,7 @@ pub fn gambar(siap: bool) -> bool {
 
 /// Pesan untuk crash yang terjadi di luar Rust, dari proses `--laporan-crash`. Menandai pesannya sudah dilihat.
 pub fn pesan_crash(data: &Path) -> String {
-    let mut t = String::from("CanCut berhenti mendadak karena crash di luar kodenya, biasanya di driver kartu grafis.");
+    let mut t = String::from("CanCut đã dừng đột ngột do lỗi ngoài mã chương trình, thường ở trình điều khiển card đồ họa.");
     let ada = baca(data);
     let fitur = susun::intip(data);
     if let Some(k) = &ada {
@@ -344,20 +344,20 @@ pub fn pesan_crash(data: &Path) -> String {
             k.diberitahu = true;
             tulis(data, &k);
         }
-        _ => t += "\n\nProyek disimpan otomatis. Buka CanCut lagi untuk melanjutkan.",
+        _ => t += "\n\nDự án được tự động lưu. Mở lại CanCut để tiếp tục.",
     }
     t
 }
 /// Pesan bila crash terjadi saat driver menyusun shader satu fitur.
 pub fn pesan_fitur(fitur: &str) -> String {
-    format!("CanCut tertutup saat kartu grafis menyiapkan {fitur}.\n\nFitur itu sekarang dimatikan supaya proyek Anda tetap bisa dibuka. Untuk mencobanya lagi, buka Pengaturan. Proyek disimpan otomatis.")
+    format!("CanCut đã bị đóng khi card đồ họa chuẩn bị {fitur}.\n\nTính năng này hiện đã được tắt để dự án của bạn vẫn mở được. Để thử lại, hãy vào Cài đặt. Dự án được tự động lưu.")
 }
 /// Yang akan dilakukan CanCut pada pembukaan berikutnya.
 pub fn pesan_jalur(kini: Option<Jalur>) -> String {
     match kini {
-        Some(Jalur::Biasa) => "\n\nBuka CanCut lagi: kali ini cara menggambarnya dipilih otomatis.".into(),
-        Some(j) => format!("\n\nBuka CanCut lagi: kali ini hanya memakai {}.", j.label()),
-        None => "\n\nCara lain juga sudah dicoba, jadi CanCut kembali memakai cara biasa. Perbarui driver kartu grafis, lalu buka CanCut lagi.".into(),
+        Some(Jalur::Biasa) => "\n\nMở lại CanCut: lần này chế độ vẽ đồ họa sẽ được tự động chọn.".into(),
+        Some(j) => format!("\n\nMở lại CanCut: lần này chỉ sử dụng {}.", j.label()),
+        None => "\n\nCác chế độ khác cũng đã được thử, vì vậy CanCut quay lại chế độ mặc định. Hãy cập nhật trình điều khiển card đồ họa rồi mở lại CanCut.".into(),
     }
 }
 
